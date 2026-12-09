@@ -1,0 +1,17 @@
+{
+  "chainId": 688689,
+  "network": "Pharos Atlantic Testnet",
+  "quotaPolicy": "0x6a68c7d7441560a8873216a9ed8054ce73cdfa7c",
+  "sponsorPool": "0x4b3e4f39a2b24a7564e2fbede07ebcc99eeefbd8",
+  "counter": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+  "deployerPolicy": "0xeC7C73F62887D5945E03Aa657f379897a43C22e7",
+  "deployerPoolCounter": "0x25ABFC5767Fd6985460e1E627da3Afe282CFbE4d",
+  "deployParams": {
+    "maxGasPerTx": 200000,
+    "quotaPerSenderWei": 2000000000000000,
+    "windowSeconds": 86400,
+    "cooldownSeconds": 0
+  },
+  "poolFundedWei": 5000000000000000,
+  "note": "Split deployers: each pack wallet holds ~0.02 PHRS; full deploy ~0.0245 PHRS at 10 gwei exceeds one wallet."
+}

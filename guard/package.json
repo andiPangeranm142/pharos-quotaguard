@@ -1,0 +1,1 @@
+{"bin":{"preflight":"./src/preflight.mjs"},"dependencies":{"ethers":"^6.13.0"},"description":"Preflight Guard / Monitor CLI for Pharos sponsored transactions","engines":{"node":">=18"},"name":"quotaguard-guard","private":true,"scripts":{"check":"node src/preflight.mjs check --help","monitor":"node src/monitor.mjs --help"},"type":"module","version":"0.1.0"}
