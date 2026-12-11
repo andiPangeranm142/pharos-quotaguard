@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QuotaGuard — Minimal Gasless App</title>
+<title>QuotaGuard: Minimal Gasless App</title>
 <style>
   body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
   button { padding: 0.6rem 1.2rem; font-size: 1rem; }
@@ -11,27 +11,33 @@
 </style>
 </head>
 <body>
-<h1>QuotaGuard — Minimal Gasless App</h1>
-<p>One sponsored action on Pharos Atlantic Testnet (chain ID 688689):
-preview a sponsored ping to the Counter contract. The sponsor pays the gas
-only if the on-chain QuotaPolicy allows it. The page connects, reads your
-remaining quota, runs the guard decision on-chain, and shows the exact
-0x53 preview. It never signs and never asks for a key: a browser wallet
-cannot sign a raw 0x53 digest, and QuotaPolicy is not yet a registered
-sponsor (Track 1 funding pending), so the send itself runs through the
-lab CLI against ChallengeSponsor — see the repo README.</p>
+<h1>QuotaGuard: Minimal Gasless App</h1>
+<p>One sponsored action on Pharos Atlantic Testnet (chain ID 688689): a
+sponsored ping to the Counter contract, judged by the on-chain
+QuotaPolicy at 0x8384f2dCf2FE98a589869c5216DF1AF660b9ac05. The page
+connects, reads the live policy state and your quota, and asks the
+contract's own preview() whether the ping would be sponsored. It never
+signs and never asks for a key: a browser wallet cannot sign a raw 0x53
+digest through the standard provider API.</p>
+<p>Honest current state: the policy is wired to SponsorRegistry with its
+20 gwei cap set, and it stays paused with a locked balance of 0 until
+the organizer locks the Track 1 funds. Until then the contract answers
+PAUSED, and this page shows exactly that instead of pretending a send
+is possible.</p>
 <p>
   <button id="connect">Connect wallet</button>
   <button id="send" disabled>Preview sponsored ping</button>
 </p>
 <p>Connected account: <span id="account">not connected</span></p>
+<p>Policy state: <span id="policy">unknown</span></p>
 <p>Remaining sponsor quota: <span id="quota">unknown</span></p>
 <p>Last transaction: <span id="tx">none</span></p>
 <div class="status" id="status">Status: waiting for wallet connection.
-QuotaPolicy is deployed and aligned (8-field PaymentContext, willPay
-0x1e0cf379). Connect to read your quota and run the guard decision, then
-preview the 0x53 sponsored ping. The page never signs: the send runs
-through the lab CLI. See repo/src/PharosSponsoredAdapter.sol and the README.</div>
+QuotaPolicy implements the native 8-field PaymentContext (willPay
+selector 0x1e0cf379) with a deterministic decision: no clock, no
+balance, no external call in the decision path. Connect to read the
+live state and run the contract preview. See the repo README and
+docs/QUOTA_RULES.md.</div>
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.0/dist/ethers.min.js"></script>
 <script src="./app.js"></script>
 </body>

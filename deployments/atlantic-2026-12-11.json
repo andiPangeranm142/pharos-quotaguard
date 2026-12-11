@@ -1,0 +1,76 @@
+{
+  "chainId": 688689,
+  "network": "Pharos Atlantic Testnet",
+  "rpc": "https://atlantic.dplabs-internal.com",
+  "status": "Deployed and configured 2026-12-11. The policy is PAUSED and its SponsorRegistry locked balance is 0 until the organizer locks the Track 1 funds (about 410 PROS requested, covering the 20 gwei water level with a small buffer). No sponsored transaction has run through this policy yet; the receipts in evidence/ belong to the earlier ChallengeSponsor kata run and are not claimed as this contract's output.",
+  "quotaPolicy": {
+    "address": "0x8384f2dCf2FE98a589869c5216DF1AF660b9ac05",
+    "deployTx": "0x1a8c041e059fb6de3e9a74c039132acce8c7027ad93b5b8f3312dbd25a3ff689",
+    "deployBlock": 34392214,
+    "deployGasUsed": 2045050,
+    "deployerAndOwner": "0xeC7C73F62887D5945E03Aa657f379897a43C22e7",
+    "runtimeBytes": 8688,
+    "runtimeCodeHash": "0xfcd15142cec5271064a20c8eafd30fc1904eeef2bba1b9c290f86034be1117ad",
+    "willPaySelector": "0x1e0cf379",
+    "paused": true,
+    "currentEpoch": 1,
+    "expectedChainId": 688689,
+    "maxGasLimitPerTx": 300000,
+    "maxUpfrontCostPerTxWei": "6000000000000000"
+  },
+  "sponsorRegistry": {
+    "address": "0x6971878d08a820dcd2ac83a879752788ade4f6c5",
+    "maxGasPriceOfPolicyWei": "20000000000",
+    "lockedBalanceOfPolicyWei": "0",
+    "withdrawalOfPolicy": { "amountWei": "0", "readyBlock": 0 },
+    "withdrawDelayBlocks": 256
+  },
+  "counter": {
+    "address": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+    "note": "Same target contract as the earlier deployment. Its source is an exact match on Sourcify and verified on the Atlantic explorer (atlantic.pharosscan.xyz, profile is_verified true, source and ABI published 2026-12-11)."
+  },
+  "rules": {
+    "senders": [
+      { "label": "A", "address": "0xeC7C73F62887D5945E03Aa657f379897a43C22e7", "allowed": true, "budgetWei": "20000000000000000", "maxTransactionsPerEpoch": 25, "spentWeiEpoch1": "0" },
+      { "label": "B", "address": "0xF1C34f4df48bB3AB8042c82EB1Da99878790CeBa", "allowed": true, "budgetWei": "10000000000000000", "maxTransactionsPerEpoch": 25, "spentWeiEpoch1": "0" },
+      { "label": "C", "address": "0x25ABFC5767Fd6985460e1E627da3Afe282CFbE4d", "allowed": false, "note": "Left unlisted on purpose so the decline case stays provable." }
+    ],
+    "targets": [
+      {
+        "address": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+        "allowed": true,
+        "selectors": [
+          { "signature": "ping()", "selector": "0x5c36b186", "allowed": true },
+          { "signature": "pingOrRevert(bool)", "selector": "0x3f8977bf", "allowed": true }
+        ]
+      }
+    ]
+  },
+  "configurationTransactions": [
+    { "step": "transfer 0.010 PHRS testnet from C to A so one wallet covers deploy plus configuration", "hash": "0xade27b8e9c30187f82ab7a6cd12246d9955c4ad95971f1b255d5592d18339e01", "block": 34392209, "status": 1 },
+    { "step": "setSenderRule A (0.02 budget, 25 transactions per epoch)", "hash": "0xc1bcd29823f19fe6db935731936c96c88f6fcc25d5a4a6949e83a6d2002b525a", "block": 34392219, "status": 1 },
+    { "step": "setSenderRule B (0.01 budget, 25 transactions per epoch)", "hash": "0xc4fdb5a23af31c5c6ac9d9c67f348bfcac88cc82bc6e98decfde6365c055da7c", "block": 34392230, "status": 1 },
+    { "step": "setTargetAllowed Counter", "hash": "0xc2c31b9c9b326608ecb88b4fe10abb7db4534dc257d8ec54c4deafa25d7b0b12", "block": 34392235, "status": 1 },
+    { "step": "setSelectorAllowed ping()", "hash": "0x1c63457f498b29c31a7916c3d4245b927c25ea287d0dec3bac2e72a12724a324", "block": 34392245, "status": 1 },
+    { "step": "setSelectorAllowed pingOrRevert(bool)", "hash": "0xd0154d0b025df468fd715947864896d857463c574f3c458c4bd09c3663a9d0e9", "block": 34392255, "status": 1 },
+    { "step": "setVaultMaxGasPrice 20 gwei", "hash": "0x5424677171421bd16cf14fe7a638410bc2ce417aa384f27102efc29a29099764", "block": 34392264, "status": 1 }
+  ],
+  "previewChecks": {
+    "live": "preview() for B and for C both answer PAUSED, because the policy is in fact paused.",
+    "stateOverrideSimulation": {
+      "method": "eth_call with a state override that zeroes the paused slot inside the simulation only. No transaction was sent and on-chain state did not change.",
+      "results": [
+        { "case": "B ping(), 200000 gas, 10 gwei", "reason": "ALLOW", "upfrontCostWei": "2000000000000000" },
+        { "case": "C ping()", "reason": "SENDER_NOT_ALLOWED" },
+        { "case": "B ping(), 300001 gas", "reason": "GAS_CAP_EXCEEDED" },
+        { "case": "B selector 0xdeadbeef", "reason": "SELECTOR_NOT_ALLOWED" }
+      ]
+    }
+  },
+  "earlierDeployment": {
+    "record": "deployments/atlantic-2026-12-09.json",
+    "quotaPolicy": "0x6a68c7d7441560a8873216a9ed8054ce73cdfa7c",
+    "sponsorPool": "0x4b3e4f39a2b24a7564e2fbede07ebcc99eeefbd8",
+    "note": "Retired. That policy was not wired to SponsorRegistry and its decision read the clock and a pool balance, so the organizer could not fund it. SponsorRegistry is the pot now, so no separate pool contract exists in this design. The on-chain evidence gathered through the organizer's ChallengeSponsor stays accurate as kata evidence."
+  }
+}

@@ -2,14 +2,7 @@
 pragma solidity ^0.8.20;
 
 /// @notice Pharos Atlantic 8-field native sponsorship interface (selector: 0x1e0cf379).
-/// @dev Verified against the live ChallengeSponsor on Atlantic Testnet
-///      (chain ID 688689) and the starter kit's reference interface:
-///      - `willPay` selector is 0x1e0cf379 (checked by forge test and by
-///        `./lab selfcheck`: 256 RLP roundtrips verified).
-///      - The node builds the context from the signed 0x53 transaction.
-///      Source: starter kit tracks/01-policy-contract/contracts/ISponsor.sol
-///      (Apache-2.0), cross-checked on-chain via eth_getCode + eth_call
-///      against ChallengeSponsor 0xfa219F1493D5ee63cEbC266327E40F0A299D431B.
+/// @dev Matches Pharos Atlantic testnet v0.19.0. The node builds the context from the signed 0x53 transaction.
 interface ISponsor {
     struct Call {
         address to;

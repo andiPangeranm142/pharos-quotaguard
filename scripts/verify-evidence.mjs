@@ -10,7 +10,7 @@
 //      node scripts/verify-evidence.mjs --manifest evidence/cases.json --out evidence/receipts.json
 //      The manifest lists every graded case with its hash (or null when the
 //      case has not been run yet). A case with no hash is reported as TODO,
-//      not as a failure — the run passes when every *run* case passes and
+//      not as a failure: the run passes when every *run* case passes and
 //      prints how many cases are still TODO. A claim without a hash in the
 //      output file is not a claim.
 //
@@ -100,7 +100,7 @@ async function main() {
           id: c.id,
           title: c.title ?? null,
           todo: true,
-          note: "No hash yet — run this case on Atlantic after the address pack arrives, then fill in the hash.",
+          note: "No hash yet: run this case on Atlantic, then fill in the hash.",
         });
         continue;
       }
@@ -118,7 +118,7 @@ async function main() {
         if (!entry.quotaConsumed) entry.pass = false;
       }
       // E7 (rejected tx included on-chain): gas must have been charged
-      // (gasUsed > 0) — that is the whole point of the case.
+      // (gasUsed > 0): that is the whole point of the case.
       if (c.expectGasCharged) {
         entry.gasCharged = entry.gasUsed ? BigInt(entry.gasUsed) > 0n : false;
         if (!entry.gasCharged) entry.pass = false;

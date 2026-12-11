@@ -3,99 +3,84 @@ pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
 import {QuotaPolicy} from "../src/QuotaPolicy.sol";
-import {SponsorPool} from "../src/SponsorPool.sol";
 import {Counter} from "../src/Counter.sol";
+import {ISponsor} from "../src/ISponsor.sol";
+import {MockSponsorRegistry} from "./QuotaPolicy.t.sol";
 
-/// @notice Offline simulation of the guide's two fee rules (Notion §2).
-/// @dev These rules are protocol-level and can only be *proven* with
-///      on-chain receipts (evidence E6/E7, TODO until the address pack
-///      arrives). What these tests prove offline is the accounting half of
-///      each rule — that QuotaGuard's bookkeeping behaves the way the
-///      on-chain evidence run expects it to:
-///
-///      Rule 1 — "An application-level revert still consumes sponsor quota
-///      and charges gas to the payer." The sponsored call reverts, but the
-///      spend is still booked against the sender's quota. The test walks
-///      the exact lifecycle the evidence run will walk on Atlantic:
-///      guard ALLOW -> target call reverts -> operator books spend anyway.
-///      If the booking step were skipped on revert, the quota would be
-///      silently refunded and the pool could be drained by reverting txs.
-///
-///      Rule 2 — "A rejected transaction that is included on-chain may
-///      charge gas to the sender." The defence is the Preflight Guard: a
-///      transaction the policy denies is never built, so it can never be
-///      included and can never charge anyone. The test proves the guard
-///      decision (checkWillPay) is DENY *and* that no state changed — no
-///      counter increment, no spend booked, no pool balance moved — when
-///      the guard refuses.
+/// @notice The two Pharos fee rules, pinned against the deterministic
+///         policy design.
+/// @dev Rule 1: an application-level revert still consumes sponsor quota.
+///      The reservation happens inside `willPay` itself and Pharos keeps
+///      that write when the target later reverts, so no operator
+///      bookkeeping step can forget it. This test models the node order
+///      (approve first, target call second) and checks the spend stays.
+///      Rule 2: a declined transaction reserves nothing. The decline is a
+///      plain `false`, no slot is written, and the sender pays for the
+///      included rejection itself (evidence case E7 shows that receipt).
 contract FeeRulesTest is Test {
+    uint256 internal constant CHAIN_ID = 688689;
+    uint256 internal constant FEE = 10 gwei;
+    uint64 internal constant GAS = 200_000;
+
     QuotaPolicy internal policy;
-    SponsorPool internal pool;
     Counter internal counter;
-
-    address internal alice = address(0xA11CE);
-
-    uint256 internal constant MAX_GAS = 200_000;
-    uint256 internal constant QUOTA = 0.01 ether;
-    uint256 internal constant WINDOW = 1 days;
-    uint256 internal constant GAS_PRICE = 10 gwei;
-    uint256 internal constant TX_COST = 100_000 * GAS_PRICE; // 0.001 ether
+    address internal alice = makeAddr("alice");
+    address internal stranger = makeAddr("stranger");
 
     function setUp() public {
-        policy = new QuotaPolicy(MAX_GAS, QUOTA, WINDOW, 0);
-        pool = new SponsorPool(address(policy));
+        policy = new QuotaPolicy(address(new MockSponsorRegistry()), CHAIN_ID, 300_000, 0.006 ether);
         counter = new Counter();
-        policy.setPool(address(pool));
-        policy.setSenderAllowed(alice, true);
+        policy.setSenderRule(alice, true, 0.02 ether, 25);
         policy.setTargetAllowed(address(counter), true);
-        pool.fund{value: 1 ether}();
+        policy.setSelectorAllowed(address(counter), Counter.ping.selector, true);
+        policy.setSelectorAllowed(address(counter), Counter.pingOrRevert.selector, true);
+        policy.setPaused(false);
+    }
+
+    function _ctx(address sender, bytes memory data) internal view returns (ISponsor.PaymentContext memory ctx) {
+        ISponsor.Call[] memory calls = new ISponsor.Call[](1);
+        calls[0] = ISponsor.Call({to: address(counter), value: 0, data: data});
+        ctx = ISponsor.PaymentContext({
+            chainId: CHAIN_ID,
+            sender: sender,
+            nonce: 0,
+            gasLimit: GAS,
+            maxFeePerGas: FEE,
+            effectivePriorityFeePerGas: 0,
+            calls: calls,
+            payerData: ""
+        });
+    }
+
+    function testNativeWillPaySelectorIs0x1e0cf379() public pure {
+        assertEq(ISponsor.willPay.selector, bytes4(0x1e0cf379));
     }
 
     function testRevertStillConsumesQuota() public {
-        // 1. Guard approves the sponsored call.
-        (bool allowed,) = policy.checkWillPay(alice, address(counter), 100_000, GAS_PRICE);
-        assertTrue(allowed, "guard must ALLOW the call before it is built");
-
-        // 2. The target call reverts on purpose (the E6 case).
+        ISponsor.PaymentContext memory ctx = _ctx(alice, abi.encodeCall(Counter.pingOrRevert, (true)));
         vm.prank(alice);
+        assertTrue(policy.willPay(ctx), "the node approves before the target runs");
+
+        // The target then reverts. Pharos keeps the approved willPay write,
+        // so the reservation must still be on the books afterwards.
         vm.expectRevert("Counter: deliberate revert for fee-rule evidence");
         counter.pingOrRevert(true);
-        assertEq(counter.count(), 0, "reverted call changes no target state");
 
-        // 3. The operator books the spend anyway: the revert consumed quota.
-        pool.recordSpend(alice, TX_COST);
-        assertEq(policy.spentInWindow(alice), TX_COST, "revert must still consume quota");
-        assertEq(pool.remainingQuota(alice), QUOTA - TX_COST);
-
-        // 4. Ten reverting calls drain the quota exactly like ten good ones.
-        for (uint256 i = 0; i < 9; i++) {
-            pool.recordSpend(alice, TX_COST);
-        }
-        (allowed,) = policy.checkWillPay(alice, address(counter), 100_000, GAS_PRICE);
-        assertFalse(allowed, "quota is exhausted by reverts alone");
+        (, uint256 spent, uint256 remaining, uint256 transactions) = policy.usageOf(alice);
+        assertEq(spent, uint256(GAS) * FEE, "a reverting sponsored call still consumes quota");
+        assertEq(remaining, 0.02 ether - uint256(GAS) * FEE);
+        assertEq(transactions, 1);
+        assertEq(counter.count(), 0, "the reverted target changed no state");
     }
 
-    function testDeniedTxIsNeverBuilt() public {
-        // Push the sender to the quota edge first.
-        pool.recordSpend(alice, QUOTA);
+    function testDeclineReservesNothing() public {
+        ISponsor.PaymentContext memory ctx = _ctx(stranger, abi.encodeCall(Counter.ping, ()));
+        vm.prank(stranger);
+        assertFalse(policy.willPay(ctx), "an unlisted sender is declined, not reverted on");
 
-        // Guard denies.
-        (bool allowed, bytes32 reason) =
-            policy.checkWillPay(alice, address(counter), 100_000, GAS_PRICE);
-        assertFalse(allowed);
-        assertEq(reason, policy.REASON_QUOTA_EXCEEDED());
-
-        // Because the guard refused, nothing is built and nothing moves:
-        // no counter call, no spend booked, no pool funds touched.
+        (, uint256 spent,, uint256 transactions) = policy.usageOf(stranger);
+        assertEq(spent, 0, "a decline writes no spend");
+        assertEq(transactions, 0, "a decline writes no transaction count");
         assertEq(counter.count(), 0);
-        assertEq(policy.spentInWindow(alice), QUOTA);
-        assertEq(address(pool).balance, 1 ether);
-    }
-
-    function testPlainCallNeedsNoSponsor() public {
-        // The control transaction's premise (E3): the same action works as
-        // a plain call with no sponsorship involved at all.
-        counter.ping();
-        assertEq(counter.count(), 1);
     }
 }

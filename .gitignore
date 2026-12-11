@@ -2,8 +2,11 @@
 out/
 cache/
 broadcast/
-# Environment with keys — never commit
+# Environment with keys: never commit
 .env
+.env.*
+!.env.example
+*.env
 # Node dependencies (reproducible with `npm install`)
 guard/node_modules/
 # Local monitor log (evidence is copied into evidence/ when it matters)

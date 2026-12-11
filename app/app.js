@@ -1,46 +1,48 @@
-// Minimal Gasless App — QuotaGuard on Pharos Atlantic Testnet.
-// Flow: connect wallet -> read remaining quota from SponsorPool ->
-// run the Preflight Guard decision (on-chain checkWillPay, read-only) ->
-// preview the type 0x53 sponsored ping (fields + sender digest).
+// Minimal Gasless App: QuotaGuard on Pharos Atlantic Testnet.
+// Flow: connect wallet, read the policy state (paused flag, epoch,
+// registry vault, your rule and usage), run the contract's own
+// preview() for a sponsored Counter ping, and, only when the contract
+// answers ALLOW, show the exact type 0x53 fields and sender digest.
 //
-// HONEST LIMIT: the sponsored send itself is NOT one click from this
-// page, and the page says so. Two protocol facts force that:
+// HONEST LIMITS, stated on the page itself:
 //   1. A browser wallet cannot sign a raw 0x53 digest through the
 //      standard provider API (eth_sendTransaction only supports
-//      standard tx types); the 0x53 envelope must be signed offline
-//      with a key, which this page will never ask for.
-//   2. The ping target (Counter) can only be sponsored by a REGISTERED
-//      sponsor with a locked registry balance (~200 PROS at a 10 gwei
-//      cap). QuotaPolicy is deployed and its decisions are live
-//      on-chain, but it is not yet registered/funded as a sponsor —
-//      that is the Track 1 funding request (see repo README).
-//      ChallengeSponsor only allows ReferenceApp, not our Counter.
-// Until the policy is registered, the verified sponsored flow runs
-// against ChallengeSponsor through the lab CLI (see evidence/);
-// this page proves the quota + guard half of the loop and shows the
-// exact 0x53 preview that will be sent once registration lands.
+//      standard transaction types); the 0x53 envelope must be signed
+//      offline with a key, which this page will never ask for.
+//   2. QuotaPolicy is wired to SponsorRegistry with its 20 gwei cap
+//      already set, but it deploys paused and stays paused until the
+//      organizer locks the Track 1 funds (locked balance is 0 right
+//      now). Until then preview() answers PAUSED and the page shows
+//      exactly that. No sponsored transaction has run through this
+//      policy yet; the receipts in evidence/ are the earlier
+//      ChallengeSponsor kata run, labelled as such in the README.
 (function () {
   "use strict";
 
-  // Deployed on Atlantic Testnet 2026-12-09 (see deployments/atlantic-2026-12-09.json).
+  // Live on Atlantic Testnet (see deployments/atlantic-2026-12-11.json).
   var CONFIG = {
     chainId: 688689,
-    rpcUrl: "https://atlantic.dplabs-internal.com",
     explorer: "https://atlantic.pharosscan.xyz",
-    quotaPolicyAddress: "0x6a68c7d7441560a8873216a9ed8054ce73cdfa7c",
-    sponsorPoolAddress: "0x4b3e4f39a2b24a7564e2fbede07ebcc99eeefbd8",
+    quotaPolicyAddress: "0x8384f2dCf2FE98a589869c5216DF1AF660b9ac05",
     counterAddress: "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
-    challengeSponsor: "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+    sponsorRegistryAddress: "0x6971878d08a820dcd2ac83a879752788ade4f6c5",
   };
-  var ADAPTER_ALIGNED = true; // Verified 2026-12-09: 8-field PaymentContext, willPay 0x1e0cf379.
-  var ZERO = "0x0000000000000000000000000000000000000000";
-  var PING_DATA = "0x5c36b186"; // Counter.ping() selector (cast sig "ping()")
-  var GAS_LIMIT = 100000;
+  var PING_DATA = "0x5c36b186"; // Counter.ping() selector
+  var GAS_LIMIT = 200000; // target call plus the willPay frame, under the 300000 cap
   var MAX_FEE_GWEI = 10;
+
+  var POLICY_ABI = [
+    "function preview((uint256 chainId, address sender, uint64 nonce, uint64 gasLimit, uint256 maxFeePerGas, uint256 effectivePriorityFeePerGas, (address to, uint256 value, bytes data)[] calls, bytes payerData) ctx) view returns (bool allowed, bytes32 reason, uint256 upfrontCostWei, uint256 spentWei, uint256 remainingWei, uint256 transactions)",
+    "function usageOf(address sender) view returns (uint256 epoch, uint256 spentWei, uint256 remainingWei, uint256 transactions)",
+    "function senderRules(address sender) view returns (bool allowed, uint256 budgetWei, uint256 maxTransactions)",
+    "function vaultStatus() view returns (uint256 lockedWei, uint256 maxGasPriceWei, uint256 pendingExitWei, uint256 exitReadyBlock, uint256 withdrawDelayBlocks)",
+    "function paused() view returns (bool)",
+  ];
 
   var statusEl = document.getElementById("status");
   var accountEl = document.getElementById("account");
   var quotaEl = document.getElementById("quota");
+  var policyEl = document.getElementById("policy");
   var txEl = document.getElementById("tx");
   var sendBtn = document.getElementById("send");
   var currentAccount = null;
@@ -50,15 +52,7 @@
     statusEl.textContent = "Status: " + msg;
   }
 
-  function deployed() {
-    return (
-      CONFIG.quotaPolicyAddress !== ZERO &&
-      CONFIG.sponsorPoolAddress !== ZERO &&
-      CONFIG.counterAddress !== ZERO
-    );
-  }
-
-  // Minimal port of the starter kit's 0x53 sender-digest (read-only math,
+  // Minimal port of the starter kit's 0x53 sender digest (read-only math,
   // no signing): digest = keccak256(0x53 || rlp([chainId, nonce, tip,
   // maxFee, gasLimit, to, value, data, accessList, payer, payerData])).
   function rlpUint(value) {
@@ -86,13 +80,32 @@
     return ethers.keccak256(ethers.concat([new Uint8Array([0x53]), payload]));
   }
 
+  function policyContract() {
+    return new ethers.Contract(CONFIG.quotaPolicyAddress, POLICY_ABI, currentProvider);
+  }
+
+  // The contract judges the exact context the node would build from a
+  // signed 0x53 transaction. preview() must run with msg.sender equal to
+  // the context sender, so this is an explicit eth_call from the account.
   async function guardDecision(account) {
-    var policy = new ethers.Contract(
-      CONFIG.quotaPolicyAddress,
-      ["function checkWillPay(address sender, address target, uint256 gasLimit, uint256 gasPrice) view returns (bool allowed, bytes32 reason)"],
-      currentProvider
-    );
-    return policy.checkWillPay(account, CONFIG.counterAddress, GAS_LIMIT, BigInt(MAX_FEE_GWEI) * 1000000000n);
+    var nonce = await currentProvider.getTransactionCount(account, "latest");
+    var ctx = {
+      chainId: CONFIG.chainId,
+      sender: account,
+      nonce: nonce,
+      gasLimit: GAS_LIMIT,
+      maxFeePerGas: BigInt(MAX_FEE_GWEI) * 1000000000n,
+      effectivePriorityFeePerGas: 0n,
+      calls: [{ to: CONFIG.counterAddress, value: 0n, data: PING_DATA }],
+      payerData: "0x",
+    };
+    var iface = new ethers.Interface(POLICY_ABI);
+    var raw = await currentProvider.call({
+      from: account,
+      to: CONFIG.quotaPolicyAddress,
+      data: iface.encodeFunctionData("preview", [ctx]),
+    });
+    return { result: iface.decodeFunctionResult("preview", raw), nonce: nonce };
   }
 
   document.getElementById("connect").addEventListener("click", async function () {
@@ -109,24 +122,30 @@
       }
       currentAccount = accounts[0];
       accountEl.textContent = currentAccount;
-      if (!deployed()) {
-        setStatus("Connected as " + currentAccount + ". Contracts are not deployed yet — quota cannot be read. Deploy first (see repo README).");
-        return;
-      }
       currentProvider = new ethers.BrowserProvider(window.ethereum);
-      var pool = new ethers.Contract(
-        CONFIG.sponsorPoolAddress,
-        ["function remainingQuota(address sender) view returns (uint256)"],
-        currentProvider
-      );
-      var remaining = await pool.remainingQuota(currentAccount);
-      quotaEl.textContent = ethers.formatEther(remaining) + " PHRS (wei: " + remaining.toString() + ")";
+      var policy = policyContract();
+      var paused = await policy.paused();
+      var vault = await policy.vaultStatus();
+      var rule = await policy.senderRules(currentAccount);
+      var usage = await policy.usageOf(currentAccount);
+      policyEl.textContent =
+        (paused ? "PAUSED" : "active") + ", epoch " + usage[0].toString() +
+        ", registry locked " + ethers.formatEther(vault[0]) +
+        ", gas-price cap " + ethers.formatUnits(vault[1], "gwei") + " gwei";
+      quotaEl.textContent = rule[0]
+        ? ethers.formatEther(usage[2]) + " of " + ethers.formatEther(rule[1]) +
+          " left, " + usage[3].toString() + "/" + rule[2].toString() + " transactions this epoch"
+        : "this account is not on the sender allowlist";
       var decision = await guardDecision(currentAccount);
-      if (decision[0]) {
+      if (decision.result[0]) {
         sendBtn.disabled = false;
-        setStatus("Connected. Quota loaded. Guard: ALLOW. Press 'Send sponsored ping' to preview the 0x53 transaction (the page never signs and never asks for a key).");
+        setStatus("Connected. Contract preview: ALLOW, worst-case reservation " + ethers.formatEther(decision.result[2]) + ". Press 'Preview sponsored ping' to see the exact 0x53 fields (the page never signs and never asks for a key).");
       } else {
-        setStatus("Connected as " + currentAccount + ". Quota loaded. Guard: DENY (" + ethers.decodeBytes32String(decision[1]) + "). No sponsored ping can be built for this account.");
+        sendBtn.disabled = true;
+        setStatus("Connected. Contract preview: DENY (" + ethers.decodeBytes32String(decision.result[1]) + "). " +
+          (paused
+            ? "The policy stays paused until the organizer locks the Track 1 funds in SponsorRegistry; the state above is read live from the contract."
+            : "No sponsored ping can be built for this account right now."));
       }
     } catch (err) {
       setStatus("Connection failed: " + err.message);
@@ -139,15 +158,17 @@
       return;
     }
     try {
+      // Re-ask the contract immediately before building anything: the
+      // decision is deterministic for a given state, but the state can
+      // have moved since the page loaded.
       var decision = await guardDecision(currentAccount);
-      if (!decision[0]) {
-        setStatus("Guard re-check: DENY (" + ethers.decodeBytes32String(decision[1]) + "). Preview aborted — nothing was built or sent.");
+      if (!decision.result[0]) {
+        setStatus("Contract preview re-check: DENY (" + ethers.decodeBytes32String(decision.result[1]) + "). Nothing was built or sent.");
         return;
       }
-      var nonce = await currentProvider.getTransactionCount(currentAccount, "latest");
       var fields = {
         chainId: CONFIG.chainId,
-        nonce: nonce,
+        nonce: decision.nonce,
         maxPriorityFeePerGas: 0n,
         maxFeePerGas: BigInt(MAX_FEE_GWEI) * 1000000000n,
         gasLimit: GAS_LIMIT,
@@ -157,23 +178,23 @@
         payer: CONFIG.quotaPolicyAddress,
         payerData: "0x",
       };
-      var digest = senderDigest(fields);
       txEl.innerHTML = "";
       var pre = document.createElement("pre");
       pre.textContent =
-        "0x53 PREVIEW (not broadcast — see note below)\n" +
+        "0x53 PREVIEW (not broadcast, see note below)\n" +
         "  chainId: " + fields.chainId + "\n" +
-        "  nonce: " + nonce + "\n" +
+        "  nonce: " + fields.nonce + "\n" +
         "  to (Counter): " + fields.to + "\n" +
         "  data (ping): " + fields.data + "\n" +
         "  payer (QuotaPolicy): " + fields.payer + "\n" +
         "  gasLimit: " + fields.gasLimit + ", maxFeePerGas: " + MAX_FEE_GWEI + " gwei\n" +
-        "  sender digest: " + digest + "\n" +
+        "  worst-case reservation: " + ethers.formatEther(decision.result[2]) + "\n" +
+        "  sender digest: " + senderDigest(fields) + "\n" +
         "  explorer (Counter): " + CONFIG.explorer + "/address/" + fields.to;
       txEl.appendChild(pre);
       setStatus(
-        "Preview ready. Guard: ALLOW, digest computed. NOT SENT: a browser wallet cannot sign a raw 0x53 digest, and QuotaPolicy is not yet a registered sponsor (Track 1 funding, ~200 PROS lock, pending). " +
-        "The verified sponsored flow against ChallengeSponsor runs through the lab CLI — see evidence/ in the repo. This page never asks for a private key."
+        "Preview ready. Contract: ALLOW, digest computed. NOT SENT: a browser wallet cannot sign a raw 0x53 digest through the standard provider API, " +
+        "so the signed send runs through the lab CLI. This page never asks for a private key."
       );
     } catch (err) {
       setStatus("Preview failed: " + err.message);

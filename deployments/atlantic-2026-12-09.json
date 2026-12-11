@@ -13,5 +13,6 @@
     "cooldownSeconds": 0
   },
   "poolFundedWei": 5000000000000000,
-  "note": "Split deployers: each pack wallet holds ~0.02 PHRS; full deploy ~0.0245 PHRS at 10 gwei exceeds one wallet."
+  "note": "Split deployers: each pack wallet holds ~0.02 PHRS; full deploy ~0.0245 PHRS at 10 gwei exceeds one wallet.",
+  "status": "RETIRED earlier deployment, kept as a factual record. This policy was not wired to SponsorRegistry and its decision read the clock and a pool balance, so it was replaced by the deterministic registry-wired policy in deployments/atlantic-2026-12-11.json. Nothing in the current source, guard, or app points at these addresses."
 }

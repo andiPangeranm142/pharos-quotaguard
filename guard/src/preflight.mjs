@@ -1,21 +1,26 @@
-// Preflight Guard — check a transaction against the on-chain QuotaPolicy
+// Preflight Guard: check a transaction against the on-chain QuotaPolicy
 // BEFORE it is built or sent. Read-only: no private key is needed or used.
 // Usage:
-//   node src/preflight.mjs check --from <addr> --to <addr> --data 0x --gas-limit 100000
+//   node src/preflight.mjs check --from <addr> --to <addr> --data 0x5c36b186 --gas-limit 200000
 //   node src/preflight.mjs check --from <addr> --to <addr> --data <calldata>
-//       (no --gas-limit: gas is estimated from --data with eth_estimateGas)
-// Exit code 0 = ALLOW, 1 = DENY (or error). The guard reads the on-chain
-// decision instead of re-implementing the policy, so the guard and the
-// contract can never disagree.
+//       (no --gas-limit: the target call is estimated with eth_estimateGas
+//       and a willPay allowance is added, both reported in the output)
+//   Optional: --max-fee-gwei <n> (default: the live gas price),
+//             --value <wei> (default 0; the policy declines nonzero value)
+// Exit code 0 = ALLOW, 1 = DENY (or error). The guard builds the same
+// 8-field PaymentContext the node builds from a signed 0x53 transaction
+// and asks the contract's preview(), which shares one decision function
+// with willPay(). The guard re-implements no rule, so it cannot drift
+// from the contract.
 import { ethers } from "ethers";
-import { config, assertConfigured } from "./pharos-config.mjs";
+import { config, assertConfigured, POLICY_ABI } from "./pharos-config.mjs";
 
-const POLICY_ABI = [
-  "function checkWillPay(address sender, address target, uint256 gasLimit, uint256 gasPrice) view returns (bool allowed, bytes32 reason)",
-  "function maxGasPerTx() view returns (uint256)",
-  "function quotaPerSender() view returns (uint256)",
-];
-const POOL_ABI = ["function remainingQuota(address sender) view returns (uint256)"];
+// Gas headroom for the willPay frame itself when the limit is estimated.
+// The decision measured up to roughly 118k gas in the Foundry suite
+// (three cold usage slots on a sender's first approval in an epoch);
+// 150k covers that with margin and stays far under the 300k policy cap
+// for the Counter calls this deployment allows.
+const WILLPAY_GAS_ALLOWANCE = 150000n;
 
 function parseArgs(argv) {
   const out = {};
@@ -25,14 +30,10 @@ function parseArgs(argv) {
   return out;
 }
 
-function decodeReason(bytes32) {
-  return ethers.decodeBytes32String(bytes32);
-}
-
 async function main() {
   const [command, ...rest] = process.argv.slice(2);
   if (command !== "check") {
-    console.log("Usage: node src/preflight.mjs check --from <addr> --to <addr> --data <hex> --gas-limit <n>");
+    console.log("Usage: node src/preflight.mjs check --from <addr> --to <addr> --data <hex> [--gas-limit <n>] [--max-fee-gwei <n>]");
     process.exit(2);
   }
   const args = parseArgs(rest);
@@ -43,8 +44,12 @@ async function main() {
     console.error("DENY: --from and --to must be valid addresses.");
     process.exit(1);
   }
+  if (!ethers.isHexString(data)) {
+    console.error("DENY: --data must be hex calldata, for example 0x5c36b186 for ping().");
+    process.exit(1);
+  }
 
-  assertConfigured(["quotaPolicyAddress", "sponsorPoolAddress"]);
+  assertConfigured(["quotaPolicyAddress"]);
 
   const provider = new ethers.JsonRpcProvider(config.rpcUrl);
   const network = await provider.getNetwork();
@@ -52,39 +57,68 @@ async function main() {
     console.error(`DENY: connected to chain ${network.chainId}, expected ${config.chainId}.`);
     process.exit(1);
   }
-  const gasPrice = (await provider.getFeeData()).gasPrice ?? 0n;
+  const maxFeePerGas =
+    args["max-fee-gwei"] !== undefined
+      ? ethers.parseUnits(args["max-fee-gwei"], "gwei")
+      : ((await provider.getFeeData()).gasPrice ?? 0n);
 
-  // If the caller did not give a gas limit, estimate it from the calldata
-  // instead of silently checking a made-up number: the policy decision
-  // depends on the gas limit, so a guessed limit would make the verdict
-  // meaningless. The estimate is reported back so the caller can see it.
+  // If the caller did not give a gas limit, estimate the target call and
+  // add the willPay allowance instead of silently checking a made-up
+  // number: the policy decision depends on the gas limit, so a guessed
+  // limit would make the verdict meaningless. Both parts are reported.
   let gasLimit;
   let gasEstimated = false;
+  let targetGasEstimate = null;
   if (args["gas-limit"] !== undefined) {
     gasLimit = BigInt(args["gas-limit"]);
   } else {
-    gasLimit = await provider.estimateGas({ from, to, data });
+    targetGasEstimate = await provider.estimateGas({ from, to, data });
+    gasLimit = targetGasEstimate + WILLPAY_GAS_ALLOWANCE;
     gasEstimated = true;
   }
 
-  const policy = new ethers.Contract(config.quotaPolicyAddress, POLICY_ABI, provider);
-  const pool = new ethers.Contract(config.sponsorPoolAddress, POOL_ABI, provider);
+  const nonce = await provider.getTransactionCount(from, "latest");
+  const ctx = {
+    chainId: config.chainId,
+    sender: from,
+    nonce,
+    gasLimit,
+    maxFeePerGas,
+    effectivePriorityFeePerGas: 0n,
+    calls: [{ to, value: BigInt(args.value ?? "0"), data }],
+    payerData: "0x",
+  };
 
-  const [allowed, reason] = await policy.checkWillPay(from, to, gasLimit, gasPrice);
-  const remaining = await pool.remainingQuota(from);
-  const verdict = allowed ? "ALLOW" : "DENY";
+  // preview() must run with msg.sender equal to the context sender, the
+  // same way the node calls willPay, so this is an explicit eth_call
+  // from the real sender rather than a plain contract read.
+  const iface = new ethers.Interface(POLICY_ABI);
+  const raw = await provider.call({
+    from,
+    to: config.quotaPolicyAddress,
+    data: iface.encodeFunctionData("preview", [ctx]),
+  });
+  const [allowed, reason, upfrontCostWei, spentWei, remainingWei, transactions] =
+    iface.decodeFunctionResult("preview", raw);
+
   console.log(
     JSON.stringify(
       {
-        verdict,
-        reason: decodeReason(reason),
+        verdict: allowed ? "ALLOW" : "DENY",
+        reason: ethers.decodeBytes32String(reason),
         from,
         to,
+        data,
+        policy: config.quotaPolicyAddress,
         gasLimit: gasLimit.toString(),
         gasLimitEstimated: gasEstimated,
-        gasPrice: gasPrice.toString(),
-        worstCaseCostWei: (gasLimit * gasPrice).toString(),
-        remainingQuotaWei: remaining.toString(),
+        targetGasEstimate: targetGasEstimate?.toString() ?? null,
+        willPayGasAllowance: gasEstimated ? WILLPAY_GAS_ALLOWANCE.toString() : null,
+        maxFeePerGasWei: maxFeePerGas.toString(),
+        upfrontCostWei: upfrontCostWei.toString(),
+        spentThisEpochWei: spentWei.toString(),
+        remainingWei: remainingWei.toString(),
+        transactionsThisEpoch: transactions.toString(),
         chainId: config.chainId,
       },
       null,

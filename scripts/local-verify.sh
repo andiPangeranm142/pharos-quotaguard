@@ -1,25 +1,31 @@
 #!/usr/bin/env bash
-# QuotaGuard local verification — full offline reproduction in one command.
+# QuotaGuard local verification: full offline reproduction in one command.
 #
 #   bash scripts/local-verify.sh
 #
 # What it does, in order:
-#   1. forge build + forge test (55 tests, no network)
-#   2. node --check on every JS file
-#   3. Starts Anvil on 127.0.0.1:8545 with chain ID 688689 (the Atlantic
-#      chain ID), deploys QuotaPolicy + SponsorPool + Counter, funds the
-#      pool with 1 test ETH
-#   4. Runs the Preflight Guard three ways: ALLOW, DENY (unknown sender),
-#      DENY (gas cap), plus the gas-estimation path (no --gas-limit)
-#   5. Runs the monitor in --once mode and checks it exits 0
-#   6. Runs the evidence script: unknown hash must fail, and the case
-#      manifest with no hashes yet must report 6 TODO and 0 failed
+#   1. forge build + forge test (28 tests, no network)
+#   2. scripts/check-determinism.py against the compiled runtime: no
+#      clock or block opcode anywhere, no balance or external-call
+#      opcode in the decision path
+#   3. node --check on every JS file
+#   4. Starts Anvil on 127.0.0.1:8545 with chain ID 688689 (the Atlantic
+#      chain ID), deploys a mock SponsorRegistry, then QuotaPolicy and
+#      Counter through script/Deploy.s.sol (UNPAUSE=true locally only;
+#      the live deployment stays paused until the registry lock lands)
+#   5. Runs the Preflight Guard five ways: ALLOW, DENY (unlisted
+#      sender), DENY (gas cap), DENY (selector), plus the gas-estimation
+#      path (no --gas-limit)
+#   6. Runs the monitor in --once mode and checks it exits 0
+#   7. Runs the evidence script: an unknown hash must fail, and the case
+#      template with no hashes yet must report 6 TODO and 0 failed
 #
-# What it does NOT do: no address pack, no real network, no funds beyond
-# Anvil's well-known local test key, no transaction on Atlantic, no
-# sponsored (type 0x53) transaction — Anvil cannot produce one, and the
-# adapter is still closed until the Quickstart supplies PaymentContext.
-# That part stays TODO until the pack arrives.
+# What it does NOT do: no real network, no funds beyond Anvil's
+# well-known local test key, no transaction on Atlantic, no sponsored
+# (type 0x53) transaction. Anvil cannot produce one, and the live policy
+# is paused with 0 locked until the organizer funds it, so sponsored
+# receipts through this policy do not exist yet. That limit is stated
+# here, not hidden.
 #
 # Exits non-zero on the first failure. Cleans up Anvil and temp files.
 set -euo pipefail
@@ -32,6 +38,7 @@ command -v forge >/dev/null || { echo "FAIL: forge not found (expected in ~/.fou
 command -v anvil >/dev/null || { echo "FAIL: anvil not found (expected in ~/.foundry/bin)"; exit 1; }
 command -v cast >/dev/null || { echo "FAIL: cast not found (expected in ~/.foundry/bin)"; exit 1; }
 command -v node >/dev/null || { echo "FAIL: node not found"; exit 1; }
+command -v python3 >/dev/null || { echo "FAIL: python3 not found"; exit 1; }
 
 WORK="$(mktemp -d)"
 ANVIL_LOG="$WORK/anvil.log"
@@ -43,16 +50,19 @@ cleanup() {
 trap cleanup EXIT
 
 echo "== 1. forge build =="
-forge build >/dev/null
+forge build --build-info --force >/dev/null
 
 echo "== 2. forge test (offline) =="
 forge test
 
-echo "== 3. node --check =="
+echo "== 3. Determinism check on the compiled runtime =="
+python3 scripts/check-determinism.py
+
+echo "== 4. node --check =="
 for f in guard/src/*.mjs scripts/*.mjs app/app.js; do node --check "$f"; done
 echo "JS syntax OK"
 
-echo "== 4. Anvil on 127.0.0.1:8545, chain ID 688689 =="
+echo "== 5. Anvil on 127.0.0.1:8545, chain ID 688689 =="
 anvil --port 8545 --chain-id 688689 --block-time 1 --silent >"$ANVIL_LOG" 2>&1 &
 ANVIL_PID=$!
 for _ in $(seq 1 30); do
@@ -66,85 +76,95 @@ curl -s -X POST http://127.0.0.1:8545 -H 'Content-Type: application/json' \
   || { echo "FAIL: Anvil did not come up with chain ID 688689"; cat "$ANVIL_LOG"; exit 1; }
 echo "Anvil up, chain ID 688689"
 
-# Anvil's well-known local test key/accounts. Local only — never a real key.
+# Anvil's well-known local test key/accounts. Local only, never a real key.
 # NOTE: this must be exactly 64 hex digits. A shorter key still parses as
 # a number and derives an unfunded address, failing the broadcast with a
-# confusing "insufficient funds" error — so validate it first (step 5b).
+# confusing "insufficient funds" error, so validate it first.
 DEPLOYER_KEY="0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
 DEPLOYER_ADDRESS="0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
 ACCOUNT_A="0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
 ACCOUNT_B="0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC"
 ACCOUNT_C="0x90F79bf6EB2c4f870365E785982E1f101E93b906"
 
-echo "== 5. Validate the local test key =="
+echo "== 6. Validate the local test key =="
 DERIVED="$(cast wallet address --private-key "$DEPLOYER_KEY")"
 [ "$DERIVED" = "$DEPLOYER_ADDRESS" ] || {
   echo "FAIL: DEPLOYER_KEY does not derive $DEPLOYER_ADDRESS (got $DERIVED)"; exit 1; }
 echo "Deployer key OK: $DERIVED"
 
-echo "== 6. Deploy to Anvil =="
+echo "== 7. Deploy mock registry, QuotaPolicy and Counter to Anvil =="
+REGISTRY_OUT="$WORK/registry.txt"
+forge create test/QuotaPolicy.t.sol:MockSponsorRegistry \
+  --rpc-url http://127.0.0.1:8545 --private-key "$DEPLOYER_KEY" --broadcast \
+  >"$REGISTRY_OUT" 2>&1 || { echo "FAIL: mock registry deploy failed"; cat "$REGISTRY_OUT"; exit 1; }
+REGISTRY="$(grep -E 'Deployed to: 0x' "$REGISTRY_OUT" | grep -oE '0x[0-9a-fA-F]{40}' | head -1)"
+[ -n "$REGISTRY" ] || { echo "FAIL: could not parse mock registry address"; cat "$REGISTRY_OUT"; exit 1; }
+
 DEPLOY_OUT="$WORK/deploy.txt"
 DEPLOYER_PRIVATE_KEY="$DEPLOYER_KEY" \
 ACCOUNT_A_ADDRESS="$ACCOUNT_A" \
 ACCOUNT_B_ADDRESS="$ACCOUNT_B" \
-ACCOUNT_C_ADDRESS="$ACCOUNT_C" \
+SPONSOR_REGISTRY_ADDRESS="$REGISTRY" \
+UNPAUSE=true \
 forge script script/Deploy.s.sol --rpc-url http://127.0.0.1:8545 --broadcast --start-fresh >"$DEPLOY_OUT" 2>&1 || {
   echo "FAIL: forge script deploy failed"; cat "$DEPLOY_OUT"; exit 1; }
 # Log lines are indented ("  QuotaPolicy: 0x..."), so do not anchor at ^.
 POLICY="$(grep -E 'QuotaPolicy: 0x' "$DEPLOY_OUT" | grep -oE '0x[0-9a-fA-F]{40}' | head -1)"
-POOL="$(grep -E 'SponsorPool: 0x' "$DEPLOY_OUT" | grep -oE '0x[0-9a-fA-F]{40}' | head -1)"
 COUNTER="$(grep -E 'Counter: 0x' "$DEPLOY_OUT" | grep -oE '0x[0-9a-fA-F]{40}' | head -1)"
-[ -n "$POLICY" ] && [ -n "$POOL" ] && [ -n "$COUNTER" ] || {
+[ -n "$POLICY" ] && [ -n "$COUNTER" ] || {
   echo "FAIL: could not parse deployed addresses"; cat "$DEPLOY_OUT"; exit 1; }
-echo "QuotaPolicy: $POLICY"
-echo "SponsorPool: $POOL"
-echo "Counter:     $COUNTER"
-
-echo "== 7. Fund the pool with 1 test ETH =="
-cast send "$POOL" --value 1ether --private-key "$DEPLOYER_KEY" \
-  --rpc-url http://127.0.0.1:8545 >/dev/null
+echo "MockRegistry: $REGISTRY"
+echo "QuotaPolicy:  $POLICY"
+echo "Counter:      $COUNTER"
 
 export PHAROS_RPC_URL="http://127.0.0.1:8545"
 export QUOTA_POLICY_ADDRESS="$POLICY"
-export SPONSOR_POOL_ADDRESS="$POOL"
 export COUNTER_ADDRESS="$COUNTER"
-# SPONSOR_CONTRACT_ADDRESS is intentionally not exported: it is a
-# Quickstart TODO, and neither `check` nor `monitor` needs it.
+export SPONSOR_REGISTRY_ADDRESS="$REGISTRY"
+PING_DATA="$(cast sig "ping()")"
 
 echo "== 8. Preflight Guard: ALLOW =="
-OUT="$(node guard/src/preflight.mjs check --from "$ACCOUNT_A" --to "$COUNTER" --data 0x --gas-limit 100000)"
+OUT="$(node guard/src/preflight.mjs check --from "$ACCOUNT_B" --to "$COUNTER" --data "$PING_DATA" --gas-limit 200000 --max-fee-gwei 10)"
 echo "$OUT" | grep -q '"verdict": "ALLOW"' || { echo "FAIL: expected ALLOW"; echo "$OUT"; exit 1; }
-echo "ALLOW confirmed"
+echo "$OUT" | grep -q '"upfrontCostWei": "2000000000000000"' || { echo "FAIL: expected 0.002 worst-case reservation"; echo "$OUT"; exit 1; }
+echo "ALLOW confirmed, worst case 2000000000000000 wei"
 
-echo "== 9. Preflight Guard: DENY (unknown sender) =="
-if node guard/src/preflight.mjs check --from 0x000000000000000000000000000000000000dEaD --to "$COUNTER" --data 0x --gas-limit 100000 >"$WORK/deny1.txt" 2>&1; then
-  echo "FAIL: unknown sender must be DENY"; exit 1;
+echo "== 9. Preflight Guard: DENY (unlisted sender C) =="
+if node guard/src/preflight.mjs check --from "$ACCOUNT_C" --to "$COUNTER" --data "$PING_DATA" --gas-limit 200000 --max-fee-gwei 10 >"$WORK/deny1.txt" 2>&1; then
+  echo "FAIL: unlisted sender must be DENY"; exit 1;
 fi
 grep -q "SENDER_NOT_ALLOWED" "$WORK/deny1.txt" || { echo "FAIL: expected SENDER_NOT_ALLOWED"; cat "$WORK/deny1.txt"; exit 1; }
 echo "DENY SENDER_NOT_ALLOWED confirmed"
 
-echo "== 10. Preflight Guard: DENY (gas cap) =="
-if node guard/src/preflight.mjs check --from "$ACCOUNT_A" --to "$COUNTER" --data 0x --gas-limit 999999 >"$WORK/deny2.txt" 2>&1; then
+echo "== 10. Preflight Guard: DENY (gas cap, 300001) =="
+if node guard/src/preflight.mjs check --from "$ACCOUNT_B" --to "$COUNTER" --data "$PING_DATA" --gas-limit 300001 --max-fee-gwei 10 >"$WORK/deny2.txt" 2>&1; then
   echo "FAIL: gas cap breach must be DENY"; exit 1;
 fi
 grep -q "GAS_CAP_EXCEEDED" "$WORK/deny2.txt" || { echo "FAIL: expected GAS_CAP_EXCEEDED"; cat "$WORK/deny2.txt"; exit 1; }
 echo "DENY GAS_CAP_EXCEEDED confirmed"
 
-echo "== 11. Preflight Guard: gas estimation (no --gas-limit) =="
-PING_DATA="$(cast sig "ping()")"
-OUT="$(node guard/src/preflight.mjs check --from "$ACCOUNT_A" --to "$COUNTER" --data "$PING_DATA")"
+echo "== 11. Preflight Guard: DENY (selector 0xdeadbeef) =="
+if node guard/src/preflight.mjs check --from "$ACCOUNT_B" --to "$COUNTER" --data 0xdeadbeef --gas-limit 200000 --max-fee-gwei 10 >"$WORK/deny3.txt" 2>&1; then
+  echo "FAIL: unlisted selector must be DENY"; exit 1;
+fi
+grep -q "SELECTOR_NOT_ALLOWED" "$WORK/deny3.txt" || { echo "FAIL: expected SELECTOR_NOT_ALLOWED"; cat "$WORK/deny3.txt"; exit 1; }
+echo "DENY SELECTOR_NOT_ALLOWED confirmed"
+
+echo "== 12. Preflight Guard: gas estimation (no --gas-limit) =="
+OUT="$(node guard/src/preflight.mjs check --from "$ACCOUNT_A" --to "$COUNTER" --data "$PING_DATA" --max-fee-gwei 10)"
 echo "$OUT" | grep -q '"verdict": "ALLOW"' || { echo "FAIL: estimated check expected ALLOW"; echo "$OUT"; exit 1; }
 echo "$OUT" | grep -q '"gasLimitEstimated": true' || { echo "FAIL: expected gasLimitEstimated true"; echo "$OUT"; exit 1; }
 echo "Gas estimation path confirmed"
 
-echo "== 12. Monitor --once =="
-(cd "$WORK" && node "$REPO/guard/src/monitor.mjs" --once --senders "$ACCOUNT_A,$ACCOUNT_B" >"$WORK/monitor.txt" 2>&1)
+echo "== 13. Monitor --once =="
+(cd "$WORK" && node "$REPO/guard/src/monitor.mjs" --once --senders "$ACCOUNT_A,$ACCOUNT_B,$ACCOUNT_C" >"$WORK/monitor.txt" 2>&1)
 grep -q "remaining" "$WORK/monitor.txt" || { echo "FAIL: monitor snapshot missing sender line"; cat "$WORK/monitor.txt"; exit 1; }
+grep -q "not on the allowlist" "$WORK/monitor.txt" || { echo "FAIL: monitor must show C as unlisted"; cat "$WORK/monitor.txt"; exit 1; }
 grep -q "quota-log.jsonl" "$WORK/monitor.txt" || { echo "FAIL: monitor did not write quota-log.jsonl"; exit 1; }
 cat "$WORK/monitor.txt"
 echo "Monitor snapshot confirmed"
 
-echo "== 13. Evidence script: unknown hash must fail =="
+echo "== 14. Evidence script: unknown hash must fail =="
 if PHAROS_RPC_URL="http://127.0.0.1:8545" node scripts/verify-evidence.mjs \
     --hashes 0x0000000000000000000000000000000000000000000000000000000000000000 \
     --out "$WORK/receipts.json" >"$WORK/evidence-neg.txt" 2>&1; then
@@ -153,15 +173,15 @@ fi
 grep -q "found" "$WORK/receipts.json" || { echo "FAIL: evidence file missing"; exit 1; }
 echo "Unknown-hash rejection confirmed"
 
-echo "== 14. Evidence manifest: all TODO, 0 failed =="
+echo "== 15. Evidence template: all TODO, 0 failed =="
 cp evidence/cases.TEMPLATE.json "$WORK/cases.json"
 PHAROS_RPC_URL="http://127.0.0.1:8545" node scripts/verify-evidence.mjs \
   --manifest "$WORK/cases.json" --out "$WORK/receipts-manifest.json" >"$WORK/evidence-manifest.txt" 2>&1
 grep -q "0 failed, 6 TODO" "$WORK/evidence-manifest.txt" || {
-  echo "FAIL: manifest run did not report 6 TODO / 0 failed"; cat "$WORK/evidence-manifest.txt"; exit 1; }
+  echo "FAIL: template run did not report 6 TODO / 0 failed"; cat "$WORK/evidence-manifest.txt"; exit 1; }
 cat "$WORK/evidence-manifest.txt"
-echo "Manifest TODO run confirmed"
+echo "Template TODO run confirmed"
 
 echo ""
-echo "LOCAL VERIFY PASSED: build, 55 tests, guard (ALLOW + 2x DENY + estimation), monitor, evidence."
-echo "Not covered here (done on Atlantic separately): adapter alignment, deploy, E1-E7 on-chain run — see STEP2_EXECUTION.md."
+echo "LOCAL VERIFY PASSED: build, 28 tests, determinism, guard (ALLOW + 3x DENY + estimation), monitor, evidence."
+echo "Not covered here: a native 0x53 send. The live policy is paused with 0 locked until the organizer funds it; see the README status section."

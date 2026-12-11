@@ -1,21 +1,19 @@
-// Sponsor-pool monitor — polls quota usage and pool balance and appends
-// one JSON line per observation to quota-log.jsonl. Read-only.
+// Quota monitor: polls the policy state and appends one JSON line per
+// sender per observation to quota-log.jsonl. Read-only, no key.
 // Usage:
 //   node src/monitor.mjs --watch --senders <addr1,addr2> [--interval 30]
 //   node src/monitor.mjs --once --senders <addr1,addr2>
-//       (one snapshot, then exit 0 — for CI and for reviewers who want a
+//       (one snapshot, then exit 0, for CI and for reviewers who want a
 //       single reading instead of an endless watch; also prints a
-//       human-readable summary with PHRS amounts.)
-// Stop a watch with Ctrl-C. The log is the sponsor-pool monitoring evidence.
+//       human-readable summary.)
+// Stop a watch with Ctrl-C. Each reading carries the pause flag, the
+// current epoch, the registry vault status (locked balance, gas-price
+// cap, pending exit), and per-sender rule plus usage, all read from the
+// contract itself. A paused policy with 0 locked is reported exactly
+// that way; the monitor never dresses the state up.
 import { ethers } from "ethers";
 import { appendFileSync } from "node:fs";
-import { config, assertConfigured } from "./pharos-config.mjs";
-
-const POOL_ABI = [
-  "function remainingQuota(address sender) view returns (uint256)",
-  "function spentInWindow(address sender) view returns (uint256)",
-  "function windowInfo() view returns (uint256 windowStart, uint256 windowSeconds, uint256 quotaPerSender, uint256 maxGasPerTx, uint256 cooldownSeconds)",
-];
+import { config, assertConfigured, POLICY_ABI } from "./pharos-config.mjs";
 
 function parseArgs(argv) {
   const out = {};
@@ -28,69 +26,96 @@ function parseArgs(argv) {
   return out;
 }
 
-function phrs(wei) {
+function native(wei) {
   return ethers.formatEther(wei);
 }
 
-async function snapshot(provider, pool, senders) {
-  const block = await provider.getBlockNumber();
-  const balance = await provider.getBalance(config.sponsorPoolAddress);
-  const [windowStart, windowSeconds, quotaPerSender, maxGasPerTx, cooldownSeconds] =
-    await pool.windowInfo();
+async function snapshot(provider, policy, senders) {
+  const [block, paused, epoch, maxGasLimitPerTx, maxUpfrontCostPerTx, vault] =
+    await Promise.all([
+      provider.getBlockNumber(),
+      policy.paused(),
+      policy.currentEpoch(),
+      policy.maxGasLimitPerTx(),
+      policy.maxUpfrontCostPerTx(),
+      policy.vaultStatus(),
+    ]);
+  const [lockedWei, maxGasPriceWei, pendingExitWei, exitReadyBlock, withdrawDelayBlocks] = vault;
   const observations = [];
   for (const sender of senders) {
-    const remaining = await pool.remainingQuota(sender);
-    const spent = await pool.spentInWindow(sender);
+    const [rule, usage] = await Promise.all([policy.senderRules(sender), policy.usageOf(sender)]);
+    const [allowed, budgetWei, maxTransactions] = rule;
+    const [, spentWei, remainingWei, transactions] = usage;
     const line = JSON.stringify({
       timestamp: new Date().toISOString(),
       chainId: config.chainId,
       block,
+      policy: config.quotaPolicyAddress,
+      paused,
+      epoch: epoch.toString(),
+      maxGasLimitPerTx: maxGasLimitPerTx.toString(),
+      maxUpfrontCostPerTxWei: maxUpfrontCostPerTx.toString(),
+      vaultLockedWei: lockedWei.toString(),
+      vaultLocked: native(lockedWei),
+      vaultMaxGasPriceWei: maxGasPriceWei.toString(),
+      vaultPendingExitWei: pendingExitWei.toString(),
+      vaultExitReadyBlock: exitReadyBlock.toString(),
+      withdrawDelayBlocks: withdrawDelayBlocks.toString(),
       sender,
-      remainingQuotaWei: remaining.toString(),
-      remainingQuotaPHRS: phrs(remaining),
-      spentInWindowWei: spent.toString(),
-      spentInWindowPHRS: phrs(spent),
-      quotaPerSenderWei: quotaPerSender.toString(),
-      quotaPerSenderPHRS: phrs(quotaPerSender),
-      poolBalanceWei: balance.toString(),
-      poolBalancePHRS: phrs(balance),
-      windowStart: windowStart.toString(),
-      windowSeconds: windowSeconds.toString(),
-      maxGasPerTx: maxGasPerTx.toString(),
-      cooldownSeconds: cooldownSeconds.toString(),
+      senderAllowed: allowed,
+      budgetWei: budgetWei.toString(),
+      budget: native(budgetWei),
+      spentWei: spentWei.toString(),
+      spent: native(spentWei),
+      remainingWei: remainingWei.toString(),
+      remaining: native(remainingWei),
+      transactions: transactions.toString(),
+      maxTransactions: maxTransactions.toString(),
     });
     appendFileSync("quota-log.jsonl", line + "\n");
-    observations.push({ sender, remaining, spent, line });
+    observations.push({ sender, allowed, budgetWei, spentWei, remainingWei, transactions, maxTransactions, line });
   }
-  return { block, balance, quotaPerSender, maxGasPerTx, cooldownSeconds, observations };
+  return { block, paused, epoch, maxGasLimitPerTx, maxUpfrontCostPerTx, lockedWei, maxGasPriceWei, pendingExitWei, observations };
 }
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const once = args.once === true || args.once === "true";
-  const senders = (args.senders ?? "").split(",").filter(Boolean);
+  const senders = (typeof args.senders === "string" ? args.senders : "").split(",").filter(Boolean);
   const intervalSec = Number(args.interval ?? "30");
-  if (senders.length === 0) {
+  if (senders.length === 0 || !senders.every((s) => ethers.isAddress(s))) {
     console.error("Usage: node src/monitor.mjs --watch --senders <addr1,addr2> [--interval 30]");
     console.error("   or: node src/monitor.mjs --once --senders <addr1,addr2>");
     process.exit(2);
   }
-  assertConfigured(["sponsorPoolAddress"]);
+  assertConfigured(["quotaPolicyAddress"]);
 
   const provider = new ethers.JsonRpcProvider(config.rpcUrl);
-  const pool = new ethers.Contract(config.sponsorPoolAddress, POOL_ABI, provider);
+  const network = await provider.getNetwork();
+  if (Number(network.chainId) !== config.chainId) {
+    console.error(`Monitor failed: connected to chain ${network.chainId}, expected ${config.chainId}.`);
+    process.exit(1);
+  }
+  const policy = new ethers.Contract(config.quotaPolicyAddress, POLICY_ABI, provider);
 
   if (once) {
-    const snap = await snapshot(provider, pool, senders);
-    console.log(`Pool balance: ${phrs(snap.balance)} PHRS (block ${snap.block})`);
+    const snap = await snapshot(provider, policy, senders);
+    console.log(`Policy ${config.quotaPolicyAddress} (block ${snap.block})`);
     console.log(
-      `Policy: quota ${phrs(snap.quotaPerSender)} PHRS/sender, ` +
-        `max gas ${snap.maxGasPerTx} per tx, cooldown ${snap.cooldownSeconds}s`
+      `State: ${snap.paused ? "PAUSED" : "active"}, epoch ${snap.epoch}, ` +
+        `gas cap ${snap.maxGasLimitPerTx} per tx, worst-case fee cap ${native(snap.maxUpfrontCostPerTx)} per tx`
+    );
+    console.log(
+      `Registry vault: locked ${native(snap.lockedWei)}, ` +
+        `gas-price cap ${ethers.formatUnits(snap.maxGasPriceWei, "gwei")} gwei, ` +
+        `pending exit ${native(snap.pendingExitWei)}`
     );
     for (const obs of snap.observations) {
       console.log(
-        `Sender ${obs.sender}: remaining ${phrs(obs.remaining)} PHRS, ` +
-          `spent this window ${phrs(obs.spent)} PHRS`
+        obs.allowed
+          ? `Sender ${obs.sender}: remaining ${native(obs.remainingWei)} of ${native(obs.budgetWei)}, ` +
+              `spent ${native(obs.spentWei)}, transactions ${obs.transactions}/${obs.maxTransactions} this epoch`
+          : `Sender ${obs.sender}: not on the allowlist (every sponsored attempt is declined)`
       );
     }
     console.log("Snapshot written to quota-log.jsonl");
@@ -100,7 +125,7 @@ async function main() {
   console.log(`Monitoring ${senders.length} sender(s) every ${intervalSec}s. Logging to quota-log.jsonl.`);
   // eslint-disable-next-line no-constant-condition
   while (true) {
-    const snap = await snapshot(provider, pool, senders);
+    const snap = await snapshot(provider, policy, senders);
     for (const obs of snap.observations) console.log(obs.line);
     await new Promise((resolve) => setTimeout(resolve, intervalSec * 1000));
   }

@@ -1,195 +1,271 @@
-# QuotaGuard — quota rules, one by one
+# QuotaGuard: the rules, one by one
 
 This is the contract a developer reusing QuotaGuard actually needs: what
-each rule checks, why it exists, what happens exactly at the boundary, how
-to test it, and what breaks if the rule is removed. All six rules live in
-`src/QuotaPolicy.sol` and are decided in one function, `_decide`, so the
-emitting `willPay` and the read-only `checkWillPay` (used by the Preflight
-Guard) can never disagree — see `testWillPayAndCheckAgree`.
+each rule checks, why it exists, what happens exactly at the boundary,
+which test pins it, and what breaks if the rule is removed. Every rule
+lives in `src/QuotaPolicy.sol` and is decided in one internal function,
+`_evaluate`, shared by the stateful `willPay` the node calls and the
+read-only, reason-coded `preview` the guard and the app call. The two
+entry points cannot disagree, and `testPreviewDoesNotWriteAndMatchesWillPay`
+pins that.
 
-All amounts are in wei unless stated otherwise. The challenge defaults
-(see `script/Deploy.s.sol`) are: `maxGasPerTx = 200,000`,
-`quotaPerSender = 0.01 ether` (0.01 PHRS) per window,
-`windowSeconds = 86,400` (1 day), `cooldownSeconds = 0` (no cooldown).
+All amounts are in wei unless stated otherwise. The Atlantic deployment
+(`deployments/atlantic-2026-12-11.json`) uses a gas cap of 300,000 per
+transaction, a worst-case fee cap of 0.006 per transaction, sender
+budgets of 0.02 (A) and 0.01 (B) with 25 transactions per epoch each,
+and a registry gas-price cap of 20 gwei.
+
+## Determinism first
+
+The decision reads only the signed 8-field `PaymentContext`,
+`msg.sender`, two immutables, and this contract's own storage. It reads
+no clock, no block number or hash, no native balance, and makes no
+external call, so every node reaches the same answer for the same state
+and context, at validation time and at execution time. That is checked
+two ways:
+
+- `testDecisionIgnoresClockBlockAndBalances`: the same context gets the
+  same answer after warping 365 days, rolling a million blocks, and
+  changing balances.
+- `scripts/check-determinism.py`: disassembles the compiled runtime,
+  decodes the solc source map, and rejects any clock, block, balance,
+  gas-environment, or external-call opcode whose source range lies in
+  `willPay`, `preview`, or their helpers. It also checks that clock and
+  block opcodes are absent from the whole runtime. Honest scope: the
+  mapping follows the solc source map, so it proves the compiled code
+  of the decision functions is clean; the shared dispatcher and ABI
+  decoder belong to no single function, but clock and block opcodes do
+  not exist anywhere in the runtime at all.
+
+## Reservation inside the decision
+
+An approval immediately reserves the whole worst case,
+`gasLimit * maxFeePerGas`, in slots keyed by the sender only. Two
+consequences matter:
+
+- Two approvals can never collectively pass a budget, because the spend
+  is written by the decision itself, not booked later by an operator.
+  There is no check-then-book gap to race.
+- Pharos keeps the approved `willPay` write when the target later
+  reverts, so a reverting sponsored call still consumes quota
+  (`testRevertStillConsumesQuota`). A decline is a plain `false` and
+  writes nothing (`testDeclineReservesNothing`).
+
+Only the sender's own slots are written and there is no global counter,
+so transactions from different senders stay parallel. Worst-case
+reservation is deliberate: the sponsor's exposure is bounded by what
+was approved, never by what a call happens to burn. The trade-off is
+that a cheap call with a generous gas limit reserves more than it used,
+which is why the guard reports the exact reservation before signing.
 
 ## Check order
 
-Rules are evaluated in this order and the first failing rule wins; its
-reason code is returned and emitted in the `Decision` event. The order
-matters: a sender who is both cooling down and at quota gets
-`COOLDOWN_ACTIVE`, not `QUOTA_EXCEEDED` (see `testCooldownCheckOrder`).
+Rules run in this order and the first failing rule wins; its reason code
+is what `preview` returns. `willPay` returns `false` for every decline
+and never reverts on a policy answer, including a cost overflow.
 
-1. Sender allowlist — `SENDER_NOT_ALLOWED`
-2. Target allowlist — `TARGET_NOT_ALLOWED`
-3. Per-transaction gas cap — `GAS_CAP_EXCEEDED`
-4. Per-sender cooldown — `COOLDOWN_ACTIVE`
-5. Per-sender quota in the current window — `QUOTA_EXCEEDED`
-6. Pool balance — `POOL_INSUFFICIENT`
+1. `PAUSED`
+2. `SENDER_MISMATCH` (context sender is not `msg.sender`)
+3. `WRONG_CHAIN`
+4. `NOT_SINGLE_CALL` (zero calls or more than one)
+5. `NONZERO_VALUE`
+6. `SENDER_NOT_ALLOWED`
+7. `TARGET_NOT_ALLOWED`
+8. `DATA_TOO_SHORT` (fewer than 4 calldata bytes)
+9. `SELECTOR_NOT_ALLOWED`
+10. `GAS_LIMIT_ZERO`, then `GAS_CAP_EXCEEDED`
+11. `ZERO_MAX_FEE`, then `COST_OVERFLOW`, then `TX_COST_CAP_EXCEEDED`
+12. `TX_COUNT_EXCEEDED`
+13. `QUOTA_EXCEEDED`
 
-## Rule 1 — Sender allowlist
+Boundaries are inclusive everywhere: equality passes, one unit more
+fails.
 
-- **Check:** `allowedSender[sender]` must be true.
-- **Why:** only activated accounts may spend sponsor funds. In the
-  challenge these are the A/B/C accounts from the address pack; a random
-  address must never get a free transaction.
-- **Boundary:** there is no partial state — a sender is either allowed or
-  not. Removing a sender (`setSenderAllowed(addr, false)`) takes effect
-  immediately for the next decision.
-- **If removed:** anyone could drain the pool. This is the rule that makes
-  the tool a sponsorship policy instead of a public faucet.
-- **Tests:** `testDenySenderNotAllowed`, `testOnlyOwnerCanAllowSender`.
+## Pause
 
-## Rule 2 — Target allowlist
+- **Check:** a paused policy declines everything, before any other rule.
+- **Why:** the contract deploys paused. Rules are configured, the
+  registry cap is set, the lock is secured, and only then does the owner
+  unpause, the same order the organizer runbook uses. It is also the
+  emergency stop.
+- **Boundary:** boolean, immediate. A paused decline writes nothing.
+- **If removed:** a half-configured or unfunded sponsor could start
+  approving, and an incident would have no stop short of draining rules
+  one sender at a time.
+- **Tests:** `testDeploysPausedAndPauseDeclinesWithoutWriting`.
 
-- **Check:** `allowedTarget[target]` must be true.
-- **Why:** the sponsor pays for one application's transactions, not for
-  arbitrary calls. In this project the only allowed target is the Counter
-  (the gasless app's contract). A sponsored transaction to any other
-  contract — a token transfer, a DEX swap — is denied even if the sender
-  has quota left.
-- **Boundary:** same as Rule 1, boolean, immediate effect.
-- **If removed:** sponsored gas could be spent on anything, including
-  moving the sponsor's own funds out through an unrelated contract.
-- **Tests:** `testDenyTargetNotAllowed`.
+## Structural rules (sender, chain, single call, zero value)
 
-## Rule 3 — Per-transaction gas cap
+- **Check:** `ctx.sender` must equal `msg.sender`; the chain ID must
+  equal the immutable expected chain; exactly one call; zero native
+  value. `payerData` is ignored entirely, so encoding somebody else's
+  address in it buys nothing.
+- **Why:** the node calls `willPay` with `msg.sender` equal to the
+  recovered transaction sender, so a direct caller can only ever
+  describe itself. That one equality stops sender spoofing. Zero value
+  stops a sponsored transaction from also moving the sponsor's funds.
+  One call keeps the allowlist meaningful: a batch could smuggle a
+  second, unlisted call behind an approved first one.
+- **If removed:** spoofed senders spend other people's budgets, and a
+  value-carrying call turns gas sponsorship into a transfer.
+- **Tests:** `testSenderSpoofAndPayerDataSpoofFail`,
+  `testStructuralDeclines`, `testNativeWillPaySelectorIs0x1e0cf379`.
 
-- **Check:** `gasLimit <= maxGasPerTx`.
-- **Why:** quota is measured in worst-case cost (`gasLimit * gasPrice`),
-  so one transaction with an absurd gas limit could reserve the whole
-  quota — or, if the pool is large, burn it in a single call. The cap
-  bounds the damage of any single transaction.
-- **Boundary:** inclusive. `gasLimit == maxGasPerTx` is ALLOW;
-  `maxGasPerTx + 1` is DENY with `GAS_CAP_EXCEEDED`.
-- **If removed:** a single heavy transaction could consume a sender's
-  whole window quota, or exhaust a small pool in one go.
-- **Tests:** `testDenyGasCapExceeded`, `testAllowAtExactGasCap`.
+## Sender allowlist with per-sender rules
 
-## Rule 4 — Per-sender cooldown
+- **Check:** the sender needs a rule with `allowed` true, its own
+  `budgetWei`, and its own `maxTransactions` per epoch.
+- **Why:** only activated accounts may spend sponsor funds, and real
+  apps do not give every user the same allowance. A power user and a
+  trial account get different budgets without touching code.
+- **Boundary:** boolean for membership, immediate effect. Rule and
+  usage live in separate slots, so repeating a configuration call can
+  never hand used quota back, and lowering a budget below current spend
+  simply declines the next transaction instead of underflowing.
+- **If removed:** anyone could drain the locked funds. This rule is
+  what makes the contract a sponsorship policy instead of a faucet.
+- **Tests:** `testPerSenderRulesAndUsageAreIndependent`,
+  `testReconfigurationCannotRestoreSpend`, `testAdminGuardsAndInvalidRules`.
 
-- **Check:** when `cooldownSeconds > 0`, a sender whose last sponsored
-  transaction was less than `cooldownSeconds` ago is denied with
-  `COOLDOWN_ACTIVE`. `lastSponsoredAt` is set by `recordSpend`, so it
-  tracks paid transactions, not mere checks.
-- **Why:** quota alone does not stop bursts. A sender with a large quota
-  could still fire many transactions in seconds and empty the pool before
-  the monitor (or a human) notices. The cooldown spaces transactions out.
-- **Boundary:** `cooldownSeconds = 0` disables the rule (the challenge
-  default, so a single honest user is never blocked). With cooldown 60:
-  a second transaction at +59s is DENY, at +61s is ALLOW.
-- **If removed:** burst draining becomes possible inside one window.
-- **Tests:** `testCooldownBlocksBurst`, `testCooldownExpires`,
-  `testCooldownZeroByDefault`, `testCooldownCheckOrder`.
+## Targets and selectors
 
-## Rule 5 — Per-sender quota in the current window
+- **Check:** the call target must be allowlisted, the calldata must
+  carry at least a selector, and that selector must be allowlisted for
+  that specific target.
+- **Why:** the sponsor pays for one application's actions, not for
+  arbitrary calls, and not even for every function of an approved
+  contract. Multiple targets each keep their own selector list, so
+  approving `ping()` on one contract approves nothing anywhere else.
+- **Boundary:** boolean, immediate. Three bytes of calldata is
+  `DATA_TOO_SHORT`, never a panic.
+- **If removed:** sponsored gas could run a token transfer or an admin
+  function the sponsor never agreed to pay for.
+- **Tests:** `testTargetSelectorAndShortDataDeclines`,
+  `testMultipleTargetsHaveIndependentSelectors`.
 
-- **Check:** `spentInWindow[sender] + gasLimit * gasPrice <= quotaPerSender`.
-  Cost is worst-case: the gas limit, not the gas actually used. A cheap
-  transaction never reserves more than its worst case, and an expensive
-  one can never exceed what was checked.
-- **Why:** this is the quota itself — the graded claim of the project.
-  Without it, an allowlisted sender could spend without limit until the
-  pool is empty.
-- **Boundary:** inclusive. `spent + cost == quota` is ALLOW; one wei more
-  is DENY with `QUOTA_EXCEEDED`.
-- **Window:** `windowSeconds` long, starting at `windowStart`. Anyone may
-  call `rollWindow()` when the window has expired; it only moves the
-  window, it never grants quota. Spend from a previous window never leaks
-  into the next one: `recordSpend` resets a sender's total when it lands
-  in a new window (see `spentWindow`), and `currentSpent` reads zero for
-  an expired window even before anyone calls `rollWindow`. This was a real
-  bug once — a rolled window inherited the old spend — and
-  `testWindowRollResetsSpentAccounting` pins the fix.
-- **If removed:** the pool is drained by the first active sender.
-- **Tests:** `testDenyQuotaExceeded`, `testAllowAtExactQuota`,
-  `testDenyOneWeiOverQuota`, `testQuotaResetsAfterWindow`,
-  `testWindowRollResetsSpentAccounting`.
+## Gas cap and worst-case fee cap
 
-## Rule 6 — Pool balance
+- **Check:** `gasLimit` must be nonzero and at most `maxGasLimitPerTx`;
+  `maxFeePerGas` must be nonzero; `gasLimit * maxFeePerGas` must not
+  overflow and must be at most `maxUpfrontCostPerTx`.
+- **Why:** the gas cap bounds one transaction's work, and the fee cap
+  bounds its price. A small gas limit at an absurd fee is still a large
+  reservation, so capping only gas would leave a hole. The overflow
+  case declines cleanly instead of reverting, because a reverting
+  `willPay` and a declining one are different signals to the node.
+- **Boundary:** exactly 300,000 gas passes, 300,001 fails. A worst case
+  exactly at the cap passes, one wei more fails.
+- **If removed:** one transaction could reserve a sender's whole epoch
+  budget, or worse, wrap the multiplication into a tiny reservation.
+- **Tests:** `testGasCapBoundaryExactPassesOneMoreFails`,
+  `testZeroOverflowAndUpfrontCapBoundaries`.
 
-- **Check:** when a pool is set, `address(pool).balance >= gasLimit * gasPrice`.
-  When no pool is set yet (`pool == address(0)`), this rule is skipped so
-  the policy can be tested before deployment.
-- **Why:** a policy that says ALLOW while the pool cannot pay is a lie —
-  the sponsored transaction would fail on-chain. The check makes ALLOW
-  mean "the money is actually there".
-- **Boundary:** `balance == cost` is ALLOW; `cost - 1` wei in the pool is
-  DENY with `POOL_INSUFFICIENT`.
-- **If removed:** the guard would approve transactions the sponsor cannot
-  pay for, and users would see failed sponsored transactions.
-- **Tests:** `testDenyPoolInsufficient`, `testAllowWhenPoolFunded`.
+## Transaction count per epoch
 
-## Native entry point — `willPay(PaymentContext)` (selector `0x1e0cf379`)
+- **Check:** approvals already used this epoch must be below the
+  sender's `maxTransactions`.
+- **Why:** budget alone does not bound burst volume when each call is
+  cheap. A count does, without reading any clock.
+- **Boundary:** the 25th approval passes, the 26th is
+  `TX_COUNT_EXCEEDED` even with budget left.
+- **If removed:** a scripted sender could fire thousands of dust
+  transactions inside one epoch.
+- **Tests:** `testTransactionCountReplacesCooldown`.
 
-The policy implements the Pharos-native sponsorship interface
-(`src/ISponsor.sol`, verified against ChallengeSponsor on Atlantic).
-The node calls this function during `0x53` execution with `msg.sender`
-equal to the recovered transaction sender. It is `view`: the policy
-records spend only after payment, via the pool's `recordSpend`, so the
-decision has no side effects and stays deterministic within a block.
+## Budget
 
-Structural rules enforced before the policy decision (any violation
-returns `false`, a decline — not a revert — so an `eth_call` preview
-shows it): `ctx.sender` must equal `msg.sender` (a direct caller can
-only describe itself — this is what stops the C-spoof in evidence E1);
-the chain must match; exactly one call; zero native value (the E2
-tamper). The decision itself is `_decide`, shared with the 4-argument
-`willPay` and `checkWillPay`, so all three entry points agree — see
-`testNativeWillPayAgreesWithCheckWillPay`.
+- **Check:** the worst case must fit in `budgetWei - spentWei`, written
+  as a subtraction so a lowered budget or a huge reservation can never
+  overflow into an approval.
+- **Why:** this is the quota itself, the graded claim of the project.
+- **Boundary:** spend plus cost exactly equal to the budget passes; one
+  wei more is `QUOTA_EXCEEDED`. Cumulative reservations are checked
+  against the running total, so splitting a drain into many small calls
+  changes nothing.
+- **If removed:** the first active sender spends until the registry
+  lock is gone.
+- **Tests:** `testBudgetBoundaryExactReservesOneWeiMoreFails`,
+  `testCumulativeReservationsCannotPassBudget`,
+  `testFuzzInclusiveBudget` (256 fuzz runs over budget and gas limit).
 
-Caveat, documented honestly: the window/cooldown rules read
-`block.timestamp`, so a preview taken just before a window rolls can
-disagree with the decision at execution time. The Preflight Guard
-re-checks immediately before signing, and a deployment that needs
-strict preview stability should use cooldown 0 and a long window.
-The Atlantic deployment uses cooldown 0 and a 1-day window.
+## Epochs instead of time windows
 
-Tests: `test/NativeWillPay.t.sol` (12 tests) — selector, ALLOW, sender
-mismatch, wrong chain, multi-call, non-zero value, gas cap, pool
-insufficient, quota boundary inclusive, agreement with `checkWillPay`,
-adapter alignment + validation.
+`advanceEpoch()` is one owner call, O(1) for any number of senders. Old
+usage stays in storage but is ignored because its epoch differs, and
+the next approval overwrites only that sender's slots (lazy reset).
+`usageOf` reads the current epoch without forcing a storage write.
 
-## What the policy does NOT do
+Honest trade-offs versus a wall-clock design, accepted on purpose:
 
-- **It never spends.** `willPay` and `checkWillPay` only decide. A check
-  can never consume quota (`testCheckDoesNotConsumeQuota`). The pool
-  records spend separately, after payment.
-- **The owner cannot approve a single transaction.** There is no override
-  path: `setLimits` changes the limits for everyone (emitting
-  `LimitsUpdated`), but no function lets the owner approve one transaction
-  that breaks the quota. A quota an owner can override per-transaction is
-  not a quota (`testOwnerCannotBypassQuota`,
-  `testRecordSpendRevertsForNonPool`).
-- **Spend is booked even when the sponsored call reverts.** The guide's
-  fee rule says an application-level revert still consumes sponsor quota,
-  so the operator books the spend after payment regardless of the target
-  call's outcome. See `test/FeeRules.t.sol` and evidence case E6.
+- Quotas no longer refill by themselves. The owner advances an epoch
+  when a new allowance period should begin, which is one cheap
+  transaction and can be automated off-chain on any schedule.
+- There is no time spacing between transactions, only the per-epoch
+  count.
+- `willPay` does not recheck solvency. SponsorRegistry owns the locked
+  balance and the water-level admission before inclusion; reading it in
+  the policy would add an external, balance-dependent input to a
+  decision that must be deterministic.
+
+Tests: `testEpochRotationLazilyResetsEverySender`.
+
+## SponsorRegistry lifecycle
+
+The registry is the pot; there is no separate pool contract. The full
+cycle lives in the policy, so funds locked for this sponsor can never
+be trapped:
+
+- `setVaultMaxGasPrice(priceWei)`: sets this sponsor's registry cap.
+  Call it before any lock; raising the cap also raises the water level.
+  The Atlantic cap is 20 gwei, double the live 10 gwei price, so a price
+  move does not start rejecting honest transactions.
+- `fundAndLock()`: the owner locks native funds for this sponsor. An
+  organizer can fund the same payer directly through
+  `SponsorRegistry.lockFor(policy)`, and those funds exit through the
+  same path (`testOrganizerCanLockDirectlyAndFundsStillExit`).
+- `lockedBalance()` and `vaultStatus()`: locked amount, cap, pending
+  exit, exit-ready block, and the withdraw delay (256 blocks on
+  Atlantic), in one read. This is what the monitor and the app show.
+- `requestVaultExit()`: starts the registry full-exit path with the
+  exact locked amount read at call time, leaving no remainder behind.
+  Sponsorship stops while an exit is pending, which is registry
+  behaviour, so pause first if the exit is planned.
+- `claimVaultExit()`: after the delay, claims and immediately forwards
+  every native wei the contract holds to the owner.
+- `sweep(to)` and a payable `receive()`: direct transfers and claim
+  payouts always have a way out.
+
+Tests: `testRegistryCapLockStatusFullExitAndClaim` (cap, lock, status,
+full exit, claim before the delay reverts, claim after 256 blocks
+returns everything), `testReceiveAndSweepPreventDirectFundsBeingTrapped`,
+`testExitWithNothingLockedReverts`.
 
 ## Trust assumptions (stated, not hidden)
 
-- The pool owner is the sponsor. The owner can change limits, allowlist
-  senders/targets, and withdraw test funds (`SponsorPool.withdraw`, for
-  testnet cleanup). Those powers are all events on-chain, and none of them
-  can approve a single over-quota transaction.
-- Spend is booked by the pool (called by the operator after the protocol
-  confirms payment). Booking only *adds* to a sender's spent total — it
-  can never grant allowance — so a compromised booker can deny service,
-  but cannot mint free gas.
-- `block.timestamp` sets the window. On a testnet this is fine; on a
-  mainnet deployment a sponsor wanting stricter time would replace it
-  with block numbers.
-- The `windowInfo` / `remainingQuota` views on `SponsorPool` are what the
-  monitor and the app read. They use the policy's live `currentSpent`,
-  never the raw ledger, for exactly the window-roll reason above.
+- The owner is the sponsor. The owner can set rules, targets, selectors,
+  and limits, advance epochs, pause, and run the registry lifecycle.
+  Every one of those emits an event, and none of them can approve a
+  single transaction that breaks the rules: there is no override path
+  in `_evaluate`. Ownership itself moves in two steps
+  (`testTwoStepOwnership`), so a typo cannot hand the policy to a dead
+  address.
+- The owner decides when epochs advance. A sponsor who never advances
+  one has a lifetime quota, which is a legitimate configuration, but
+  users should know which one they are under.
+- Worst-case reservation means the sum of budgets can exceed what a
+  lock would pay out in actual gas. Size the lock for the registry
+  water level first, then keep total budgets sane against it.
+- Testnet only. The parameters here are sized for the challenge pack
+  wallets and the Counter target, not for mainnet money.
 
 ## Tuning for your own app
 
-Change the four parameters in `script/Deploy.s.sol` (or their env vars
-`MAX_GAS_PER_TX`, `QUOTA_PER_SENDER_WEI`, `WINDOW_SECONDS`,
-`COOLDOWN_SECONDS`) and redeploy. A starting point for a real app: set
-the quota to the cost of the number of transactions one user should get
-per day (`quota = txCount * typicalGas * gasPrice`), the gas cap to the
-most expensive legitimate call your app makes, and a cooldown of a few
-seconds to stop bursts. Do not raise the quota above what the pool holds:
-`pool balance >= quota * number of active senders` is the funding rule
-that keeps ALLOW honest.
+Every parameter is an environment variable in `script/Deploy.s.sol`
+(see `.env.example`), so tuning never means editing contract code. A
+starting point: set the gas cap to the most expensive legitimate call
+plus the `willPay` frame (measured up to roughly 118k gas for a
+sender's first approval in an epoch), the fee cap to that gas cap times
+your registry cap, each budget to the transactions one user should get
+per epoch times their typical worst case, and the count to the burst
+you are willing to absorb. Advance epochs from a small scheduled job if
+you want daily allowances without putting a clock in the contract.
