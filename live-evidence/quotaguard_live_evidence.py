@@ -9,7 +9,7 @@ writes a JSON report. No key is read in dry mode and nothing is signed.
 
 Broadcast mode needs --broadcast plus a typed confirmation, a locked vault
 above the safety floor, and QUOTAGUARD_SIGNER_CMD pointing at the signer
-signer adapter (see README.md in this folder). All three stand together: the flag
+adapter (see README.md in this folder). All four stand together: the flag
 alone signs nothing, and preflight refuses before the confirmation prompt
 while the lock is short. Transactions run one at a time, each receipt is
 waited for and verified independently before the next step, any unexpected

@@ -127,7 +127,9 @@ transactions per epoch each, both with 0 spent. C
 (`0x25ABFC5767Fd6985460e1E627da3Afe282CFbE4d`) is deliberately unlisted
 so the decline case stays provable. The Counter is the only target, with
 `ping()` (`0x5c36b186`) and `pingOrRevert(bool)` (`0x3f8977bf`) as its
-only selectors. The Counter source is an exact match on Sourcify.
+only selectors. The Counter source is an exact match on Sourcify and
+verified on the Atlantic explorer at
+https://atlantic.pharosscan.xyz/address/0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d
 
 Live `preview()` for B and for C both answer `PAUSED`, because the
 policy is in fact paused. The rules behind the pause are checkable
@@ -228,7 +230,7 @@ curl -s -X POST https://atlantic.dplabs-internal.com \
 | --- | --- |
 | `src/QuotaPolicy.sol` | The graded core: deterministic `willPay` (selector `0x1e0cf379`), reason-coded `preview`, per-sender rules, epochs, and the full SponsorRegistry lifecycle. |
 | `src/ISponsor.sol` | The native 8-field `PaymentContext` interface plus the SponsorRegistry interface. |
-| `src/Counter.sol` | Minimal target: `ping()` and `pingOrRevert(bool)` for the fee-rule case. Source exact match on Sourcify. |
+| `src/Counter.sol` | Minimal target: `ping()` and `pingOrRevert(bool)` for the fee-rule case. Source exact match on Sourcify and verified on the Atlantic explorer. |
 | `test/` | Foundry suite, 28 tests: `QuotaPolicy.t.sol` (22, including a 256-run fuzz test and the complete registry cycle against a mock), `FeeRules.t.sol` (3), `Counter.t.sol` (3). |
 | `script/Deploy.s.sol` | Deploy and configure. Every parameter comes from the environment. Leaves the policy paused unless `UNPAUSE=true` is explicit, and never locks funds. |
 | `guard/` | Preflight Guard and monitor CLI (Node, `ethers`). Read-only, no key. |
