@@ -20,13 +20,28 @@ aggregate cap: sender budgets are sized by the owner against the lock,
 which `docs/QUOTA_RULES.md` states as a trust assumption rather than
 hiding it.
 
-## Judge it in five minutes
+## Judge it fast: five steps, honest clock
 
-| Minute | Command or page | What it proves |
+Prerequisites first, so nothing ambushes you halfway: Python 3 and Node
+for steps 1 to 3, plus Foundry (`forge`, `anvil`, `cast`), git, and curl
+for step 4. The clock, stated plainly: steps 1 to 3 are read-only calls
+to the public Atlantic RPC and take as long as that RPC takes to answer:
+measured on 11 Dec 2026, about 78, 40, and 12 seconds, so roughly two
+minutes for the three together when the RPC is calm. That RPC is rate
+limited, so run them one at a time rather than in parallel. Step 4 is a few minutes the
+first time on a fresh machine, mostly downloads, and about a minute
+after. So the whole path is five steps, not a literal five minutes from
+a bare clone; anyone who already has the toolchain gets close. The same
+three read-only scripts also run in CI once a day and on demand
+(`.github/workflows/live-checks.yml`), kept apart from the offline push
+workflow so a public RPC hiccup can never turn a good commit red, and
+with no key anywhere near them.
+
+| Step | Command or page | What it proves |
 | --- | --- | --- |
 | 1 | `python3 scripts/verify-claims.py` | Every checkable claim below, asserted against Atlantic fresh: paused, epoch, caps, rules, vault at 20 gwei with 0 locked, runtime 8,688 bytes and its code hash, deployment and configuration receipts |
 | 2 | `python3 scripts/preview-live.py` | The deployed bytecode judging 26 asserted boundary checks in labelled `eth_call` simulation: 300,000 against 300,001 gas, the exact remaining budget against one wei more, spoof, mismatch, 1 wei of value, foreign selector, count limit, epoch reset |
-| 3 | `node scripts/verify-evidence.mjs --manifest evidence/cases.json --out evidence/receipts.json` | The ChallengeSponsor receipts with fee attribution: type, sender, target, payer, QuotaReserved present or absent, sender balance delta, who bore each fee |
+| 3 | `node scripts/verify-evidence.mjs --manifest evidence/cases.json --out /tmp/quotaguard-receipts.json` | The ChallengeSponsor receipts with fee attribution, written to a temp file so your clone stays clean: type, sender, target, payer, QuotaReserved present or absent, sender balance delta, who bore each fee |
 | 4 | `bash scripts/local-verify.sh` | A bare clone bootstrapping itself, then 28 Foundry tests, the opcode determinism proof, guard, monitor, evidence paths. CI runs this exact command from a clone with no submodules |
 | 5 | `live-evidence/README.md` | The twelve-step own-sponsor run that executes the moment the organizer lock lands, dry by default, every receipt checked before the next step |
 
@@ -36,6 +51,14 @@ policy yet.** The receipts in `evidence/` belong to the organizer's
 ChallengeSponsor and are labelled that way. Everything on our side of
 the lock is deployed, configured, scripted, and dry-run against the
 live chain.
+
+**Units, once.** The contract stores wei only. Atlantic's testnet gas
+token is PHRS in the challenge guide, while the organizer kit config
+names the native symbol PROS and quotes quotas and registry locks in
+PROS. That is one native balance under two labels, not two assets in
+this contract. Budgets and caps below are native-token units unless wei
+is stated, so 0.02 means 20,000,000,000,000,000 wei, and lock figures
+keep the organizer's PROS label because that is how the lock is quoted.
 
 ## Criteria, and where the evidence is
 
@@ -83,7 +106,7 @@ through our own sponsor, hashes published here.
 
 Full record with every configuration hash, block, and read-back:
 `deployments/atlantic-2026-12-11.json`. Deploy transaction
-`0x1a8c041e059fb6de3e9a74c039132acce8c7027ad93b5b8f3312dbd25a3ff689`
+[`0x1a8c041e059fb6de3e9a74c039132acce8c7027ad93b5b8f3312dbd25a3ff689`](https://atlantic.pharosscan.xyz/tx/0x1a8c041e059fb6de3e9a74c039132acce8c7027ad93b5b8f3312dbd25a3ff689)
 (block 34392214, 2,045,050 gas, runtime 8,688 bytes, code hash
 `0xfcd15142cec5271064a20c8eafd30fc1904eeef2bba1b9c290f86034be1117ad`).
 Compiler settings for anyone matching the bytecode: Solidity 0.8.24,
@@ -215,7 +238,8 @@ curl -s -X POST https://atlantic.dplabs-internal.com \
 | `scripts/preview-live.py` | 26 asserted boundary checks against the deployed bytecode, labelled `eth_call` simulation, read-only. |
 | `scripts/verify-claims.py` | Asserts every checkable README claim against Atlantic, code hash included. |
 | `live-evidence/` | The own-sponsor evidence runner and runbook. Dry by default, read-only whitelist, broadcast gated on the lock, a signer adapter, and a typed confirmation. |
-| `.github/workflows/ci.yml` | CI that runs the one command from a clone with no submodules, then the suite and determinism proof again on their own. |
+| `.github/workflows/ci.yml` | Offline CI on every push: the one command from a clone with no submodules, then the suite and determinism proof again on their own, on the pinned Foundry release. |
+| `.github/workflows/live-checks.yml` | The three read-only Atlantic scripts from the top of this README, once a day and on demand, spaced for the rate limited public RPC, no key, nothing broadcast. |
 | `scripts/verify-evidence.mjs` | Refetches receipts and asserts type, sender, target, payer, QuotaReserved, sender balance delta, and fee bearer. |
 | `docs/QUOTA_RULES.md` | Every rule, its boundary, its test, and what breaks without it. |
 | `deployments/` | Dated deployment records, current and retired, with hashes. |
@@ -312,12 +336,16 @@ That path, copyable, with the Atlantic values:
 set -a; source .env; set +a
 forge build
 # Constructor: registry, expected chain ID, gas cap, worst-case fee cap.
-cast send --rpc-url $PHAROS_RPC_URL --private-key $DEPLOYER_PRIVATE_KEY \
+DEPLOY_JSON=$(cast send --json --rpc-url $PHAROS_RPC_URL --private-key $DEPLOYER_PRIVATE_KEY \
   --create $(forge inspect src/QuotaPolicy.sol:QuotaPolicy bytecode) \
   "constructor(address,uint256,uint256,uint256)" \
-  0x6971878d08a820dcd2ac83a879752788ade4f6c5 688689 300000 6000000000000000
-POLICY=<address from the receipt>
-COUNTER=<your Counter address>
+  0x6971878d08a820dcd2ac83a879752788ade4f6c5 688689 300000 6000000000000000)
+# The address comes out of the receipt itself, nothing to fill in by hand:
+POLICY=$(printf '%s' "$DEPLOY_JSON" | python3 -c 'import json,sys; print(json.load(sys.stdin)["contractAddress"])')
+echo "QuotaPolicy: $POLICY"
+# The Counter already deployed on Atlantic. Replace this one line only if
+# you deployed your own target.
+COUNTER=0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d
 send() { cast send --rpc-url $PHAROS_RPC_URL --private-key $DEPLOYER_PRIVATE_KEY $POLICY "$@"; }
 send "setSenderRule(address,bool,uint256,uint256)" $ACCOUNT_A_ADDRESS true 20000000000000000 25
 send "setSenderRule(address,bool,uint256,uint256)" $ACCOUNT_B_ADDRESS true 10000000000000000 25
@@ -362,7 +390,11 @@ ChallengeSponsor (`0xfa219F1493D5ee63cEbC266327E40F0A299D431B`), before
 this policy existed. They prove the protocol behaviour this design is
 built on: spoofing fails, a tampered value fails, an approved revert
 keeps its reservation, and an included rejection still charges the
-sender. Verify all of them with one command. It asserts more than status:
+sender. One address in those receipts deserves a name before you open
+them: E1, E2, E4, E6, and E7 call the organizer kit's ReferenceApp
+(`0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983`, named case by case in
+`evidence/cases.json`), because that is what the kata targeted. Only E3
+calls our Counter. Verify all of them with one command. It asserts more than status:
 transaction type, sender, target, payer, gas, QuotaReserved presence or
 absence with the exact reserved amount, the sender balance delta across
 the block, and who bore the fee, and it fails hard on any mismatch:
@@ -387,12 +419,12 @@ guess which receipt is which:
 
 | Case | What it proves | Receipt |
 | --- | --- | --- |
-| E1 | Zero-quota sender (C spoof) is denied | `0xf6bab5e2c3bd2f99ed6a612de08b13f07fc5e6baf865b7efbbb9f419ff5919c9`: type `0x53`, status `0x0`, gas 29,120, C paid, A budget intact |
-| E2 | Tampered call (value = 1 wei) is denied | `0x0421accf4ae5337f81609914adf157d3fdbb2f11b5001d40ff22362c66b3ba5d`: type `0x53`, status `0x0`, gas 27,399, A paid, A budget intact |
-| E3 | Target control: B pays its own gas to our Counter, no sponsor | `0xb9e9225484d0d041e479305705902e6f9d8b4e4908e4812a9236ab48309b4b59`: type `0x2`, status `0x1`, gas 45,059, count became 1 |
-| E4 | Clean B control: sponsored transaction succeeds, sponsor pays | `0x8b0f7bdcd3fbd20d317c4756650368eff1577d759fe2a8d324acf2191ec65d9b`: status `0x1`, gas 34,266, sender delta 0, sponsor paid |
+| E1 | Zero-quota sender (C spoof) is denied | [`0xf6bab5e2c3bd2f99ed6a612de08b13f07fc5e6baf865b7efbbb9f419ff5919c9`](https://atlantic.pharosscan.xyz/tx/0xf6bab5e2c3bd2f99ed6a612de08b13f07fc5e6baf865b7efbbb9f419ff5919c9): type `0x53`, status `0x0`, gas 29,120, C paid, A budget intact |
+| E2 | Tampered call (value = 1 wei) is denied | [`0x0421accf4ae5337f81609914adf157d3fdbb2f11b5001d40ff22362c66b3ba5d`](https://atlantic.pharosscan.xyz/tx/0x0421accf4ae5337f81609914adf157d3fdbb2f11b5001d40ff22362c66b3ba5d): type `0x53`, status `0x0`, gas 27,399, A paid, A budget intact |
+| E3 | Target control: B pays its own gas to our Counter, no sponsor | [`0xb9e9225484d0d041e479305705902e6f9d8b4e4908e4812a9236ab48309b4b59`](https://atlantic.pharosscan.xyz/tx/0xb9e9225484d0d041e479305705902e6f9d8b4e4908e4812a9236ab48309b4b59): type `0x2`, status `0x1`, gas 45,059, count became 1 |
+| E4 | Clean B control: sponsored transaction succeeds, sponsor pays | [`0x8b0f7bdcd3fbd20d317c4756650368eff1577d759fe2a8d324acf2191ec65d9b`](https://atlantic.pharosscan.xyz/tx/0x8b0f7bdcd3fbd20d317c4756650368eff1577d759fe2a8d324acf2191ec65d9b): status `0x1`, gas 34,266, sender delta 0, sponsor paid |
 | E5 | Every claim has a receipt | The output file `evidence/receipts.json` itself |
-| E6 | A revert still consumes quota | `0x7ab20ea040eec63d300d33a15fe8304432b96f6679ba5e7ded72d474693848bf`: status `0x0`, gas 34,233, sender delta 0, reservation kept |
+| E6 | A revert still consumes quota | [`0x7ab20ea040eec63d300d33a15fe8304432b96f6679ba5e7ded72d474693848bf`](https://atlantic.pharosscan.xyz/tx/0x7ab20ea040eec63d300d33a15fe8304432b96f6679ba5e7ded72d474693848bf): status `0x0`, gas 34,233, sender delta 0, reservation kept |
 | E7 | An included rejection still charges gas | Same receipt as E1, explicit reuse: E1 proves the denial, E7 proves the sender-pays rule on it |
 
 The matching rules in this contract are pinned by tests rather than
@@ -403,7 +435,10 @@ this paragraph.
 
 ## The app
 
-`app/` is one static page, no build step. Connect a wallet on Atlantic
+`app/` is one static page, no build step. Serve it rather than opening
+the file directly, since browser wallets often refuse file origins:
+`python3 -m http.server -d app 8000`, then open `http://127.0.0.1:8000`.
+Connect a wallet on Atlantic
 and it reads the live pause flag, epoch, registry vault, your rule and
 usage, then asks the contract's `preview()` about a sponsored ping.
 Only an `ALLOW` unlocks the exact 0x53 fields and sender digest. Today

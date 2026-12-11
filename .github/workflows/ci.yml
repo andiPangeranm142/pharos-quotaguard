@@ -16,7 +16,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: false
+      # Pinned to the Foundry release the README names as tested, so a
+      # toolchain release cannot change what this workflow proves.
       - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.10.1
       - uses: actions/setup-node@v4
         with:
           node-version: 22

@@ -14,7 +14,11 @@ alone signs nothing, and preflight refuses before the confirmation prompt
 while the lock is short. Transactions run one at a time, each receipt is
 waited for and verified independently before the next step, any unexpected
 result stops the run, and a transaction whose outcome is unclear is never
-resent automatically.
+resent automatically. All three pack addresses are validated through the
+adapter after preflight and before the confirmation prompt, a send is
+never retried at the transport layer, usage and Counter counts are
+asserted against the plan at every receipt, and --resume continues the
+recorded state file without ever repeating a step that has a receipt.
 
 Standard library only. No third-party code is imported by this file.
 """
@@ -90,6 +94,7 @@ USAGE_BASE_SLOT = {
     "C": 0x84BE477FC75E27F8D8D0539B954E0F6D5EB31361C22D3063CCBF7B17F494454B,
 }
 
+SEND_METHOD = "eth_sendRawTransaction"
 READ_ONLY_METHODS = {
     "eth_chainId", "eth_blockNumber", "eth_gasPrice", "eth_getBlockByNumber",
     "eth_getBalance", "eth_getTransactionCount", "eth_getStorageAt",
@@ -104,17 +109,27 @@ class Rpc:
         self.allow_broadcast = allow_broadcast
 
     def batch(self, calls):
-        for method, _ in calls:
+        methods = [method for method, _ in calls]
+        for method in methods:
             if method not in READ_ONLY_METHODS and not (
-                self.allow_broadcast and method == "eth_sendRawTransaction"
+                self.allow_broadcast and method == SEND_METHOD
             ):
                 raise RuntimeError(f"RPC method not permitted in this mode: {method}")
+        sending = SEND_METHOD in methods
+        if sending and len(calls) != 1:
+            raise RuntimeError("a transaction send is never batched with other calls")
         body = [
             {"jsonrpc": "2.0", "id": i + 1, "method": m, "params": p}
             for i, (m, p) in enumerate(calls)
         ]
+        # Reads may retry a transport failure; a send may not. Resending
+        # identical raw bytes could never spend twice, but an "already
+        # known" answer to a blind retry would stall a healthy run, and
+        # the honest state after a lost send response is "unclear", which
+        # the resume path resolves from the hash already on disk.
+        attempts = 1 if sending else 5
         last = None
-        for attempt in range(5):
+        for attempt in range(attempts):
             try:
                 req = urllib.request.Request(
                     self.url,
@@ -127,7 +142,12 @@ class Rpc:
                 return [by_id[i + 1] for i in range(len(calls))]
             except Exception as exc:  # transport only; RPC errors stay visible
                 last = exc
-                time.sleep(2 * (attempt + 1))
+                if attempt + 1 < attempts:
+                    time.sleep(2 * (attempt + 1))
+        if sending:
+            raise RuntimeError(
+                f"{SEND_METHOD} transport failed with no automatic retry, "
+                f"so the outcome is unclear: {last}")
         raise RuntimeError(f"RPC transport failed after retries: {last}")
 
     def call(self, method, params=None):
@@ -384,7 +404,8 @@ def read_state(rpc):
     return state
 
 
-def preflight_problems(state, for_broadcast):
+def static_problems(state):
+    """Chain facts that must hold at the start and at every resume point."""
     p = []
     if state["chainId"] != CHAIN_ID:
         p.append(f"chainId {state['chainId']} is not {CHAIN_ID}")
@@ -403,30 +424,42 @@ def preflight_problems(state, for_broadcast):
         if not a["rule"]["allowed"] or a["rule"]["budgetWei"] != BUDGETS[label] \
                 or a["rule"]["maxTransactions"] != MAX_TX_PER_EPOCH:
             p.append(f"sender rule for {label} differs from the plan")
+    if state["accounts"]["C"]["rule"]["allowed"]:
+        p.append("C is allowlisted; the decline case would not prove anything")
+    if state["gasPriceWei"] > MAX_FEE:
+        p.append("eth_gasPrice is above the signed 10 gwei; replan fees first")
+    if state["baseFeePerGasWei"] and state["baseFeePerGasWei"] > MAX_FEE:
+        p.append("base fee is above the signed 10 gwei; replan fees first")
+    return p
+
+
+def lock_problem(state):
+    if state["registryLockedWei"] < MIN_LOCKED_WEI:
+        return [
+            f"locked {state['registryLockedWei'] / WEI} PROS is below the "
+            f"{MIN_LOCKED_WEI / WEI:.0f} PROS safety floor (water level "
+            "about 400 PROS at the 20 gwei cap)"
+        ]
+    return []
+
+
+def preflight_problems(state, for_broadcast):
+    p = static_problems(state)
+    for label in "AB":
+        a = state["accounts"][label]
         if a["usage"]["spentWei"] != 0 or a["usage"]["transactions"] != 0:
             p.append(f"{label} already has usage in epoch {state['currentEpoch']}; "
                      "the exact-budget arithmetic in this plan no longer holds")
-    if state["accounts"]["C"]["rule"]["allowed"]:
-        p.append("C is allowlisted; the decline case would not prove anything")
     if state["currentEpoch"] != 1:
         p.append(f"current epoch is {state['currentEpoch']}, plan assumes 1")
     for label in "ABC":
         a = state["accounts"][label]
         if a["nonce"] != a["pendingNonce"]:
             p.append(f"{label} has pending transactions")
-    if state["gasPriceWei"] > MAX_FEE:
-        p.append("eth_gasPrice is above the signed 10 gwei; replan fees first")
-    if state["baseFeePerGasWei"] and state["baseFeePerGasWei"] > MAX_FEE:
-        p.append("base fee is above the signed 10 gwei; replan fees first")
     if for_broadcast:
         if not state["paused"]:
             p.append("policy is already unpaused; this plan starts from paused")
-        if state["registryLockedWei"] < MIN_LOCKED_WEI:
-            p.append(
-                f"locked {state['registryLockedWei'] / WEI} PROS is below the "
-                f"{MIN_LOCKED_WEI / WEI:.0f} PROS safety floor (water level "
-                "about 400 PROS at the 20 gwei cap)"
-            )
+        p += lock_problem(state)
     return p
 
 
@@ -551,9 +584,12 @@ def signer_gate_status():
             "The adapter reads one JSON request on stdin and prints only "
             "raw and hash. Sponsored steps go through the starter kit 0x53 "
             "encoder, imported as shipped; owner steps are ordinary type-2 "
-            "transactions. Pack mode loads the one named account at signing "
-            "time and refuses unless the derived address matches the "
-            "expected address in the request. Dummy mode exists for offline "
+            "transactions. Before the confirmation prompt the runner asks "
+            "the adapter to validate all three pack accounts at once, "
+            "public addresses only, and one wrong entry stops the run "
+            "whole. At signing time the one named account is loaded again "
+            "and refused unless its derived address matches the expected "
+            "address in the request. Dummy mode exists for offline "
             "tests only, never opens the pack file, and this runner never "
             "asks for it. The adapter stays outside this repository "
             "because it imports the organizer kit tree and reads the "
@@ -564,7 +600,7 @@ def signer_gate_status():
     }
 
 
-def sign_with_adapter(step):
+def run_adapter(request):
     cmd = os.environ.get("QUOTAGUARD_SIGNER_CMD", "")
     if not cmd:
         raise RuntimeError(
@@ -574,8 +610,41 @@ def sign_with_adapter(step):
         raise RuntimeError(
             "Signer adapter gate: QUOTAGUARD_PACK_PATH is not set. "
             "No transaction was signed or sent. See README.md.")
+    proc = subprocess.run(cmd, shell=True, input=json.dumps(request),
+                          capture_output=True, text=True, timeout=60)
+    if proc.returncode != 0:
+        raise RuntimeError(f"signer adapter failed: {proc.stderr[:400]}")
+    return json.loads(proc.stdout)
+
+
+def validate_pack_with_adapter():
+    """All three pack addresses, before the prompt and any transaction.
+
+    The adapter derives the public address of A, B, and C in one process
+    and refuses unless every one matches. This runner never sees a key,
+    and the answer is checked again here against the plan addresses, so
+    one wrong, missing, or renamed entry stops the run whole.
+    """
+    out = run_adapter({
+        "chainId": CHAIN_ID, "kind": "validatePack", "packPath": PACK_PATH,
+        "expectedAddresses": ACCOUNTS,
+    })
+    addresses = out.get("addresses") or {}
+    if out.get("validated") is not True or any(
+            (addresses.get(label) or "").lower() != ACCOUNTS[label].lower()
+            for label in "ABC"):
+        raise RuntimeError(
+            "Pack validation did not return all three expected public "
+            "addresses. Nothing was signed or sent.")
+    return {label: addresses[label] for label in "ABC"}
+
+
+def sign_with_adapter(step):
     request = {
         "chainId": CHAIN_ID, "kind": step["kind"], "account": step["sender"],
+        # Pinned by kind in the adapter too: owner steps are EIP-1559
+        # type 2, never legacy, and sponsored steps are the 0x53 envelope.
+        "txType": 2 if step["kind"] == "admin" else 0x53,
         "expectedAddress": ACCOUNTS[step["sender"]],
         "packPath": PACK_PATH, "nonce": step["nonce"],
         "gasLimit": step["gasLimit"], "maxFeePerGasWei": str(step["maxFeePerGas"]),
@@ -584,11 +653,7 @@ def sign_with_adapter(step):
         "payer": POLICY if step["kind"] == "sponsored" else None,
         "payerData": "0x",
     }
-    proc = subprocess.run(cmd, shell=True, input=json.dumps(request),
-                          capture_output=True, text=True, timeout=60)
-    if proc.returncode != 0:
-        raise RuntimeError(f"signer adapter failed: {proc.stderr[:400]}")
-    signed = json.loads(proc.stdout)
+    signed = run_adapter(request)
     if not signed.get("raw") or not signed.get("hash"):
         raise RuntimeError("signer adapter must return raw and hash")
     return signed
@@ -601,8 +666,50 @@ def usage_now(rpc, label):
     return {"epoch": w[0], "spentWei": w[1], "remainingWei": w[2], "transactions": w[3]}
 
 
-def verify_receipt(rpc, step, tx_hash, before):
-    """Fetch the receipt twice and check it against the plan, field by field."""
+def expected_model(steps, done_count, initial_counter):
+    """Exact policy state after the first done_count steps, from the plan.
+
+    usageOf reports the current epoch and zero spend for a sender whose
+    stored usage is from an older epoch, so the epoch turn resets every
+    view here exactly as it does on chain. Only an approved sponsored
+    step reserves quota, and only an approved step that also succeeds
+    moves the Counter.
+    """
+    epoch, paused, counter = 1, True, initial_counter
+    usage = {label: [0, 0] for label in "ABC"}  # spentWei, transactions
+    for step in steps[:done_count]:
+        if step["id"] == "L0":
+            paused = False
+        elif step["id"] == "L10":
+            epoch = 2
+            usage = {label: [0, 0] for label in "ABC"}
+        elif step["kind"] == "sponsored" and step["expectedApproved"]:
+            usage[step["sender"]][0] += step["gasLimit"] * step["maxFeePerGas"]
+            usage[step["sender"]][1] += 1
+            if step["expectedStatus"] == 1:
+                counter += 1
+    return {
+        "epoch": epoch, "paused": paused, "counterCount": counter,
+        "usage": {label: {"epoch": epoch, "spentWei": spent,
+                          "remainingWei": max(BUDGETS[label] - spent, 0),
+                          "transactions": txs}
+                  for label, (spent, txs) in usage.items()},
+    }
+
+
+def counter_now(rpc):
+    return as_int(rpc.call(
+        "eth_call", [{"to": COUNTER, "data": SEL["count"]}, "latest"]))
+
+
+def verify_receipt(rpc, step, tx_hash, before, expected=None):
+    """Fetch the receipt twice and check it against the plan, field by field.
+
+    expected, when given, is (model before this step, model after it) from
+    expected_model. Usage before and after, the Counter count before and
+    after, and the pause and epoch after are then asserted against the
+    plan arithmetic, not merely recorded.
+    """
     receipt = rpc.call("eth_getTransactionReceipt", [tx_hash])
     again = rpc.call("eth_getTransactionReceipt", [tx_hash])
     tx = rpc.call("eth_getTransactionByHash", [tx_hash])
@@ -611,8 +718,15 @@ def verify_receipt(rpc, step, tx_hash, before):
     checks["status"] = int(receipt["status"], 16) == step["expectedStatus"]
     checks["from"] = receipt["from"].lower() == ACCOUNTS[step["sender"]].lower()
     checks["to"] = (receipt.get("to") or "").lower() == step["to"].lower()
+    payer_reported = [x for x in ((tx or {}).get("payer"), receipt.get("payer")) if x]
     if step["kind"] == "sponsored":
         checks["type0x53"] = receipt.get("type") == "0x53" or (tx or {}).get("type") == "0x53"
+        # Atlantic reports the payer on both the transaction and the
+        # receipt for a 0x53 envelope, checked live against the earlier
+        # ChallengeSponsor receipts. At least one must be present and
+        # every reported payer must be this policy.
+        checks["payerIsPolicy"] = bool(payer_reported) and all(
+            x.lower() == POLICY.lower() for x in payer_reported)
         logs = [l for l in receipt.get("logs", [])
                 if l["address"].lower() == POLICY.lower()
                 and l["topics"] and l["topics"][0].lower() == QUOTA_RESERVED_TOPIC]
@@ -624,63 +738,99 @@ def verify_receipt(rpc, step, tx_hash, before):
                         "spentWei": w[2], "transactions": w[3]}
             checks["reservedUpfront"] = (
                 w[1] == step["gasLimit"] * step["maxFeePerGas"])
+            if expected is not None:
+                want = expected[1]["usage"][step["sender"]]
+                checks["reservedUsage"] = (
+                    reserved["epoch"] == expected[1]["epoch"]
+                    and reserved["spentWei"] == want["spentWei"]
+                    and reserved["transactions"] == want["transactions"])
     else:
         reserved = None
+        checks["type2"] = receipt.get("type") == "0x2" or (tx or {}).get("type") == "0x2"
     after_balance = int(rpc.call("eth_getBalance", [ACCOUNTS[step["sender"]], "latest"]), 16)
     delta = after_balance - before["balanceWei"]
     if step["kind"] == "sponsored" and step["expectedApproved"]:
         checks["senderDeltaZero"] = delta == 0
     if step["feePayer"] == "sender":
         checks["senderPaidGas"] = delta < 0
+    usage_after = usage_now(rpc, step["sender"])
+    counter_after = counter_now(rpc)
+    paused_after = bool(as_int(rpc.call(
+        "eth_call", [{"to": POLICY, "data": SEL["paused"]}, "latest"])))
+    epoch_after = as_int(rpc.call(
+        "eth_call", [{"to": POLICY, "data": SEL["currentEpoch"]}, "latest"]))
+    if expected is not None:
+        model_before, model_after = expected
+        checks["usageBeforeMatchesPlan"] = (
+            before["usage"] == model_before["usage"][step["sender"]])
+        checks["usageAfterMatchesPlan"] = (
+            usage_after == model_after["usage"][step["sender"]])
+        checks["counterBeforeMatchesPlan"] = (
+            before["counterCount"] == model_before["counterCount"])
+        checks["counterAfterMatchesPlan"] = (
+            counter_after == model_after["counterCount"])
+        checks["pausedAfterMatchesPlan"] = paused_after == model_after["paused"]
+        checks["epochAfterMatchesPlan"] = epoch_after == model_after["epoch"]
     return {
         "hash": tx_hash, "receipt": receipt, "transaction": tx,
         "gasUsed": int(receipt["gasUsed"], 16),
         "effectiveGasPriceWei": int(receipt.get("effectiveGasPrice", "0x0"), 16),
         "senderBalanceBeforeWei": before["balanceWei"],
         "senderBalanceAfterWei": after_balance, "senderDeltaWei": delta,
-        "usageBefore": before["usage"], "usageAfter": usage_now(rpc, step["sender"]),
+        "usageBefore": before["usage"], "usageAfter": usage_after,
+        "counterBefore": before["counterCount"], "counterAfter": counter_after,
+        "pausedAfter": paused_after, "epochAfter": epoch_after,
+        "payerReported": payer_reported,
         "quotaReserved": reserved, "checks": checks,
         "allChecksPassed": all(checks.values()),
     }
 
 
-def broadcast(rpc, evidence_path):
-    if evidence_path.exists():
-        raise RuntimeError(
-            f"{evidence_path} already exists. Inspect it first; a step with "
-            "an unclear outcome must be resolved by hand, never resent.")
-    state = read_state(rpc)
-    problems = preflight_problems(state, for_broadcast=True)
-    if problems:
-        raise RuntimeError("Preflight refused the run:\n- " + "\n- ".join(problems))
-    if not os.environ.get("QUOTAGUARD_SIGNER_CMD", ""):
-        raise RuntimeError(
-            "QUOTAGUARD_SIGNER_CMD is not set, so nothing can be signed. "
-            "Arm it with 'node quotaguard_signer_adapter.mjs' first. "
-            "Nothing was sent.")
-    steps = build_plan({k: state["accounts"][k]["nonce"] for k in "ABC"})
-    rows, sufficiency = cost_table(steps, state)
-    for label, s in sufficiency.items():
-        if not (s["coversSenderPaidWorstCase"] and s["sequentialAdmissionOk"]):
-            raise RuntimeError(f"Balance check failed for {label}: {s}")
-    print("Plan, in order:")
-    for s in steps:
-        print(f"  {s['id']} {s['sender']} gas {s['gasLimit']} "
-              f"maxFee {s['maxFeePerGas'] / GWEI:.0f} gwei  {s['title']}")
-    print(f"Locked: {state['registryLockedWei'] / WEI} PROS. "
-          "One transaction at a time, stop on any surprise.")
-    typed = input("Type BROADCAST QUOTAGUARD 688689 to continue: ").strip()
-    if typed != "BROADCAST QUOTAGUARD 688689":
+UNCLEAR_STATUSES = {"signed", "submitted", "send-error",
+                    "unknown-timeout", "unknown-transport"}
+
+
+def save_evidence(evidence_path, evidence):
+    """Write the state file and fsync it before anything else happens.
+
+    The evidence file is also the resume state: the full plan, every step
+    record with its hash written before the send, which steps are
+    verified, and which step comes next.
+    """
+    done = [r["id"] for r in evidence.get("steps", []) if r.get("status") == "verified"]
+    evidence["completedSteps"] = done
+    plan = evidence.get("plan") or []
+    evidence["nextStep"] = plan[len(done)]["id"] if len(done) < len(plan) else None
+    with open(evidence_path, "w") as fh:
+        fh.write(json.dumps(evidence, indent=2) + "\n")
+        fh.flush()
+        os.fsync(fh.fileno())
+
+
+def typed_confirmation(phrase):
+    typed = input(f"Type {phrase} to continue: ").strip()
+    if typed != phrase:
         raise RuntimeError("Confirmation did not match. Nothing was sent.")
 
-    evidence = {"mode": "broadcast", "chainId": CHAIN_ID,
-                "startedAtUnix": int(time.time()), "stateBefore": state,
-                "costTable": rows, "steps": []}
+
+def execute_steps(rpc, evidence, evidence_path, steps, start, resign_record=None):
+    """Run steps[start:] one at a time. Shared by broadcast and resume.
+
+    resign_record is the one unclear step a resume may re-sign, and only
+    after the chain showed no receipt, no transaction, and the account
+    nonce still at that step. Signing is deterministic, so the re-signed
+    hash must equal the hash already on disk; a different hash stops the
+    run, because that would be a different transaction.
+    """
+    initial_counter = evidence["stateBefore"]["counterCount"]
 
     def save():
-        evidence_path.write_text(json.dumps(evidence, indent=2) + "\n")
+        save_evidence(evidence_path, evidence)
 
-    for step in steps:
+    for index in range(start, len(steps)):
+        step = steps[index]
+        model_before = expected_model(steps, index, initial_counter)
+        model_after = expected_model(steps, index + 1, initial_counter)
         if step["kind"] == "sponsored":
             live = preview_call(rpc, step)
             if live.get("reason") != step["expectedReason"]:
@@ -688,28 +838,79 @@ def broadcast(rpc, evidence_path):
                 save()
                 raise RuntimeError(
                     f"{step['id']}: live preview {live} does not match "
-                    f"{step['expectedReason']}. Stopped before sending.")
-        before = {
-            "balanceWei": int(rpc.call(
-                "eth_getBalance", [ACCOUNTS[step["sender"]], "latest"]), 16),
-            "usage": usage_now(rpc, step["sender"]),
-            "counterCount": as_int(rpc.call(
-                "eth_call", [{"to": COUNTER, "data": SEL["count"]}, "latest"])),
-        }
+                    f"{step['expectedReason']}. Stopped before sending. "
+                    "Fix the cause, then continue with --resume; verified "
+                    "steps are never repeated.")
+        resigning = resign_record is not None and index == start
+        if resigning:
+            record, before = resign_record, resign_record["before"]
+            current = int(rpc.call(
+                "eth_getBalance", [ACCOUNTS[step["sender"]], "latest"]), 16)
+            if current != before["balanceWei"] \
+                    or usage_now(rpc, step["sender"]) != before["usage"] \
+                    or counter_now(rpc) != before["counterCount"]:
+                raise RuntimeError(
+                    f"{step['id']}: balance, usage, or Counter moved since "
+                    "the unclear send, so re-signing is no longer provably "
+                    "the same step. Resolve by hand from the recorded hash.")
+        else:
+            before = {
+                "balanceWei": int(rpc.call(
+                    "eth_getBalance", [ACCOUNTS[step["sender"]], "latest"]), 16),
+                "usage": usage_now(rpc, step["sender"]),
+                "counterCount": counter_now(rpc),
+            }
+            if before["usage"] != model_before["usage"][step["sender"]] \
+                    or before["counterCount"] != model_before["counterCount"]:
+                evidence["stopped"] = {"at": step["id"], "before": before,
+                                       "expectedBefore": model_before}
+                save()
+                raise RuntimeError(
+                    f"{step['id']}: usage or Counter before the step does "
+                    f"not match the plan ({before} against {model_before}). "
+                    "Stopped before signing.")
         signed = sign_with_adapter(step)
-        record = {"id": step["id"], "title": step["title"], "plan": step,
-                  "before": before, "hash": signed["hash"], "status": "signed"}
-        evidence["steps"].append(record)
-        save()  # hash is on disk before the network ever sees the bytes
-        sent = rpc.try_call("eth_sendRawTransaction", [signed["raw"]])
-        if "error" in sent:
-            record["status"] = "send-error"
-            record["sendError"] = sent["error"]
+        if resigning:
+            if signed["hash"].lower() != record["hash"].lower():
+                record["resignHashMismatch"] = signed["hash"]
+                save()
+                raise RuntimeError(
+                    f"{step['id']}: re-signing produced a different hash "
+                    "than the one on disk, so it is not provably the same "
+                    "transaction. Nothing was sent; resolve by hand.")
+            record["status"] = "signed"
+            record["resignedAtUnix"] = int(time.time())
+        else:
+            record = {"id": step["id"], "title": step["title"], "plan": step,
+                      "before": before, "hash": signed["hash"], "status": "signed"}
+            evidence["steps"].append(record)
+        save()  # hash is on disk, fsynced, before the network sees the bytes
+        try:
+            sent = rpc.try_call(SEND_METHOD, [signed["raw"]])
+        except RuntimeError as exc:  # transport, never retried for a send
+            record["status"] = "unknown-transport"
+            record["sendTransportError"] = str(exc)
             save()
             raise RuntimeError(
-                f"{step['id']}: send returned {sent['error']}. The outcome "
-                "may still be inclusion, so the run stops and this step is "
-                "never resent automatically. Check the recorded hash.")
+                f"{step['id']}: {exc}. The recorded hash may still land. "
+                "Continue with --resume, which checks the chain first and "
+                "never repeats a step that has a receipt.")
+        if "error" in sent:
+            message = str(sent["error"]).lower()
+            if any(x in message for x in ("already known", "already exists",
+                                          "known transaction")):
+                # The node already holds these exact bytes. That is a
+                # submitted transaction with the recorded hash, not an
+                # error to resend around.
+                record["sendNote"] = f"node already knew the transaction: {sent['error']}"
+            else:
+                record["status"] = "send-error"
+                record["sendError"] = sent["error"]
+                save()
+                raise RuntimeError(
+                    f"{step['id']}: send returned {sent['error']}. The outcome "
+                    "may still be inclusion, so the run stops and this step is "
+                    "never resent automatically. Continue with --resume.")
         record["status"] = "submitted"
         save()
         receipt = None
@@ -724,31 +925,266 @@ def broadcast(rpc, evidence_path):
             save()
             raise RuntimeError(
                 f"{step['id']}: no receipt in 180 seconds. Outcome unclear; "
-                "stopped without resending. Check the recorded hash.")
-        record["verification"] = verify_receipt(rpc, step, signed["hash"], before)
+                "stopped without resending. Continue with --resume.")
+        record["verification"] = verify_receipt(
+            rpc, step, signed["hash"], before, (model_before, model_after))
         record["status"] = "verified" if record["verification"]["allChecksPassed"] else "mismatch"
         save()
         if record["status"] != "verified":
             raise RuntimeError(
                 f"{step['id']}: receipt checks failed "
-                f"{record['verification']['checks']}. Stopped.")
+                f"{record['verification']['checks']}. Stopped. A mismatch "
+                "is never resumed automatically; see the recovery list in "
+                "README.md.")
         print(f"{step['id']} verified  {signed['hash']}")
     evidence["stateAfter"] = read_state(rpc)
+    evidence["completedAtUnix"] = int(time.time())
     save()
     print(f"Evidence written to {evidence_path}")
     return evidence
+
+
+def check_remaining_balances(steps, state):
+    rows, sufficiency = cost_table(steps, state)
+    for label, s in sufficiency.items():
+        if not (s["coversSenderPaidWorstCase"] and s["sequentialAdmissionOk"]):
+            raise RuntimeError(f"Balance check failed for {label}: {s}")
+    return rows, sufficiency
+
+
+def broadcast(rpc, evidence_path):
+    if evidence_path.exists():
+        raise RuntimeError(
+            f"{evidence_path} already exists. Inspect it first, then "
+            "continue with --resume; a step with a receipt is never "
+            "repeated and an unclear step is resolved from its hash.")
+    state = read_state(rpc)
+    problems = preflight_problems(state, for_broadcast=True)
+    if problems:
+        raise RuntimeError("Preflight refused the run:\n- " + "\n- ".join(problems))
+    steps = build_plan({k: state["accounts"][k]["nonce"] for k in "ABC"})
+    rows, _ = check_remaining_balances(steps, state)
+    # All three pack accounts, before the confirmation prompt and before
+    # any transaction. Preflight ran first, so a short lock still refuses
+    # the run before the pack file is ever opened.
+    pack_addresses = validate_pack_with_adapter()
+    print("Pack validated, public addresses only:")
+    for label in "ABC":
+        print(f"  {label} {pack_addresses[label]}")
+    print("Plan, in order:")
+    for s in steps:
+        print(f"  {s['id']} {s['sender']} gas {s['gasLimit']} "
+              f"maxFee {s['maxFeePerGas'] / GWEI:.0f} gwei  {s['title']}")
+    print(f"Locked: {state['registryLockedWei'] / WEI} PROS. "
+          "One transaction at a time, stop on any surprise.")
+    typed_confirmation("BROADCAST QUOTAGUARD 688689")
+    evidence = {"mode": "broadcast", "chainId": CHAIN_ID,
+                "startedAtUnix": int(time.time()), "stateBefore": state,
+                "packValidatedAddresses": pack_addresses,
+                "plan": steps, "costTable": rows, "steps": []}
+    save_evidence(evidence_path, evidence)
+    return execute_steps(rpc, evidence, evidence_path, steps, 0)
+
+
+def analyze_evidence(evidence):
+    """Pure state-file reading: the plan, the verified prefix, one unclear.
+
+    Records must be an exact prefix of the plan, field by field. Only the
+    last record may be unclear, and a mismatch is a hard stop, because a
+    receipt that failed its checks needs a human, not a resume.
+    """
+    steps = evidence.get("plan") or build_plan(
+        {k: evidence["stateBefore"]["accounts"][k]["nonce"] for k in "ABC"})
+    records = evidence.get("steps") or []
+    if len(records) > len(steps):
+        raise RuntimeError("state file holds more step records than the plan")
+    fields = ("id", "kind", "sender", "to", "data", "value", "gasLimit",
+              "maxFeePerGas", "nonce")
+    done, unclear = 0, None
+    for index, record in enumerate(records):
+        step = steps[index]
+        recorded = record.get("plan") or {}
+        if record.get("id") != step["id"] or any(
+                recorded.get(f) != step[f] for f in fields):
+            raise RuntimeError(
+                f"state file record {index} does not match plan step "
+                f"{step['id']}; refusing to guess")
+        status = record.get("status")
+        if status == "verified":
+            if unclear is not None:
+                raise RuntimeError("a verified step follows an unclear one")
+            done += 1
+        elif status in UNCLEAR_STATUSES:
+            if index != len(records) - 1:
+                raise RuntimeError("an unclear step is not the last record")
+            if not record.get("hash") or not record.get("before"):
+                raise RuntimeError(f"{step['id']}: unclear record lacks hash or before-state")
+            unclear = record
+        elif status == "mismatch":
+            raise RuntimeError(
+                f"{step['id']}: the receipt failed its checks "
+                f"{(record.get('verification') or {}).get('checks')}. A "
+                "mismatch is never resumed automatically; work the "
+                "recovery list in README.md by hand.")
+        else:
+            raise RuntimeError(f"{step['id']}: unknown record status {status!r}")
+    return steps, done, unclear
+
+
+def resume_state_problems(state, steps, done, evidence):
+    """The chain must sit exactly at the resume point, or nothing runs."""
+    p = static_problems(state) + lock_problem(state)
+    model = expected_model(steps, done, evidence["stateBefore"]["counterCount"])
+    if state["paused"] != model["paused"]:
+        p.append(f"paused is {state['paused']}, the resume point wants {model['paused']}")
+    if state["currentEpoch"] != model["epoch"]:
+        p.append(f"epoch is {state['currentEpoch']}, the resume point wants {model['epoch']}")
+    if state["counterCount"] != model["counterCount"]:
+        p.append(f"Counter is {state['counterCount']}, the resume point "
+                 f"wants {model['counterCount']}")
+    for label in "ABC":
+        a = state["accounts"][label]
+        if a["usage"] != model["usage"][label]:
+            p.append(f"{label} usage {a['usage']} is not the resume point "
+                     f"{model['usage'][label]}")
+        want_nonce = evidence["stateBefore"]["accounts"][label]["nonce"] + sum(
+            1 for s in steps[:done] if s["sender"] == label)
+        if a["nonce"] != want_nonce:
+            p.append(f"{label} nonce is {a['nonce']}, the resume point wants {want_nonce}")
+        if a["pendingNonce"] != a["nonce"]:
+            p.append(f"{label} has pending transactions")
+    return p
+
+
+def resume(rpc, evidence_path, allow_resign=False):
+    if not evidence_path.exists():
+        raise RuntimeError(f"{evidence_path} does not exist; there is nothing to resume")
+    evidence = json.loads(evidence_path.read_text())
+    steps, done, unclear = analyze_evidence(evidence)
+    if done == len(steps) and unclear is None:
+        print(f"All {len(steps)} steps are already verified. Nothing to send.")
+        return evidence
+    # Verified steps are re-read from the chain and never repeated.
+    for record in evidence["steps"][:done]:
+        receipt = rpc.call("eth_getTransactionReceipt", [record["hash"]])
+        step = record["plan"]
+        if not receipt or int(receipt["status"], 16) != step["expectedStatus"] \
+                or receipt["from"].lower() != ACCOUNTS[step["sender"]].lower() \
+                or (receipt.get("to") or "").lower() != step["to"].lower():
+            raise RuntimeError(
+                f"{step['id']}: the recorded verified hash no longer reads "
+                "back as planned; refusing to continue on a broken record")
+    resign = None
+    if unclear is not None:
+        step = steps[done]
+        receipt = rpc.call("eth_getTransactionReceipt", [unclear["hash"]])
+        if receipt:
+            # It landed after all. Verify it in full against the plan and
+            # the before-state on disk, then move on without any resend.
+            initial = evidence["stateBefore"]["counterCount"]
+            unclear["verification"] = verify_receipt(
+                rpc, step, unclear["hash"], unclear["before"],
+                (expected_model(steps, done, initial),
+                 expected_model(steps, done + 1, initial)))
+            unclear["status"] = ("verified" if unclear["verification"]["allChecksPassed"]
+                                 else "mismatch")
+            unclear["recoveredAtUnix"] = int(time.time())
+            save_evidence(evidence_path, evidence)
+            if unclear["status"] != "verified":
+                raise RuntimeError(
+                    f"{step['id']}: the unclear transaction landed but "
+                    f"failed its checks {unclear['verification']['checks']}. "
+                    "Work the recovery list in README.md by hand.")
+            print(f"{step['id']} had landed; verified from its receipt, not resent")
+            done += 1
+            unclear = None
+            if done == len(steps):
+                evidence["stateAfter"] = read_state(rpc)
+                evidence["completedAtUnix"] = int(time.time())
+                save_evidence(evidence_path, evidence)
+                print(f"All {len(steps)} steps verified. Nothing left to send.")
+                return evidence
+        else:
+            tx = rpc.call("eth_getTransactionByHash", [unclear["hash"]])
+            if tx:
+                raise RuntimeError(
+                    f"{step['id']}: the recorded transaction is known to the "
+                    "node but has no receipt yet. Wait for it, then resume; "
+                    "sending anything else from this account would queue "
+                    "behind or fight its nonce.")
+            if not allow_resign:
+                raise RuntimeError(
+                    f"{step['id']}: no receipt and no transaction for the "
+                    "recorded hash. If the resume-point checks below would "
+                    "pass, the send almost certainly never landed, but "
+                    "re-signing still needs the explicit "
+                    "--allow-resign-unclear flag. Signing is deterministic "
+                    "and the re-signed hash must equal the recorded one.")
+            resign = unclear
+    state = read_state(rpc)
+    problems = resume_state_problems(state, steps, done, evidence)
+    if problems:
+        raise RuntimeError("Resume refused, the chain is not at the recorded "
+                           "point:\n- " + "\n- ".join(problems))
+    check_remaining_balances(steps[done:], state)
+    pack_addresses = validate_pack_with_adapter()
+    print("Pack validated, public addresses only:")
+    for label in "ABC":
+        print(f"  {label} {pack_addresses[label]}")
+    print(f"Verified already, never repeated: "
+          f"{[s['id'] for s in steps[:done]] or 'none'}")
+    if resign is not None:
+        print(f"{steps[done]['id']} was unclear with no receipt and no "
+              "transaction on chain; it will be re-signed only if the "
+              "hash comes back identical.")
+    print(f"Remaining, in order: {[s['id'] for s in steps[done:]]}")
+    print(f"Locked: {state['registryLockedWei'] / WEI} PROS. "
+          "One transaction at a time, stop on any surprise.")
+    typed_confirmation("RESUME QUOTAGUARD 688689")
+    if evidence.get("stopped"):
+        evidence.setdefault("recoveryLog", []).append(
+            {"stopped": evidence.pop("stopped"), "resumedAtUnix": int(time.time())})
+    evidence.setdefault("recoveryLog", []).append(
+        {"resumedAtUnix": int(time.time()), "fromStep": steps[done]["id"],
+         "resignUnclear": bool(resign)})
+    save_evidence(evidence_path, evidence)
+    return execute_steps(rpc, evidence, evidence_path, steps, done, resign)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--broadcast", action="store_true",
                     help="send transactions; default is a read-only dry run")
+    ap.add_argument("--resume", action="store_true",
+                    help="continue the recorded state file; verified steps "
+                         "are re-read from the chain and never repeated")
+    ap.add_argument("--allow-resign-unclear", action="store_true",
+                    help="with --resume only: re-sign the one unclear step "
+                         "if the chain has no receipt and no transaction "
+                         "for it, and only if the hash is identical")
+    ap.add_argument("--validate-pack", action="store_true",
+                    help="derive and compare all three pack public "
+                         "addresses through the adapter; no RPC, no signing")
     ap.add_argument("--out", default=None, help="output JSON path")
     args = ap.parse_args()
-    if args.broadcast:
+    if sum((args.broadcast, args.resume, args.validate_pack)) > 1:
+        raise RuntimeError("choose one of --broadcast, --resume, --validate-pack")
+    if args.allow_resign_unclear and not args.resume:
+        raise RuntimeError("--allow-resign-unclear only means anything with --resume")
+    if args.validate_pack:
+        addresses = validate_pack_with_adapter()
+        for label in "ABC":
+            print(f"{label} {addresses[label]}  match")
+        print("Pack validation passed: 3 of 3 public addresses. "
+              "Nothing was signed or sent.")
+        return
+    if args.broadcast or args.resume:
         rpc = Rpc(RPC_URL, allow_broadcast=True)
         out = Path(args.out) if args.out else HERE / "evidence-live.json"
-        broadcast(rpc, out)
+        if args.resume:
+            resume(rpc, out, allow_resign=args.allow_resign_unclear)
+        else:
+            broadcast(rpc, out)
         return
     rpc = Rpc(RPC_URL, allow_broadcast=False)
     out = Path(args.out) if args.out else HERE / "dry-run-report.json"

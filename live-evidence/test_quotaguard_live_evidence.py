@@ -116,12 +116,304 @@ finally:
     if saved is not None:
         os.environ["QUOTAGUARD_SIGNER_CMD"] = saved
 
-# Source shape of the one send path: eth_sendRawTransaction appears in the
-# whitelist check and in broadcast only, after the typed confirmation.
+# Source shape of the one send path: the send method is named once, sent
+# from one place, never retried, and pack validation sits after preflight
+# and before the confirmation prompt in a fresh broadcast.
 source = (Path(__file__).resolve().parent / "quotaguard_live_evidence.py").read_text()
-assert source.count('"eth_sendRawTransaction"') == 2
-assert source.index("BROADCAST QUOTAGUARD 688689") < source.rindex('"eth_sendRawTransaction"')
-assert source.index("Preflight refused the run") < source.index("BROADCAST QUOTAGUARD 688689")
-assert "allow_broadcast=True" in source and "if args.broadcast:" in source
+assert source.count('"eth_sendRawTransaction"') == 1
+assert source.count("rpc.try_call(SEND_METHOD") == 1
+assert "attempts = 1 if sending else 5" in source
+assert source.index("Preflight refused the run") \
+    < source.index("pack_addresses = validate_pack_with_adapter()") \
+    < source.index('typed_confirmation("BROADCAST QUOTAGUARD 688689")')
+assert "allow_broadcast=True" in source and "args.broadcast or args.resume" in source
 
-print("offline checks passed:", len(steps), "steps, broadcast gates hold")
+# --- Safeguards: plan model, send retry ban, pack gate, dummy resume ---
+
+# Exact model the receipt assertions and the resume point are checked with.
+assert q.expected_model(steps, 0, 1)["paused"] is True
+assert q.expected_model(steps, 1, 1)["paused"] is False
+m8 = q.expected_model(steps, 9, 1)          # through L8
+assert m8["usage"]["B"] == {"epoch": 1, "spentWei": 10 * 10**15,
+                            "remainingWei": 0, "transactions": 3}
+assert m8["usage"]["A"]["spentWei"] == 25 * 10**14 and m8["counterCount"] == 4
+m10 = q.expected_model(steps, 11, 1)        # through L10, the epoch turn
+assert m10["epoch"] == 2 and all(u["spentWei"] == 0 and u["transactions"] == 0
+                                 for u in m10["usage"].values())
+m_all = q.expected_model(steps, 12, 1)
+assert m_all["counterCount"] == 5 and m_all["usage"]["B"]["spentWei"] == 25 * 10**14
+
+# A send is never retried at the transport layer; reads still are.
+import urllib.error
+attempts = []
+real_urlopen, real_sleep = q.urllib.request.urlopen, q.time.sleep
+q.urllib.request.urlopen = lambda *a, **k: (attempts.append(1),
+    (_ for _ in ()).throw(urllib.error.URLError("dummy transport failure")))[1]
+q.time.sleep = lambda *_: None
+try:
+    sending_rpc = q.Rpc("https://example.invalid", allow_broadcast=True)
+    try:
+        sending_rpc.try_call(q.SEND_METHOD, ["0x00"])
+        raise AssertionError("a failed send did not raise")
+    except RuntimeError as exc:
+        assert "no automatic retry" in str(exc)
+    assert len(attempts) == 1, f"send tried {len(attempts)} times"
+    attempts.clear()
+    try:
+        sending_rpc.call("eth_chainId")
+        raise AssertionError("a failed read did not raise")
+    except RuntimeError:
+        pass
+    assert len(attempts) == 5, f"read tried {len(attempts)} times"
+    try:
+        sending_rpc.batch([(q.SEND_METHOD, ["0x00"]), ("eth_chainId", [])])
+        raise AssertionError("a send was batched with a read")
+    except RuntimeError as exc:
+        assert "never batched" in str(exc)
+finally:
+    q.urllib.request.urlopen, q.time.sleep = real_urlopen, real_sleep
+
+# The runner re-checks the adapter answer: two of three is a refusal.
+real_run_adapter = q.run_adapter
+q.run_adapter = lambda request: {"validated": True, "addresses": {
+    "A": q.ACCOUNTS["A"], "B": q.ACCOUNTS["B"],
+    "C": "0x000000000000000000000000000000000000dEaD"}}
+try:
+    q.validate_pack_with_adapter()
+    raise AssertionError("a wrong third pack address was accepted")
+except RuntimeError as exc:
+    assert "all three" in str(exc)
+finally:
+    q.run_adapter = real_run_adapter
+
+# Resume end to end on a dummy chain. The fake answers the same RPC shape
+# the runner reads, applies each planned step exactly once, and records
+# every send, so a repeated step cannot hide. No network, no keys: the
+# signer, pack validation, preview, and typed confirmation are dummies.
+import builtins
+import copy
+import json as _json
+import tempfile
+
+
+class FakeChain:
+    def __init__(self):
+        self.steps = q.build_plan({"A": 17, "B": 3, "C": 6})
+        self.done = 0
+        self.balances = {"A": 4335072998788222, "B": 19933940999954941,
+                         "C": 3874564999134685}
+        self.nonces = {"A": 17, "B": 3, "C": 6}
+        self.receipts, self.txs, self.befores, self.sends = {}, {}, {}, []
+
+    def model(self):
+        return q.expected_model(self.steps, self.done, 1)
+
+    def hash_for(self, step):
+        return "0x" + format(0xABC000 + int(step["id"][1:]), "064x")
+
+    def snapshot(self, step):
+        return {"balanceWei": self.balances[step["sender"]],
+                "usage": self.model()["usage"][step["sender"]],
+                "counterCount": self.model()["counterCount"]}
+
+    def apply(self, step):
+        assert step["id"] == self.steps[self.done]["id"], "dummy chain out of order"
+        self.befores[step["id"]] = self.snapshot(step)
+        approved = step["kind"] == "sponsored" and step["expectedApproved"]
+        if not approved:  # owner calls and declines pay their own gas
+            self.balances[step["sender"]] -= 39_000 * q.GWEI
+        self.nonces[step["sender"]] += 1
+        self.done += 1
+        after = self.model()
+        logs = []
+        if approved:
+            u = after["usage"][step["sender"]]
+            logs = [{"address": q.POLICY, "topics": [q.QUOTA_RESERVED_TOPIC],
+                     "data": "0x" + q.word(after["epoch"])
+                     + q.word(step["gasLimit"] * step["maxFeePerGas"])
+                     + q.word(u["spentWei"]) + q.word(u["transactions"])}]
+        tx_type = "0x53" if step["kind"] == "sponsored" else "0x2"
+        receipt = {"status": hex(step["expectedStatus"]),
+                   "from": q.ACCOUNTS[step["sender"]], "to": step["to"],
+                   "type": tx_type, "gasUsed": hex(39_000),
+                   "effectiveGasPrice": hex(q.GWEI), "logs": logs,
+                   "transactionHash": self.hash_for(step)}
+        tx = {"hash": self.hash_for(step), "type": tx_type,
+              "from": q.ACCOUNTS[step["sender"]], "to": step["to"]}
+        if step["kind"] == "sponsored":
+            receipt["payer"] = tx["payer"] = q.POLICY
+        self.receipts[self.hash_for(step)] = receipt
+        self.txs[self.hash_for(step)] = tx
+
+    def state(self):
+        model = self.model()
+        def account(label):
+            return {"address": q.ACCOUNTS[label],
+                    "balanceWei": self.balances[label],
+                    "nonce": self.nonces[label],
+                    "pendingNonce": self.nonces[label],
+                    "rule": {"allowed": label != "C",
+                             "budgetWei": q.BUDGETS[label],
+                             "maxTransactions": q.MAX_TX_PER_EPOCH},
+                    "usage": model["usage"][label]}
+        return {"chainId": q.CHAIN_ID, "blockNumber": 1,
+                "owner": q.ACCOUNTS["A"].lower(),
+                "registryCapWei": q.REGISTRY_CAP_EXPECTED,
+                "withdrawal": {"amountWei": 0, "readyBlock": 0},
+                "maxGasLimitPerTx": q.GAS_CAP,
+                "maxUpfrontCostPerTxWei": q.TX_COST_CAP,
+                "counterAllowed": True, "pingAllowed": True,
+                "pingOrRevertAllowed": True,
+                "currentEpoch": model["epoch"], "paused": model["paused"],
+                "counterCount": model["counterCount"],
+                "gasPriceWei": q.MAX_FEE, "baseFeePerGasWei": q.GWEI,
+                "registryLockedWei": 410 * q.WEI,
+                "accounts": {label: account(label) for label in "ABC"}}
+
+    def call(self, method, params=None):
+        if method == "eth_getTransactionReceipt":
+            return copy.deepcopy(self.receipts.get(params[0]))
+        if method == "eth_getTransactionByHash":
+            return copy.deepcopy(self.txs.get(params[0]))
+        if method == "eth_getBalance":
+            label = next(k for k, v in q.ACCOUNTS.items()
+                         if v.lower() == params[0].lower())
+            return hex(self.balances[label])
+        if method == "eth_call":
+            data, model = params[0]["data"], self.model()
+            if data.startswith(q.SEL["count"]):
+                return "0x" + q.word(model["counterCount"])
+            if data.startswith(q.SEL["paused"]):
+                return "0x" + q.word(1 if model["paused"] else 0)
+            if data.startswith(q.SEL["currentEpoch"]):
+                return "0x" + q.word(model["epoch"])
+            if data.startswith(q.SEL["usageOf"]):
+                label = next(k for k, v in q.ACCOUNTS.items()
+                             if v[2:].lower() == data[-40:].lower())
+                u = model["usage"][label]
+                return "0x" + "".join(q.word(u[k]) for k in
+                                      ("epoch", "spentWei", "remainingWei",
+                                       "transactions"))
+        raise AssertionError(f"dummy chain got {method}")
+
+    def try_call(self, method, params=None):
+        assert method == q.SEND_METHOD
+        step_id = params[0].removeprefix("dummy-raw-")
+        self.sends.append(step_id)
+        step = next(s for s in self.steps if s["id"] == step_id)
+        self.apply(step)
+        return {"result": self.hash_for(step)}
+
+
+def dummy_evidence(chain, state_before, records):
+    return {"mode": "broadcast", "chainId": q.CHAIN_ID,
+            "stateBefore": state_before, "plan": chain.steps,
+            "steps": records}
+
+
+def dummy_record(chain, step, status):
+    return {"id": step["id"], "title": step["title"], "plan": step,
+            "before": chain.befores.get(step["id"]) or chain.snapshot(step),
+            "hash": chain.hash_for(step), "status": status}
+
+
+real = (q.read_state, q.preview_call, q.sign_with_adapter,
+        q.validate_pack_with_adapter, builtins.input)
+holder = {}
+q.read_state = lambda rpc: rpc.state()
+q.preview_call = lambda rpc, step, override=None, **k: {"reason": step["expectedReason"]}
+q.sign_with_adapter = lambda step: {"raw": f"dummy-raw-{step['id']}",
+                                    "hash": holder["chain"].hash_for(step)}
+q.validate_pack_with_adapter = lambda: dict(q.ACCOUNTS)
+builtins.input = lambda prompt="": ("RESUME QUOTAGUARD 688689" if "RESUME" in prompt
+                                    else "BROADCAST QUOTAGUARD 688689")
+try:
+    with tempfile.TemporaryDirectory() as tmp:
+        # 1. An unclear step that actually landed is verified from its
+        # receipt and never resent; the rest of the plan completes.
+        chain = holder["chain"] = FakeChain()
+        state_before = chain.state()
+        for s in chain.steps[:3]:
+            chain.apply(s)
+        path = Path(tmp) / "landed.json"
+        path.write_text(_json.dumps(dummy_evidence(chain, state_before, [
+            dummy_record(chain, chain.steps[0], "verified"),
+            dummy_record(chain, chain.steps[1], "verified"),
+            dummy_record(chain, chain.steps[2], "unknown-timeout")])))
+        out = q.resume(chain, path)
+        assert chain.sends == [f"L{i}" for i in range(3, 12)], chain.sends
+        assert out["completedSteps"] == [f"L{i}" for i in range(12)]
+        assert out["nextStep"] is None and out["stateAfter"]["counterCount"] == 5
+        assert all(r["verification"]["allChecksPassed"]
+                   for r in out["steps"] if "verification" in r)
+        assert out["steps"][2]["status"] == "verified" and "recoveredAtUnix" in out["steps"][2]
+
+        # 2. An unclear step with no receipt and no transaction needs the
+        # explicit flag, then re-signs to the identical hash only.
+        chain = holder["chain"] = FakeChain()
+        state_before = chain.state()
+        chain.apply(chain.steps[0])
+        path = Path(tmp) / "lost.json"
+        path.write_text(_json.dumps(dummy_evidence(chain, state_before, [
+            dummy_record(chain, chain.steps[0], "verified"),
+            dummy_record(chain, chain.steps[1], "unknown-transport")])))
+        try:
+            q.resume(chain, path)
+            raise AssertionError("unclear step resumed without the flag")
+        except RuntimeError as exc:
+            assert "--allow-resign-unclear" in str(exc)
+        assert chain.sends == []
+        out = q.resume(chain, path, allow_resign=True)
+        assert chain.sends == [f"L{i}" for i in range(1, 12)], chain.sends
+        assert out["steps"][1]["hash"] == chain.hash_for(chain.steps[1])
+        assert out["completedSteps"] == [f"L{i}" for i in range(12)]
+
+        # 3. A mismatch is never resumed automatically.
+        chain = holder["chain"] = FakeChain()
+        state_before = chain.state()
+        chain.apply(chain.steps[0])
+        bad = dummy_record(chain, chain.steps[0], "mismatch")
+        bad["verification"] = {"checks": {"status": False}}
+        path = Path(tmp) / "mismatch.json"
+        path.write_text(_json.dumps(dummy_evidence(chain, state_before, [bad])))
+        try:
+            q.resume(chain, path, allow_resign=True)
+            raise AssertionError("a mismatch was resumed")
+        except RuntimeError as exc:
+            assert "never resumed automatically" in str(exc)
+        assert chain.sends == []
+
+        # 4. A chain that is not exactly at the recorded point refuses.
+        chain = holder["chain"] = FakeChain()
+        state_before = chain.state()
+        chain.apply(chain.steps[0])
+        chain.nonces["B"] += 1  # somebody else used the wallet
+        path = Path(tmp) / "moved.json"
+        path.write_text(_json.dumps(dummy_evidence(chain, state_before, [
+            dummy_record(chain, chain.steps[0], "verified")])))
+        try:
+            q.resume(chain, path)
+            raise AssertionError("a moved chain was resumed")
+        except RuntimeError as exc:
+            assert "B nonce" in str(exc)
+        assert chain.sends == []
+
+        # 5. A preview stop with no record resumes from that step.
+        chain = holder["chain"] = FakeChain()
+        state_before = chain.state()
+        chain.apply(chain.steps[0])
+        evidence = dummy_evidence(chain, state_before, [
+            dummy_record(chain, chain.steps[0], "verified")])
+        evidence["stopped"] = {"at": "L1", "livePreview": {"reason": "PAUSED"}}
+        path = Path(tmp) / "stopped.json"
+        path.write_text(_json.dumps(evidence))
+        out = q.resume(chain, path)
+        assert chain.sends == [f"L{i}" for i in range(1, 12)]
+        assert out["completedSteps"] == [f"L{i}" for i in range(12)]
+finally:
+    (q.read_state, q.preview_call, q.sign_with_adapter,
+     q.validate_pack_with_adapter, builtins.input) = real
+
+
+print("offline checks passed:", len(steps),
+      "steps, broadcast gates, pack gate, send retry ban, dummy resume 5 of 5")

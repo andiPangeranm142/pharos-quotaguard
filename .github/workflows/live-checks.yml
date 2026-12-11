@@ -1,0 +1,60 @@
+name: Live checks (Atlantic, read-only)
+
+# The three read-only scripts from the top of the README, run against the
+# live Atlantic chain. They live in their own workflow on purpose:
+#
+# - The push workflow (ci.yml) stays offline and deterministic, so a
+#   public RPC hiccup can never turn a good commit red.
+# - This workflow runs once a day and on demand. The public Atlantic RPC
+#   is rate limited, so the scripts run one at a time with a pause
+#   between them; each script also retries transport failures with
+#   growing delays, while RPC errors and assertion failures stay visible
+#   and fail the step. Nothing here is allowed to pass quietly.
+# - No key exists in this workflow and nothing can broadcast. The two
+#   Python scripts refuse any RPC method outside a read-only whitelist
+#   before they touch the network, and the evidence script only refetches
+#   receipts. Its output goes to the runner temp folder, so the committed
+#   evidence/receipts.json is never rewritten here.
+#
+# One honest expectation: verify-claims.py asserts the state the README
+# states today (paused, locked 0, zero usage). The day the organizer lock
+# lands and the own-sponsor run executes, that step must fail until the
+# README and the script carry the new receipts. A red run here after a
+# real state change is the alarm working, not flakiness.
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-checks
+  cancel-in-progress: false
+
+jobs:
+  atlantic-read-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: README claims against the live chain
+        run: python3 scripts/verify-claims.py
+      - name: Pause, the public RPC is rate limited
+        run: sleep 20
+      - name: Boundary checks against the deployed bytecode, labelled simulation
+        run: python3 scripts/preview-live.py
+      - name: Pause again
+        run: sleep 20
+      - name: ChallengeSponsor receipts with fee attribution
+        run: node scripts/verify-evidence.mjs --manifest evidence/cases.json --out "$RUNNER_TEMP/receipts.json"

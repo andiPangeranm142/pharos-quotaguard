@@ -7,7 +7,9 @@ sends nothing.
 
 ```bash
 python3 live-evidence/quotaguard_live_evidence.py   # dry run, read-only RPC only
+python3 live-evidence/quotaguard_live_evidence.py --validate-pack
 python3 live-evidence/quotaguard_live_evidence.py --broadcast
+python3 live-evidence/quotaguard_live_evidence.py --resume
 ```
 
 Contracts and wallets:
@@ -43,11 +45,15 @@ judge the boundary is the contract, which is this:
   `ISponsor.willPay(PaymentContext)`, selector `0x1e0cf379`, from the
   envelope, so the payer never signs). Owner steps are ordinary
   EIP-1559 type-2 transactions.
-- The pack file is read at signing time, the one named account is
-  loaded, and the adapter refuses unless the derived address matches
-  the expected address in the request exactly. A wrong or renamed pack
-  entry can never sign. A private key never appears in arguments, logs,
-  errors, or output.
+- A validate-pack request loads all three accounts in one process,
+  derives their public addresses, and refuses unless every one matches,
+  printing only those addresses; the runner calls it after preflight and
+  before the confirmation prompt. At signing time the one named account
+  is loaded again and refused unless its derived address matches the
+  expected address exactly. A wrong or renamed pack entry can never
+  sign, the transaction type is pinned by kind so an owner step can
+  never be retyped legacy, and a private key never appears in
+  arguments, logs, errors, or output.
 - An offline dummy mode exists for tests with a public Anvil test key;
   it never opens the pack file, and this runner never asks for it.
 
@@ -60,9 +66,9 @@ QUOTAGUARD_PACK_PATH="<pack file outside this repository>" \
   python3 quotaguard_live_evidence.py --broadcast
 ```
 
-Broadcast still needs all three together: the explicit flag, a preflight
-that passes with the locked balance at or above the floor below, and the
-typed confirmation. Preflight runs first, so while the lock is short the
+Broadcast still needs all of it together: the explicit flag, a preflight
+that passes with the locked balance at or above the floor below, all
+three pack addresses validated, and the typed confirmation. Preflight runs first, so while the lock is short the
 run is refused before the confirmation prompt, before any signing, and
 before the pack file is ever opened. Dry mode holds a read-only RPC
 whitelist that refuses a send before any network traffic.
@@ -160,26 +166,125 @@ https://port.pharos.xyz/faucet (0.05 PHRS per 12 hours) or a small
 testnet transfer from B, which holds the surplus. Either is a separate,
 explicitly approved step. The runner never moves funds on its own.
 
+### Owner calls, measured, and why no top-up is needed
+
+Both owner steps are EIP-1559 type 2, pinned in the runner request and
+again in the adapter, which refuses an admin step asked to be legacy.
+That matters on Atlantic: `eth_gasPrice` read 10 gwei while the base fee
+read 1 gwei and `eth_maxPriorityFeePerGas` read 0, so a type-2 call
+signed at 10 gwei with zero tip settles at min(10, 1 + 0) = 1 gwei while
+the base fee holds, where a legacy call would pay the whole 10 gwei.
+
+Measured read-only on 11 Dec 2026, chain 688689, block 34399757, policy
+paused in epoch 1, each estimate identical bare and as a type-2 shape
+with a 60000 limit:
+
+| Owner step | `eth_estimateGas` | At the live 1 gwei base fee | If the estimate burned at the full signed 10 gwei | Admission, 60000 x 10 gwei |
+| --- | ---: | ---: | ---: | ---: |
+| L0 `setPaused(false)` | 39208 | 0.000039208 PHRS | 0.00039208 | 0.0006 |
+| L10 `advanceEpoch()` | 39235 | 0.000039235 PHRS | 0.00039235 | 0.0006 |
+| Both | 78443 | 0.000078443 PHRS | 0.00078443 | one at a time |
+
+The 60000 limit sits about 53 percent above each estimate. An estimate
+is the minimum gas the call needs, not a promised `gasUsed`; a storage
+refund can land the receipt below it, never above the limit. A held
+0.004335072998788222 PHRS at that read, which is 433507 gas at a full
+10 gwei. The whole plan asks A to pay for at most 240000 gas of limits
+(L0 60000, the L4 decline 120000, L10 60000) plus 1 wei, 0.002400000000000001
+at the harshest reading, leaving 0.001935072998788221, about 81 percent
+above that worst case. The binding gate is really L3 admission: after a
+worst-case L0, A must still show the 0.0025 sponsored upfront, so the
+run needs A at 0.0031 or better at the start and A clears it by
+0.001235072998788222. No top-up is needed, at the live base fee or at the
+full signed fee.
+
+Contingency, only if A ever falls below 0.0031 before the run: one plain
+type-2 transfer of 0.002 PHRS from B to A, 21000 gas measured, costing B
+0.002021 in total at a 1 gwei base fee or 0.00221 at a full 10 gwei,
+against B headroom of 0.014533930999954941. It needs explicit approval at
+execution time, it happens before any broadcast, and the dry run is then
+repeated so the plan is rebuilt on B new nonce. Never top up mid-run:
+the resume point checks every nonce exactly and would refuse, correctly.
+
+
 ## Safety order during broadcast
 
-1. Preflight and balance checks, then the typed confirmation. An existing
-   `evidence-live.json` stops the run outright, so an unclear step can
-   never be silently rerun.
+1. Preflight and balance checks, then all three pack accounts validated
+   at once through the adapter, public addresses only, then the typed
+   confirmation. One wrong, missing, or renamed pack entry stops the run
+   whole before the prompt and before any transaction, so a bad B or C
+   entry can never surface after L0 has unpaused the policy. Preflight
+   still runs first, so a short lock refuses the run before the pack file
+   is ever opened. `--validate-pack` runs that one gate on its own, with
+   no RPC and no signing. An existing `evidence-live.json` stops a fresh
+   broadcast and points at `--resume` instead.
 2. Before each sponsored step, a live `preview()` from the real sender
-   must return the exact expected reason. Any mismatch stops the run
-   before signing.
+   must return the exact expected reason, and usage and the Counter
+   count must already match the plan model for that point. Any mismatch
+   stops the run before signing.
 3. Balance, usage, and Counter count are recorded, the transaction is
-   signed, and its hash is written to the evidence file before the bytes
-   reach the network.
-4. One transaction at a time. A send error or a 180 second receipt timeout
-   marks the step unclear and stops the run. Unclear steps are resolved by
-   looking up the recorded hash by hand. They are never resent
-   automatically, because a decline that looks lost may still be included.
+   signed, and its hash is written to the state file and fsynced before
+   the bytes reach the network. The state file holds the full plan, the
+   verified steps, and the next step, so it is also the resume state.
+4. One transaction at a time. A send is never retried at the transport
+   layer and never batched; reads may retry, a send may not. An "already
+   known" answer means the node holds those exact bytes, so the runner
+   waits for the recorded hash. A send error, a lost send response, or a
+   180 second receipt timeout marks the step unclear and stops the run.
+   Nothing unclear is ever resent automatically, because a decline that
+   looks lost may still be included.
 5. Each receipt is fetched twice and checked field by field: status,
-   sender, target, 0x53 type, QuotaReserved presence or absence, the exact
-   reserved upfront, sender delta (exactly zero for approvals, negative
-   for sender-paid steps), and usage before and after. One failed check
-   stops the run with everything saved.
+   sender, target, transaction type (0x53 sponsored, type 2 owner), the
+   payer reported by the node, which must be this policy, QuotaReserved
+   presence or absence with the exact reserved upfront and usage, sender
+   delta (exactly zero for approvals, negative for sender-paid steps),
+   and usage, Counter count, pause, and epoch asserted against the plan
+   arithmetic before and after the step. One failed check stops the run
+   with everything saved.
+
+## Resume and manual recovery, per stop point
+
+```bash
+python3 quotaguard_live_evidence.py --resume
+python3 quotaguard_live_evidence.py --resume --allow-resign-unclear
+```
+
+Resume re-reads every verified hash from the chain and never repeats a
+step that has a receipt. Before anything new is signed it requires the
+chain to sit exactly at the recorded point: static rules and the lock
+floor, pause, epoch, Counter count, all three usage views, and all three
+nonces with nothing pending, then the remaining balances, then the same
+three-account pack validation, then a typed RESUME confirmation. The
+plan model covers any prefix, including the epoch turn, where usage
+views reset to zero by design and must not be misread as lost quota.
+
+| Stop point | What the state file shows | Recovery |
+| --- | --- | --- |
+| Preflight refused | no state file, nothing sent | Fix the named fact, usually the lock. Rerun the dry run, then `--broadcast`. |
+| Pack validation failed | no new transaction; fresh runs have no state file yet | Fix the pack entry the adapter named, prove it with `--validate-pack`, then start or resume again. Keys are never printed to debug this. |
+| Preview or before-state mismatch | `stopped` with the step and the live reading, no record for that step | Read the chain first. If the cause is gone and the chain is back at the recorded point, `--resume` continues from that step. If usage, Counter, or a nonce really moved, the exact-budget arithmetic is gone: stop and replan the remainder as a newly approved plan. Never edit the state file to make it match. |
+| Unclear, but a receipt exists | last record `signed`, `submitted`, `send-error`, `unknown-timeout`, or `unknown-transport` | Plain `--resume`. It verifies that receipt in full against the plan and the before-state on disk, marks it recovered, and continues without any resend. |
+| Unclear, transaction known, no receipt | same unclear record, node knows the hash | Wait. Send nothing else from that account, it would queue behind or fight the nonce. Resume once the receipt lands. |
+| Unclear, no receipt and no transaction | same unclear record, chain has never seen the hash | Check the explorer and the account nonce by hand first. Then `--resume --allow-resign-unclear`: every resume-point check must pass, balance, usage, and Counter must be unchanged since the unclear send, and signing is deterministic, so the re-signed hash must come back identical to the recorded one or nothing is sent. |
+| Receipt mismatch | last record `mismatch` with every check saved | Never resumed automatically. Keep the original file untouched and read the receipt on the explorer and over RPC. If the divergence is real, a wrong status, usage, Counter, payer, or delta, the run is over as planned: keep the evidence exactly as it is and get a newly approved plan for whatever remains. Only if the step provably landed as planned and the verifier misread a node field shape: fix the verifier with a test, copy the state file, set that one record back to `unknown-timeout` in the copy with hash and before-state intact, and `--resume` the copy, so the runner re-verifies the receipt in full itself. |
+| Chain not at the recorded point | resume refusal naming pause, epoch, Counter, usage, or a nonce | Somebody or something else touched the policy or a wallet. Identify that transaction before anything else. A mid-run top-up lands here by design. Do not force it. |
+| Lock below the floor at resume | resume refusal on the 402 floor | Possible only if the lock started barely above the floor and fees drew it down. Get the exact water level or a top-up from the organizer. Never lower the floor by guessing. |
+
+Step notes worth having at 2 a.m.: if L0 landed the policy is unpaused,
+so a fresh `--broadcast` is wrong even if nothing else ran, resume is
+the only path. L3 is supposed to end status 0 with QuotaReserved in the
+receipt, that is the proof, not a failure. After L8, B usage is exactly
+0.01 of 0.01 until L10 turns the epoch. After L10 every usage view reads
+zero in epoch 2 while the old slots still hold epoch 1 numbers. L11
+leaves the system usable, and a completed state file resumes to
+"nothing to send".
+
+The dummy proof for all of this is in the offline test: a fake chain
+applies each planned step exactly once and records every send, and five
+resume scenarios pass, a landed unclear step recovered without a resend,
+a lost unclear step refused without the flag and then re-signed to the
+identical hash, a mismatch refused, a moved chain refused, and a preview
+stop resumed from its step.
 
 ## Dry run results, 11 Dec 2026
 
@@ -201,7 +306,11 @@ No key was read.
 - Budget boundary pair at the L8 state: exact ALLOW, plus 1 wei
   QUOTA_EXCEEDED.
 - `willPay` and target gas estimates are listed above and in the report.
-- Offline plan checks pass: `python3 live-evidence/test_quotaguard_live_evidence.py`.
+- Pack validation was run separately through the adapter on 11 Dec
+  2026: 3 of 3 public addresses matched A, B, and C above, nothing
+  signed, no key printed. The dry run itself read no key.
+- Offline checks pass, plan, broadcast gates, pack gate, the send
+  retry ban counted attempt by attempt, and dummy resume 5 of 5: `python3 live-evidence/test_quotaguard_live_evidence.py`.
 - Broadcast mode was exercised while the lock is short and refused at
   preflight on the lock alone, before the confirmation prompt. Nothing
   was signed and nothing was sent.
@@ -220,7 +329,9 @@ No key was read.
 - A sender delta of exactly zero assumes nobody else touches these
   wallets mid-run. Keep the run exclusive; an unrelated transfer would
   stop the run at the check, which is the safe failure.
-- Receipt field shapes on Atlantic may differ in small ways, for example
-  where the transaction type is reported. The verifier checks both the
-  receipt and the transaction, and a shape surprise stops the run with
-  the raw receipt saved for inspection rather than guessing.
+- Receipt field shapes were checked live against the earlier
+  ChallengeSponsor 0x53 receipts: Atlantic reports the payer on both the
+  transaction and the receipt, and the verifier requires it to be this
+  policy. A shape surprise still stops the run with the raw receipt saved
+  for inspection rather than guessing, and the recovery list above says
+  exactly how a shape-only mismatch may be re-verified.

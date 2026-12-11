@@ -2,10 +2,10 @@
   "mode": "dry",
   "chainId": 688689,
   "rpcUrl": "https://atlantic.dplabs-internal.com",
-  "checkedAtUnix": 1796976172,
+  "checkedAtUnix": 1796980474,
   "state": {
     "chainId": 688689,
-    "blockNumber": 34394676,
+    "blockNumber": 34400099,
     "gasPriceWei": 10000000000,
     "baseFeePerGasWei": 1000000000,
     "paused": true,
@@ -1063,7 +1063,7 @@
   "signerGate": {
     "adapterConfigured": false,
     "encoderModule": "the Pharos starter kit 0x53 encoder (Apache-2.0)",
-    "note": "The adapter reads one JSON request on stdin and prints only raw and hash. Sponsored steps go through the starter kit 0x53 encoder, imported as shipped; owner steps are ordinary type-2 transactions. Pack mode loads the one named account at signing time and refuses unless the derived address matches the expected address in the request. Dummy mode exists for offline tests only, never opens the pack file, and this runner never asks for it. The adapter stays outside this repository because it imports the organizer kit tree and reads the private address pack; its full contract is in README.md here, and QUOTAGUARD_SIGNER_CMD points at it. The lock floor and the typed confirmation still stand in front."
+    "note": "The adapter reads one JSON request on stdin and prints only raw and hash. Sponsored steps go through the starter kit 0x53 encoder, imported as shipped; owner steps are ordinary type-2 transactions. Before the confirmation prompt the runner asks the adapter to validate all three pack accounts at once, public addresses only, and one wrong entry stops the run whole. At signing time the one named account is loaded again and refused unless its derived address matches the expected address in the request. Dummy mode exists for offline tests only, never opens the pack file, and this runner never asks for it. The adapter stays outside this repository because it imports the organizer kit tree and reads the private address pack; its full contract is in README.md here, and QUOTAGUARD_SIGNER_CMD points at it. The lock floor and the typed confirmation still stand in front."
   },
   "transactionsSent": 0
 }

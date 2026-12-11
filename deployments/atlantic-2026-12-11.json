@@ -16,7 +16,12 @@
     "currentEpoch": 1,
     "expectedChainId": 688689,
     "maxGasLimitPerTx": 300000,
-    "maxUpfrontCostPerTxWei": "6000000000000000"
+    "maxUpfrontCostPerTxWei": "6000000000000000",
+    "sourceVerification": {
+      "explorer": "https://atlantic.pharosscan.xyz/address/0x8384f2dCf2FE98a589869c5216DF1AF660b9ac05",
+      "status": "Verified on the Atlantic explorer on 2026-12-11: profile is_verified true, with the source, ABI, and compiler settings published (Solidity 0.8.24, optimizer on at 200 runs, EVM cancun).",
+      "bytecode": "Compiled locally, the runtime is byte-for-byte the code at the address once the two immutables are filled, metadata tail included."
+    }
   },
   "sponsorRegistry": {
     "address": "0x6971878d08a820dcd2ac83a879752788ade4f6c5",
@@ -27,7 +32,11 @@
   },
   "counter": {
     "address": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
-    "note": "Same target contract as the earlier deployment. Its source is an exact match on Sourcify and verified on the Atlantic explorer (atlantic.pharosscan.xyz, profile is_verified true, source and ABI published 2026-12-11)."
+    "note": "Same target contract as the earlier deployment. Its source is an exact match on Sourcify and verified on the Atlantic explorer (atlantic.pharosscan.xyz, profile is_verified true, source and ABI published 2026-12-11).",
+    "sourceVerification": {
+      "explorer": "https://atlantic.pharosscan.xyz/address/0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+      "status": "Exact match on Sourcify and verified on the Atlantic explorer on 2026-12-11: profile is_verified true, source, ABI, and compiler settings published."
+    }
   },
   "rules": {
     "senders": [
