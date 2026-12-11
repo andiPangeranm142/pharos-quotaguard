@@ -10,3 +10,8 @@ optimizer_runs = 200
 # RPC is read from the environment at deploy time; never hard-code a key here.
 [rpc_endpoints]
 atlantic = "https://atlantic.dplabs-internal.com"
+
+# Pinned so the 256-run fuzz claim in the README cannot drift with a
+# Foundry default.
+[fuzz]
+runs = 256

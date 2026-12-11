@@ -16,8 +16,9 @@ import { ethers } from "ethers";
 import { config, assertConfigured, POLICY_ABI } from "./pharos-config.mjs";
 
 // Gas headroom for the willPay frame itself when the limit is estimated.
-// The decision measured up to roughly 118k gas in the Foundry suite
-// (three cold usage slots on a sender's first approval in an epoch);
+// A standalone willPay estimate against the live contract measured
+// 146,521 gas for a sender's first approval in an epoch (three cold
+// usage slots; see the live-evidence dry run), intrinsic cost included;
 // 150k covers that with margin and stays far under the 300k policy cap
 // for the Counter calls this deployment allows.
 const WILLPAY_GAS_ALLOWANCE = 150000n;

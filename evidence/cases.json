@@ -1,1 +1,117 @@
-{"cases":[{"allowFailed":true,"expectedStatus":"0x0","hash":"0xf6bab5e2c3bd2f99ed6a612de08b13f07fc5e6baf865b7efbbb9f419ff5919c9","id":"E1","note":"Challenge 01, step c-spoof-payerdata. Account C (zero ChallengeSponsor quota) sent a type 0x53 tx with payerData encoding Account A's address. Included, status 0x0, sponsorApproved false, no QuotaReserved log, C paid its own gas (29,120 gas = 0.00002912 PROS), A's budget unchanged at 0.02 PROS. Block 34261683. allowFailed is true because the 0x0 receipt IS the evidence.","title":"Quota-boundary check 1: zero-quota sender (C spoof) is denied"},{"allowFailed":true,"expectedStatus":"0x0","hash":"0x0421accf4ae5337f81609914adf157d3fdbb2f11b5001d40ff22362c66b3ba5d","id":"E2","note":"Challenge 01, step a-tamper. Account A sent a type 0x53 tx to ReferenceApp run(1) with value = 1 wei (NonZeroValue tamper). Included, status 0x0, sponsorApproved false, no QuotaReserved log, A paid its own gas (27,399 gas = 0.000027399 PROS), A's budget unchanged at 0.02 PROS. Block 34261694. allowFailed is true because the 0x0 receipt IS the evidence.","title":"Quota-boundary check 2: tampered call (value = 1 wei) is denied"},{"expectedStatus":"0x1","hash":"0xb9e9225484d0d041e479305705902e6f9d8b4e4908e4812a9236ab48309b4b59","id":"E3","note":"Plain type-2 tx from Account B to the deployed QuotaGuard Counter ping(). Receipt status 0x1, gasUsed 45,059, B paid its own gas, no sponsor involved, Counter count became 1. Block verified via receipt. This is the control that proves the target contract works without sponsorship.","title":"Control transaction: Account B pays its own gas"},{"expectedStatus":"0x1","hash":"0x8b0f7bdcd3fbd20d317c4756650368eff1577d759fe2a8d324acf2191ec65d9b","id":"E4","note":"Challenge 01/02 B control: type 0x53 sponsored tx from Account B to ReferenceApp run(1). Receipt status 0x1, gasUsed 34,266, sender balance delta 0 PROS (sponsor paid 0.000034266 PROS), QuotaReserved 0.00053477 PROS, B remaining budget 0.00946523 PROS. Block 34261710. Reused by challenge 02 from evidence/b-control.json (no second B tx sent).","title":"Successful sponsored transaction (type 0x53)"},{"allowFailed":true,"expectedStatus":"0x0","hash":"0x7ab20ea040eec63d300d33a15fe8304432b96f6679ba5e7ded72d474693848bf","id":"E6","note":"Challenge 02, step a-approved-then-reverts. Account A sent a sponsored type 0x53 tx to ReferenceApp run(0). Approved by ChallengeSponsor, then the target reverted (ZeroInput). Receipt status 0x0, gasUsed 34,233, sender delta 0 PROS, sponsor paid 0.000034233 PROS, QuotaReserved 0.0015 PROS kept in the receipt. Quota fields below are SPENT quota (consumed reservation): before 0, after 0.0015 PROS, so A's remaining budget fell 0.02 -> 0.0185 PROS. Block 34261737. (The template note confusingly said 'remainingQuota'; the script checks spent-after > spent-before, which is the correct direction for consumed quota.)","quotaAfterWei":"1500000000000000","quotaBeforeWei":"0","title":"Fee rule: an application-level revert still consumes quota"},{"allowFailed":true,"expectGasCharged":true,"expectedStatus":"0x0","hash":"0xf6bab5e2c3bd2f99ed6a612de08b13f07fc5e6baf865b7efbbb9f419ff5919c9","id":"E7","note":"Same receipt as E1, different check: the rejected (declined) type 0x53 tx was still included on-chain and charged gas to the sender. gasUsed 29,120 > 0, sender C balance delta -0.00002912 PROS, sponsor paid nothing. Reusing the receipt is explicit here: E1 proves the denial, E7 proves the sender-pays-gas rule on the same included rejection.","title":"Fee rule: a rejected tx included on-chain still charges gas to the sender"}],"notes":"All hashes verified live from the Atlantic RPC (chain ID 688689) by scripts/verify-evidence.mjs --manifest. E5 in the plan is not a transaction: it is the output file evidence/receipts.json itself, which contains one entry per hash in E1-E4, E6 and E7. QuotaGuard's own policy boundaries (gas cap equal/+1, quota equal/+1 wei, sender/target allowlist, pool-insufficient, native willPay selector + sender-mismatch + value tamper) were additionally checked on-chain against the deployed QuotaPolicy 0x6a68c7d7441560a8873216a9ed8054ce73cdfa7c via eth_call at block 34262062; see deployments/atlantic-2026-12-09.json and STEP2_EXECUTION.md. No hash is fabricated: every hash above has a fetched receipt."}
+{
+  "sponsor": {
+    "name": "ChallengeSponsor, the organizer sponsor. None of these receipts ran through QuotaGuard, which did not exist yet and is still paused with 0 locked.",
+    "address": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+    "quotaReservedTopic": "0x4efe7c07b1c032b2c32c584cfba83ea44201aebdfc312825258a9961cceba599",
+    "note": "The topic is ChallengeSponsor's QuotaReserved event, read from the E4 and E6 receipts. QuotaPolicy emits its own QuotaReserved with a different signature, so the two can never be confused in a receipt."
+  },
+  "cases": [
+    {
+      "allowFailed": true,
+      "expectedStatus": "0x0",
+      "hash": "0xf6bab5e2c3bd2f99ed6a612de08b13f07fc5e6baf865b7efbbb9f419ff5919c9",
+      "id": "E1",
+      "note": "Challenge 01, step c-spoof-payerdata. Account C (zero ChallengeSponsor quota) sent a type 0x53 tx with payerData encoding Account A's address. Included, status 0x0, sponsorApproved false, no QuotaReserved log, C paid its own gas (29,120 gas = 0.00002912 PROS), A's budget unchanged at 0.02 PROS. Block 34261683. allowFailed is true because the 0x0 receipt IS the evidence.",
+      "title": "Quota-boundary check 1: zero-quota sender (C spoof) is denied",
+      "expect": {
+        "type": "0x53",
+        "from": "0x25ABFC5767Fd6985460e1E627da3Afe282CFbE4d",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "gasUsed": 29120,
+        "feeBearer": "sender",
+        "quotaReserved": "absent"
+      }
+    },
+    {
+      "allowFailed": true,
+      "expectedStatus": "0x0",
+      "hash": "0x0421accf4ae5337f81609914adf157d3fdbb2f11b5001d40ff22362c66b3ba5d",
+      "id": "E2",
+      "note": "Challenge 01, step a-tamper. Account A sent a type 0x53 tx to ReferenceApp run(1) with value = 1 wei (NonZeroValue tamper). Included, status 0x0, sponsorApproved false, no QuotaReserved log, A paid its own gas (27,399 gas = 0.000027399 PROS), A's budget unchanged at 0.02 PROS. Block 34261694. allowFailed is true because the 0x0 receipt IS the evidence.",
+      "title": "Quota-boundary check 2: tampered call (value = 1 wei) is denied",
+      "expect": {
+        "type": "0x53",
+        "from": "0xeC7C73F62887D5945E03Aa657f379897a43C22e7",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "gasUsed": 27399,
+        "feeBearer": "sender",
+        "quotaReserved": "absent",
+        "valueWei": "1"
+      }
+    },
+    {
+      "expectedStatus": "0x1",
+      "hash": "0xb9e9225484d0d041e479305705902e6f9d8b4e4908e4812a9236ab48309b4b59",
+      "id": "E3",
+      "note": "Plain type-2 tx from Account B to the deployed QuotaGuard Counter ping(). Receipt status 0x1, gasUsed 45,059, B paid its own gas, no sponsor involved, Counter count became 1. Block verified via receipt. This is the target control, extra to the required cases: it proves the Counter works with no sponsorship at all. The clean sponsored B control the challenge asks for is E4.",
+      "title": "Target control: B pays its own gas to the Counter in a plain type-2 transaction",
+      "expect": {
+        "type": "0x2",
+        "from": "0xF1C34f4df48bB3AB8042c82EB1Da99878790CeBa",
+        "to": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+        "payer": "none",
+        "gasUsed": 45059,
+        "feeBearer": "sender",
+        "quotaReserved": "absent"
+      }
+    },
+    {
+      "expectedStatus": "0x1",
+      "hash": "0x8b0f7bdcd3fbd20d317c4756650368eff1577d759fe2a8d324acf2191ec65d9b",
+      "id": "E4",
+      "note": "The clean B control. Challenge 01/02 B control: type 0x53 sponsored tx from Account B to ReferenceApp run(1). Receipt status 0x1, gasUsed 34,266, sender balance delta 0 PROS (sponsor paid 0.000034266 PROS), QuotaReserved 0.00053477 PROS, B remaining budget 0.00946523 PROS. Block 34261710. Reused by challenge 02 from evidence/b-control.json (no second B tx sent).",
+      "title": "Clean B control: sponsored transaction succeeds and the sponsor pays",
+      "expect": {
+        "type": "0x53",
+        "from": "0xF1C34f4df48bB3AB8042c82EB1Da99878790CeBa",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "gasUsed": 34266,
+        "feeBearer": "sponsor",
+        "quotaReserved": "present",
+        "reservedWei": "534770000000000"
+      }
+    },
+    {
+      "allowFailed": true,
+      "expectedStatus": "0x0",
+      "hash": "0x7ab20ea040eec63d300d33a15fe8304432b96f6679ba5e7ded72d474693848bf",
+      "id": "E6",
+      "note": "Challenge 02, step a-approved-then-reverts. Account A sent a sponsored type 0x53 tx to ReferenceApp run(0). Approved by ChallengeSponsor, then the target reverted (ZeroInput). Receipt status 0x0, gasUsed 34,233, sender delta 0 PROS, sponsor paid 0.000034233 PROS, QuotaReserved 0.0015 PROS kept in the receipt. Quota fields below are SPENT quota (consumed reservation): before 0, after 0.0015 PROS, so A's remaining budget fell 0.02 -> 0.0185 PROS. Block 34261737. (The template note confusingly said 'remainingQuota'; the script checks spent-after > spent-before, which is the correct direction for consumed quota.)",
+      "quotaAfterWei": "1500000000000000",
+      "quotaBeforeWei": "0",
+      "title": "Fee rule: an application-level revert still consumes quota",
+      "expect": {
+        "type": "0x53",
+        "from": "0xeC7C73F62887D5945E03Aa657f379897a43C22e7",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "gasUsed": 34233,
+        "feeBearer": "sponsor",
+        "quotaReserved": "present",
+        "reservedWei": "1500000000000000"
+      }
+    },
+    {
+      "allowFailed": true,
+      "expectGasCharged": true,
+      "expectedStatus": "0x0",
+      "hash": "0xf6bab5e2c3bd2f99ed6a612de08b13f07fc5e6baf865b7efbbb9f419ff5919c9",
+      "id": "E7",
+      "note": "Same receipt as E1, different check: the rejected (declined) type 0x53 tx was still included on-chain and charged gas to the sender. gasUsed 29,120 > 0, sender C balance delta -0.00002912 PROS, sponsor paid nothing. Reusing the receipt is explicit here: E1 proves the denial, E7 proves the sender-pays-gas rule on the same included rejection.",
+      "title": "Fee rule: a rejected tx included on-chain still charges gas to the sender",
+      "expect": {
+        "type": "0x53",
+        "from": "0x25ABFC5767Fd6985460e1E627da3Afe282CFbE4d",
+        "to": "0x8c8bd92385a2945b1c9dc3e6e33b4b24e09c0983",
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "gasUsed": 29120,
+        "feeBearer": "sender",
+        "quotaReserved": "absent"
+      }
+    }
+  ],
+  "notes": "Every hash is refetched from the Atlantic RPC (chain ID 688689) by scripts/verify-evidence.mjs --manifest, which asserts transaction type, sender, target, payer, status, gas used, QuotaReserved presence or absence, the reserved amount, the sender balance delta across the block, and who bore the fee. E5 is not a transaction: it is the output file evidence/receipts.json itself. QuotaGuard's own boundaries are checked separately and without receipts: scripts/preview-live.py runs them as labelled eth_call simulations against the deployed QuotaPolicy, and the Foundry suite pins them in code. No hash is fabricated: every hash above has a fetched receipt."
+}

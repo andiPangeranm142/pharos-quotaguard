@@ -1,0 +1,1069 @@
+{
+  "mode": "dry",
+  "chainId": 688689,
+  "rpcUrl": "https://atlantic.dplabs-internal.com",
+  "checkedAtUnix": 1796976172,
+  "state": {
+    "chainId": 688689,
+    "blockNumber": 34394676,
+    "gasPriceWei": 10000000000,
+    "baseFeePerGasWei": 1000000000,
+    "paused": true,
+    "owner": "0xec7c73f62887d5945e03aa657f379897a43c22e7",
+    "currentEpoch": 1,
+    "maxGasLimitPerTx": 300000,
+    "maxUpfrontCostPerTxWei": 6000000000000000,
+    "vaultStatus": {
+      "lockedWei": 0,
+      "maxGasPriceWei": 20000000000,
+      "pendingExitWei": 0,
+      "exitReadyBlock": 0,
+      "withdrawDelayBlocks": 256
+    },
+    "registryLockedWei": 0,
+    "registryCapWei": 20000000000,
+    "withdrawal": {
+      "amountWei": 0,
+      "readyBlock": 0
+    },
+    "counterCount": 1,
+    "counterAllowed": true,
+    "pingAllowed": true,
+    "pingOrRevertAllowed": true,
+    "accounts": {
+      "A": {
+        "address": "0xeC7C73F62887D5945E03Aa657f379897a43C22e7",
+        "balanceWei": 4335072998788222,
+        "nonce": 17,
+        "pendingNonce": 17,
+        "rule": {
+          "allowed": true,
+          "budgetWei": 20000000000000000,
+          "maxTransactions": 25
+        },
+        "usage": {
+          "epoch": 1,
+          "spentWei": 0,
+          "remainingWei": 20000000000000000,
+          "transactions": 0
+        }
+      },
+      "B": {
+        "address": "0xF1C34f4df48bB3AB8042c82EB1Da99878790CeBa",
+        "balanceWei": 19933940999954941,
+        "nonce": 3,
+        "pendingNonce": 3,
+        "rule": {
+          "allowed": true,
+          "budgetWei": 10000000000000000,
+          "maxTransactions": 25
+        },
+        "usage": {
+          "epoch": 1,
+          "spentWei": 0,
+          "remainingWei": 10000000000000000,
+          "transactions": 0
+        }
+      },
+      "C": {
+        "address": "0x25ABFC5767Fd6985460e1E627da3Afe282CFbE4d",
+        "balanceWei": 3874564999134685,
+        "nonce": 6,
+        "pendingNonce": 6,
+        "rule": {
+          "allowed": false,
+          "budgetWei": 0,
+          "maxTransactions": 0
+        },
+        "usage": {
+          "epoch": 1,
+          "spentWei": 0,
+          "remainingWei": 0,
+          "transactions": 0
+        }
+      }
+    }
+  },
+  "preflightProblems": [],
+  "broadcastBlockersRightNow": [
+    "locked 0.0 PROS is below the 402 PROS safety floor (water level about 400 PROS at the 20 gwei cap)"
+  ],
+  "minLockedWei": 402000000000000000000,
+  "plan": [
+    {
+      "id": "L0",
+      "kind": "admin",
+      "title": "Owner unpauses the policy",
+      "sender": "A",
+      "to": "0x8384f2dCf2FE98a589869c5216DF1AF660b9ac05",
+      "data": "0x16c38b3c0000000000000000000000000000000000000000000000000000000000000000",
+      "value": 0,
+      "gasLimit": 60000,
+      "maxFeePerGas": 10000000000,
+      "nonce": 17,
+      "expectedStatus": 1,
+      "feePayer": "sender"
+    },
+    {
+      "id": "L1",
+      "kind": "sponsored",
+      "title": "B ping, sponsored success, sender delta must be 0",
+      "sender": "B",
+      "to": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+      "data": "0x5c36b186",
+      "value": 0,
+      "gasLimit": 250000,
+      "maxFeePerGas": 10000000000,
+      "nonce": 3,
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "expectedApproved": true,
+      "feePayer": "sponsor",
+      "simEpoch": 1,
+      "simUsage": {
+        "A": [
+          0,
+          0,
+          0
+        ],
+        "B": [
+          0,
+          0,
+          0
+        ],
+        "C": [
+          0,
+          0,
+          0
+        ]
+      },
+      "note": "Reserves 0.0025 of B's 0.01 budget."
+    },
+    {
+      "id": "L2",
+      "kind": "sponsored",
+      "title": "C ping, sender never allowlisted",
+      "sender": "C",
+      "to": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+      "data": "0x5c36b186",
+      "value": 0,
+      "gasLimit": 120000,
+      "maxFeePerGas": 10000000000,
+      "nonce": 6,
+      "expectedReason": "SENDER_NOT_ALLOWED",
+      "expectedStatus": 0,
+      "expectedApproved": false,
+      "feePayer": "sender",
+      "simEpoch": 1,
+      "simUsage": {
+        "A": [
+          0,
+          0,
+          0
+        ],
+        "B": [
+          1,
+          2500000000000000,
+          1
+        ],
+        "C": [
+          0,
+          0,
+          0
+        ]
+      },
+      "note": "Included decline; C pays its own gas."
+    },
+    {
+      "id": "L3",
+      "kind": "sponsored",
+      "title": "A pingOrRevert(true), approved then target reverts",
+      "sender": "A",
+      "to": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+      "data": "0x3f8977bf0000000000000000000000000000000000000000000000000000000000000001",
+      "value": 0,
+      "gasLimit": 250000,
+      "maxFeePerGas": 10000000000,
+      "nonce": 18,
+      "expectedReason": "ALLOW",
+      "expectedStatus": 0,
+      "expectedApproved": true,
+      "feePayer": "sponsor",
+      "simEpoch": 1,
+      "simUsage": {
+        "A": [
+          0,
+          0,
+          0
+        ],
+        "B": [
+          1,
+          2500000000000000,
+          1
+        ],
+        "C": [
+          0,
+          0,
+          0
+        ]
+      },
+      "note": "QuotaReserved stays in the reverted receipt; A spend rises by 0.0025."
+    },
+    {
+      "id": "L4",
+      "kind": "sponsored",
+      "title": "A ping with value tampered to 1 wei",
+      "sender": "A",
+      "to": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+      "data": "0x5c36b186",
+      "value": 1,
+      "gasLimit": 120000,
+      "maxFeePerGas": 10000000000,
+      "nonce": 19,
+      "expectedReason": "NONZERO_VALUE",
+      "expectedStatus": 0,
+      "expectedApproved": false,
+      "feePayer": "sender",
+      "simEpoch": 1,
+      "simUsage": {
+        "A": [
+          1,
+          2500000000000000,
+          1
+        ],
+        "B": [
+          1,
+          2500000000000000,
+          1
+        ],
+        "C": [
+          0,
+          0,
+          0
+        ]
+      },
+      "note": "Included decline; A pays gas, the 1 wei is not delivered."
+    },
+    {
+      "id": "L5",
+      "kind": "sponsored",
+      "title": "B calls a foreign selector 0xdeadbeef",
+      "sender": "B",
+      "to": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+      "data": "0xdeadbeef",
+      "value": 0,
+      "gasLimit": 120000,
+      "maxFeePerGas": 10000000000,
+      "nonce": 4,
+      "expectedReason": "SELECTOR_NOT_ALLOWED",
+      "expectedStatus": 0,
+      "expectedApproved": false,
+      "feePayer": "sender",
+      "simEpoch": 1,
+      "simUsage": {
+        "A": [
+          1,
+          2500000000000000,
+          1
+        ],
+        "B": [
+          1,
+          2500000000000000,
+          1
+        ],
+        "C": [
+          0,
+          0,
+          0
+        ]
+      },
+      "note": "Included decline; B pays its own gas."
+    },
+    {
+      "id": "L6",
+      "kind": "sponsored",
+      "title": "B ping at the exact gas cap, 300000",
+      "sender": "B",
+      "to": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+      "data": "0x5c36b186",
+      "value": 0,
+      "gasLimit": 300000,
+      "maxFeePerGas": 10000000000,
+      "nonce": 5,
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "expectedApproved": true,
+      "feePayer": "sponsor",
+      "simEpoch": 1,
+      "simUsage": {
+        "A": [
+          1,
+          2500000000000000,
+          1
+        ],
+        "B": [
+          1,
+          2500000000000000,
+          1
+        ],
+        "C": [
+          0,
+          0,
+          0
+        ]
+      },
+      "note": "Inclusive boundary. B spend reaches 0.0055, remainder 0.0045."
+    },
+    {
+      "id": "L7",
+      "kind": "sponsored",
+      "title": "B ping one gas above the cap, 300001",
+      "sender": "B",
+      "to": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+      "data": "0x5c36b186",
+      "value": 0,
+      "gasLimit": 300001,
+      "maxFeePerGas": 10000000000,
+      "nonce": 6,
+      "expectedReason": "GAS_CAP_EXCEEDED",
+      "expectedStatus": 0,
+      "expectedApproved": false,
+      "feePayer": "sender",
+      "simEpoch": 1,
+      "simUsage": {
+        "A": [
+          1,
+          2500000000000000,
+          1
+        ],
+        "B": [
+          1,
+          5500000000000000,
+          2
+        ],
+        "C": [
+          0,
+          0,
+          0
+        ]
+      },
+      "note": "On chain, not preview only: B can cover the 0.00300001 upfront."
+    },
+    {
+      "id": "L8",
+      "kind": "sponsored",
+      "title": "B ping spending the exact remaining budget",
+      "sender": "B",
+      "to": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+      "data": "0x5c36b186",
+      "value": 0,
+      "gasLimit": 250000,
+      "maxFeePerGas": 18000000000,
+      "nonce": 7,
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "expectedApproved": true,
+      "feePayer": "sponsor",
+      "simEpoch": 1,
+      "simUsage": {
+        "A": [
+          1,
+          2500000000000000,
+          1
+        ],
+        "B": [
+          1,
+          5500000000000000,
+          2
+        ],
+        "C": [
+          0,
+          0,
+          0
+        ]
+      },
+      "note": "250000 * 18 gwei = 0.0045 exactly. The plus-1-wei twin is preview only, because no realistic gas and fee pair inside the 20 gwei registry cap lands one wei above the remainder."
+    },
+    {
+      "id": "L9",
+      "kind": "sponsored",
+      "title": "B ping after the budget is exactly spent",
+      "sender": "B",
+      "to": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+      "data": "0x5c36b186",
+      "value": 0,
+      "gasLimit": 120000,
+      "maxFeePerGas": 10000000000,
+      "nonce": 8,
+      "expectedReason": "QUOTA_EXCEEDED",
+      "expectedStatus": 0,
+      "expectedApproved": false,
+      "feePayer": "sender",
+      "simEpoch": 1,
+      "simUsage": {
+        "A": [
+          1,
+          2500000000000000,
+          1
+        ],
+        "B": [
+          1,
+          10000000000000000,
+          3
+        ],
+        "C": [
+          0,
+          0,
+          0
+        ]
+      },
+      "note": "Proves the exhausted state on chain before the epoch turns."
+    },
+    {
+      "id": "L10",
+      "kind": "admin",
+      "title": "Owner advances the epoch",
+      "sender": "A",
+      "to": "0x8384f2dCf2FE98a589869c5216DF1AF660b9ac05",
+      "data": "0x3cf80e6c",
+      "value": 0,
+      "gasLimit": 60000,
+      "maxFeePerGas": 10000000000,
+      "nonce": 20,
+      "expectedStatus": 1,
+      "feePayer": "sender"
+    },
+    {
+      "id": "L11",
+      "kind": "sponsored",
+      "title": "B ping in the fresh epoch",
+      "sender": "B",
+      "to": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+      "data": "0x5c36b186",
+      "value": 0,
+      "gasLimit": 250000,
+      "maxFeePerGas": 10000000000,
+      "nonce": 9,
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "expectedApproved": true,
+      "feePayer": "sponsor",
+      "simEpoch": 2,
+      "simUsage": {
+        "A": [
+          1,
+          2500000000000000,
+          1
+        ],
+        "B": [
+          1,
+          10000000000000000,
+          3
+        ],
+        "C": [
+          0,
+          0,
+          0
+        ]
+      },
+      "note": "Old usage slots still hold epoch 1 numbers and are ignored. The system is left usable, with B at 0.0025 of a fresh 0.01."
+    }
+  ],
+  "costTable": [
+    {
+      "id": "L0",
+      "sender": "A",
+      "kind": "admin",
+      "gasLimit": 60000,
+      "maxFeePerGasWei": 10000000000,
+      "upfrontWei": 600000000000000,
+      "valueWei": 0,
+      "feePayer": "sender",
+      "budgetWei": null,
+      "withinTxCostCap": null
+    },
+    {
+      "id": "L1",
+      "sender": "B",
+      "kind": "sponsored",
+      "gasLimit": 250000,
+      "maxFeePerGasWei": 10000000000,
+      "upfrontWei": 2500000000000000,
+      "valueWei": 0,
+      "feePayer": "sponsor",
+      "budgetWei": 10000000000000000,
+      "withinTxCostCap": true
+    },
+    {
+      "id": "L2",
+      "sender": "C",
+      "kind": "sponsored",
+      "gasLimit": 120000,
+      "maxFeePerGasWei": 10000000000,
+      "upfrontWei": 1200000000000000,
+      "valueWei": 0,
+      "feePayer": "sender",
+      "budgetWei": 0,
+      "withinTxCostCap": true
+    },
+    {
+      "id": "L3",
+      "sender": "A",
+      "kind": "sponsored",
+      "gasLimit": 250000,
+      "maxFeePerGasWei": 10000000000,
+      "upfrontWei": 2500000000000000,
+      "valueWei": 0,
+      "feePayer": "sponsor",
+      "budgetWei": 20000000000000000,
+      "withinTxCostCap": true
+    },
+    {
+      "id": "L4",
+      "sender": "A",
+      "kind": "sponsored",
+      "gasLimit": 120000,
+      "maxFeePerGasWei": 10000000000,
+      "upfrontWei": 1200000000000000,
+      "valueWei": 1,
+      "feePayer": "sender",
+      "budgetWei": 20000000000000000,
+      "withinTxCostCap": true
+    },
+    {
+      "id": "L5",
+      "sender": "B",
+      "kind": "sponsored",
+      "gasLimit": 120000,
+      "maxFeePerGasWei": 10000000000,
+      "upfrontWei": 1200000000000000,
+      "valueWei": 0,
+      "feePayer": "sender",
+      "budgetWei": 10000000000000000,
+      "withinTxCostCap": true
+    },
+    {
+      "id": "L6",
+      "sender": "B",
+      "kind": "sponsored",
+      "gasLimit": 300000,
+      "maxFeePerGasWei": 10000000000,
+      "upfrontWei": 3000000000000000,
+      "valueWei": 0,
+      "feePayer": "sponsor",
+      "budgetWei": 10000000000000000,
+      "withinTxCostCap": true
+    },
+    {
+      "id": "L7",
+      "sender": "B",
+      "kind": "sponsored",
+      "gasLimit": 300001,
+      "maxFeePerGasWei": 10000000000,
+      "upfrontWei": 3000010000000000,
+      "valueWei": 0,
+      "feePayer": "sender",
+      "budgetWei": 10000000000000000,
+      "withinTxCostCap": true
+    },
+    {
+      "id": "L8",
+      "sender": "B",
+      "kind": "sponsored",
+      "gasLimit": 250000,
+      "maxFeePerGasWei": 18000000000,
+      "upfrontWei": 4500000000000000,
+      "valueWei": 0,
+      "feePayer": "sponsor",
+      "budgetWei": 10000000000000000,
+      "withinTxCostCap": true
+    },
+    {
+      "id": "L9",
+      "sender": "B",
+      "kind": "sponsored",
+      "gasLimit": 120000,
+      "maxFeePerGasWei": 10000000000,
+      "upfrontWei": 1200000000000000,
+      "valueWei": 0,
+      "feePayer": "sender",
+      "budgetWei": 10000000000000000,
+      "withinTxCostCap": true
+    },
+    {
+      "id": "L10",
+      "sender": "A",
+      "kind": "admin",
+      "gasLimit": 60000,
+      "maxFeePerGasWei": 10000000000,
+      "upfrontWei": 600000000000000,
+      "valueWei": 0,
+      "feePayer": "sender",
+      "budgetWei": null,
+      "withinTxCostCap": null
+    },
+    {
+      "id": "L11",
+      "sender": "B",
+      "kind": "sponsored",
+      "gasLimit": 250000,
+      "maxFeePerGasWei": 10000000000,
+      "upfrontWei": 2500000000000000,
+      "valueWei": 0,
+      "feePayer": "sponsor",
+      "budgetWei": 10000000000000000,
+      "withinTxCostCap": true
+    }
+  ],
+  "balanceSufficiency": {
+    "A": {
+      "balanceWei": 4335072998788222,
+      "senderPaidWorstCaseWei": 2400000000000001,
+      "headroomWei": 1935072998788221,
+      "coversSenderPaidWorstCase": true,
+      "sequentialAdmissionOk": true,
+      "sequentialDetail": [
+        {
+          "id": "L0",
+          "balanceBeforeWei": 4335072998788222,
+          "upfrontNeededWei": 600000000000000,
+          "admissionOk": true,
+          "feePayer": "sender"
+        },
+        {
+          "id": "L3",
+          "balanceBeforeWei": 3735072998788222,
+          "upfrontNeededWei": 2500000000000000,
+          "admissionOk": true,
+          "feePayer": "sponsor"
+        },
+        {
+          "id": "L4",
+          "balanceBeforeWei": 3735072998788222,
+          "upfrontNeededWei": 1200000000000001,
+          "admissionOk": true,
+          "feePayer": "sender"
+        },
+        {
+          "id": "L10",
+          "balanceBeforeWei": 2535072998788221,
+          "upfrontNeededWei": 600000000000000,
+          "admissionOk": true,
+          "feePayer": "sender"
+        }
+      ]
+    },
+    "B": {
+      "balanceWei": 19933940999954941,
+      "senderPaidWorstCaseWei": 5400010000000000,
+      "headroomWei": 14533930999954941,
+      "coversSenderPaidWorstCase": true,
+      "sequentialAdmissionOk": true,
+      "sequentialDetail": [
+        {
+          "id": "L1",
+          "balanceBeforeWei": 19933940999954941,
+          "upfrontNeededWei": 2500000000000000,
+          "admissionOk": true,
+          "feePayer": "sponsor"
+        },
+        {
+          "id": "L5",
+          "balanceBeforeWei": 19933940999954941,
+          "upfrontNeededWei": 1200000000000000,
+          "admissionOk": true,
+          "feePayer": "sender"
+        },
+        {
+          "id": "L6",
+          "balanceBeforeWei": 18733940999954941,
+          "upfrontNeededWei": 3000000000000000,
+          "admissionOk": true,
+          "feePayer": "sponsor"
+        },
+        {
+          "id": "L7",
+          "balanceBeforeWei": 18733940999954941,
+          "upfrontNeededWei": 3000010000000000,
+          "admissionOk": true,
+          "feePayer": "sender"
+        },
+        {
+          "id": "L8",
+          "balanceBeforeWei": 15733930999954941,
+          "upfrontNeededWei": 4500000000000000,
+          "admissionOk": true,
+          "feePayer": "sponsor"
+        },
+        {
+          "id": "L9",
+          "balanceBeforeWei": 15733930999954941,
+          "upfrontNeededWei": 1200000000000000,
+          "admissionOk": true,
+          "feePayer": "sender"
+        },
+        {
+          "id": "L11",
+          "balanceBeforeWei": 14533930999954941,
+          "upfrontNeededWei": 2500000000000000,
+          "admissionOk": true,
+          "feePayer": "sponsor"
+        }
+      ]
+    },
+    "C": {
+      "balanceWei": 3874564999134685,
+      "senderPaidWorstCaseWei": 1200000000000000,
+      "headroomWei": 2674564999134685,
+      "coversSenderPaidWorstCase": true,
+      "sequentialAdmissionOk": true,
+      "sequentialDetail": [
+        {
+          "id": "L2",
+          "balanceBeforeWei": 3874564999134685,
+          "upfrontNeededWei": 1200000000000000,
+          "admissionOk": true,
+          "feePayer": "sender"
+        }
+      ]
+    }
+  },
+  "simulations": [
+    {
+      "id": "L0",
+      "title": "Owner unpauses the policy",
+      "kind": "admin",
+      "estimateGas": {
+        "gas": 39208
+      },
+      "note": "Estimate is against live state. advanceEpoch costs the same whenever it runs."
+    },
+    {
+      "id": "L1",
+      "title": "B ping, sponsored success, sender delta must be 0",
+      "kind": "sponsored",
+      "livePreviewPaused": {
+        "allowed": false,
+        "reason": "PAUSED",
+        "upfrontCostWei": 0,
+        "spentWei": 0,
+        "remainingWei": 10000000000000000,
+        "transactions": 0
+      },
+      "simulatedPreview": {
+        "allowed": true,
+        "reason": "ALLOW",
+        "upfrontCostWei": 2500000000000000,
+        "spentWei": 0,
+        "remainingWei": 10000000000000000,
+        "transactions": 0
+      },
+      "expectedReason": "ALLOW",
+      "simulationMatches": true,
+      "willPayEstimateGas": {
+        "gas": 146521
+      },
+      "targetEstimateGas": {
+        "gas": 36878
+      }
+    },
+    {
+      "id": "L2",
+      "title": "C ping, sender never allowlisted",
+      "kind": "sponsored",
+      "livePreviewPaused": {
+        "allowed": false,
+        "reason": "PAUSED",
+        "upfrontCostWei": 0,
+        "spentWei": 0,
+        "remainingWei": 0,
+        "transactions": 0
+      },
+      "simulatedPreview": {
+        "allowed": false,
+        "reason": "SENDER_NOT_ALLOWED",
+        "upfrontCostWei": 0,
+        "spentWei": 0,
+        "remainingWei": 0,
+        "transactions": 0
+      },
+      "expectedReason": "SENDER_NOT_ALLOWED",
+      "simulationMatches": true,
+      "willPayEstimateGas": {
+        "gas": 55349
+      },
+      "targetEstimateGas": {
+        "gas": 36878
+      }
+    },
+    {
+      "id": "L3",
+      "title": "A pingOrRevert(true), approved then target reverts",
+      "kind": "sponsored",
+      "livePreviewPaused": {
+        "allowed": false,
+        "reason": "PAUSED",
+        "upfrontCostWei": 0,
+        "spentWei": 0,
+        "remainingWei": 20000000000000000,
+        "transactions": 0
+      },
+      "simulatedPreview": {
+        "allowed": true,
+        "reason": "ALLOW",
+        "upfrontCostWei": 2500000000000000,
+        "spentWei": 0,
+        "remainingWei": 20000000000000000,
+        "transactions": 0
+      },
+      "expectedReason": "ALLOW",
+      "simulationMatches": true,
+      "willPayEstimateGas": {
+        "gas": 146677
+      }
+    },
+    {
+      "id": "L4",
+      "title": "A ping with value tampered to 1 wei",
+      "kind": "sponsored",
+      "livePreviewPaused": {
+        "allowed": false,
+        "reason": "PAUSED",
+        "upfrontCostWei": 0,
+        "spentWei": 0,
+        "remainingWei": 20000000000000000,
+        "transactions": 0
+      },
+      "simulatedPreview": {
+        "allowed": false,
+        "reason": "NONZERO_VALUE",
+        "upfrontCostWei": 0,
+        "spentWei": 2500000000000000,
+        "remainingWei": 17500000000000000,
+        "transactions": 1
+      },
+      "expectedReason": "NONZERO_VALUE",
+      "simulationMatches": true,
+      "willPayEstimateGas": {
+        "gas": 47452
+      },
+      "targetEstimateGas": {
+        "gas": 36878
+      }
+    },
+    {
+      "id": "L5",
+      "title": "B calls a foreign selector 0xdeadbeef",
+      "kind": "sponsored",
+      "livePreviewPaused": {
+        "allowed": false,
+        "reason": "PAUSED",
+        "upfrontCostWei": 0,
+        "spentWei": 0,
+        "remainingWei": 10000000000000000,
+        "transactions": 0
+      },
+      "simulatedPreview": {
+        "allowed": false,
+        "reason": "SELECTOR_NOT_ALLOWED",
+        "upfrontCostWei": 0,
+        "spentWei": 2500000000000000,
+        "remainingWei": 7500000000000000,
+        "transactions": 1
+      },
+      "expectedReason": "SELECTOR_NOT_ALLOWED",
+      "simulationMatches": true,
+      "willPayEstimateGas": {
+        "gas": 62084
+      }
+    },
+    {
+      "id": "L6",
+      "title": "B ping at the exact gas cap, 300000",
+      "kind": "sponsored",
+      "livePreviewPaused": {
+        "allowed": false,
+        "reason": "PAUSED",
+        "upfrontCostWei": 0,
+        "spentWei": 0,
+        "remainingWei": 10000000000000000,
+        "transactions": 0
+      },
+      "simulatedPreview": {
+        "allowed": true,
+        "reason": "ALLOW",
+        "upfrontCostWei": 3000000000000000,
+        "spentWei": 2500000000000000,
+        "remainingWei": 7500000000000000,
+        "transactions": 1
+      },
+      "expectedReason": "ALLOW",
+      "simulationMatches": true,
+      "willPayEstimateGas": {
+        "gas": 80615
+      },
+      "targetEstimateGas": {
+        "gas": 36878
+      }
+    },
+    {
+      "id": "L7",
+      "title": "B ping one gas above the cap, 300001",
+      "kind": "sponsored",
+      "livePreviewPaused": {
+        "allowed": false,
+        "reason": "PAUSED",
+        "upfrontCostWei": 0,
+        "spentWei": 0,
+        "remainingWei": 10000000000000000,
+        "transactions": 0
+      },
+      "simulatedPreview": {
+        "allowed": false,
+        "reason": "GAS_CAP_EXCEEDED",
+        "upfrontCostWei": 0,
+        "spentWei": 5500000000000000,
+        "remainingWei": 4500000000000000,
+        "transactions": 2
+      },
+      "expectedReason": "GAS_CAP_EXCEEDED",
+      "simulationMatches": true,
+      "willPayEstimateGas": {
+        "gas": 64870
+      },
+      "targetEstimateGas": {
+        "gas": 36878
+      }
+    },
+    {
+      "id": "L8",
+      "title": "B ping spending the exact remaining budget",
+      "kind": "sponsored",
+      "livePreviewPaused": {
+        "allowed": false,
+        "reason": "PAUSED",
+        "upfrontCostWei": 0,
+        "spentWei": 0,
+        "remainingWei": 10000000000000000,
+        "transactions": 0
+      },
+      "simulatedPreview": {
+        "allowed": true,
+        "reason": "ALLOW",
+        "upfrontCostWei": 4500000000000000,
+        "spentWei": 5500000000000000,
+        "remainingWei": 4500000000000000,
+        "transactions": 2
+      },
+      "expectedReason": "ALLOW",
+      "simulationMatches": true,
+      "willPayEstimateGas": {
+        "gas": 80615
+      },
+      "targetEstimateGas": {
+        "gas": 36878
+      }
+    },
+    {
+      "id": "L9",
+      "title": "B ping after the budget is exactly spent",
+      "kind": "sponsored",
+      "livePreviewPaused": {
+        "allowed": false,
+        "reason": "PAUSED",
+        "upfrontCostWei": 0,
+        "spentWei": 0,
+        "remainingWei": 10000000000000000,
+        "transactions": 0
+      },
+      "simulatedPreview": {
+        "allowed": false,
+        "reason": "QUOTA_EXCEEDED",
+        "upfrontCostWei": 1200000000000000,
+        "spentWei": 10000000000000000,
+        "remainingWei": 0,
+        "transactions": 3
+      },
+      "expectedReason": "QUOTA_EXCEEDED",
+      "simulationMatches": true,
+      "willPayEstimateGas": {
+        "gas": 68018
+      },
+      "targetEstimateGas": {
+        "gas": 36878
+      }
+    },
+    {
+      "id": "L10",
+      "title": "Owner advances the epoch",
+      "kind": "admin",
+      "estimateGas": {
+        "gas": 39235
+      },
+      "note": "Estimate is against live state. advanceEpoch costs the same whenever it runs."
+    },
+    {
+      "id": "L11",
+      "title": "B ping in the fresh epoch",
+      "kind": "sponsored",
+      "livePreviewPaused": {
+        "allowed": false,
+        "reason": "PAUSED",
+        "upfrontCostWei": 0,
+        "spentWei": 0,
+        "remainingWei": 10000000000000000,
+        "transactions": 0
+      },
+      "simulatedPreview": {
+        "allowed": true,
+        "reason": "ALLOW",
+        "upfrontCostWei": 2500000000000000,
+        "spentWei": 0,
+        "remainingWei": 10000000000000000,
+        "transactions": 0
+      },
+      "expectedReason": "ALLOW",
+      "simulationMatches": true,
+      "willPayEstimateGas": {
+        "gas": 83999
+      },
+      "targetEstimateGas": {
+        "gas": 36878
+      }
+    }
+  ],
+  "budgetBoundaryPreview": {
+    "stateBefore": "B spent 0.0055 of 0.01, remainder 0.0045",
+    "exactRealistic": {
+      "allowed": true,
+      "reason": "ALLOW",
+      "upfrontCostWei": 4500000000000000,
+      "spentWei": 5500000000000000,
+      "remainingWei": 4500000000000000,
+      "transactions": 2
+    },
+    "exactOneGasShape": {
+      "allowed": true,
+      "reason": "ALLOW",
+      "upfrontCostWei": 4500000000000000,
+      "spentWei": 5500000000000000,
+      "remainingWei": 4500000000000000,
+      "transactions": 2
+    },
+    "plusOneWei": {
+      "allowed": false,
+      "reason": "QUOTA_EXCEEDED",
+      "upfrontCostWei": 4500000000000001,
+      "spentWei": 5500000000000000,
+      "remainingWei": 4500000000000000,
+      "transactions": 2
+    },
+    "whyPreviewOnly": "One wei above the remainder cannot be expressed by a realistic gas limit and fee pair under the 20 gwei registry cap, and a 1-gas envelope would be refused by the node before the policy ever saw it. The exact spend and the exhausted decline both run on chain as L8 and L9."
+  },
+  "signerGate": {
+    "adapterConfigured": false,
+    "encoderModule": "the Pharos starter kit 0x53 encoder (Apache-2.0)",
+    "note": "The adapter reads one JSON request on stdin and prints only raw and hash. Sponsored steps go through the starter kit 0x53 encoder, imported as shipped; owner steps are ordinary type-2 transactions. Pack mode loads the one named account at signing time and refuses unless the derived address matches the expected address in the request. Dummy mode exists for offline tests only, never opens the pack file, and this runner never asks for it. The adapter stays outside this repository because it imports the organizer kit tree and reads the private address pack; its full contract is in README.md here, and QUOTAGUARD_SIGNER_CMD points at it. The lock floor and the typed confirmation still stand in front."
+  },
+  "transactionsSent": 0
+}

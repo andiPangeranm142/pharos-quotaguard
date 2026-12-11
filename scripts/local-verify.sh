@@ -1,15 +1,22 @@
 #!/usr/bin/env bash
-# QuotaGuard local verification: full offline reproduction in one command.
+# QuotaGuard local verification: full reproduction in one command.
+#
+# The first run in a clean clone needs network once, for the forge-std
+# submodule, the pinned Solidity compiler, and the guard's npm packages.
+# This script fetches what is missing and says so; every run after that
+# is offline. Set ANVIL_PORT if 8545 is taken on your machine.
 #
 #   bash scripts/local-verify.sh
 #
 # What it does, in order:
-#   1. forge build + forge test (28 tests, no network)
+#   0. Bootstrap a clean clone (submodule and guard packages, once)
+#   1. forge build + forge test (28 tests)
 #   2. scripts/check-determinism.py against the compiled runtime: no
 #      clock or block opcode anywhere, no balance or external-call
 #      opcode in the decision path
 #   3. node --check on every JS file
-#   4. Starts Anvil on 127.0.0.1:8545 with chain ID 688689 (the Atlantic
+#   4. Starts Anvil on 127.0.0.1:$ANVIL_PORT (8545 unless overridden)
+#      with chain ID 688689 (the Atlantic
 #      chain ID), deploys a mock SponsorRegistry, then QuotaPolicy and
 #      Counter through script/Deploy.s.sol (UNPAUSE=true locally only;
 #      the live deployment stays paused until the registry lock lands)
@@ -39,6 +46,30 @@ command -v anvil >/dev/null || { echo "FAIL: anvil not found (expected in ~/.fou
 command -v cast >/dev/null || { echo "FAIL: cast not found (expected in ~/.foundry/bin)"; exit 1; }
 command -v node >/dev/null || { echo "FAIL: node not found"; exit 1; }
 command -v python3 >/dev/null || { echo "FAIL: python3 not found"; exit 1; }
+command -v npm >/dev/null || { echo "FAIL: npm not found"; exit 1; }
+command -v curl >/dev/null || { echo "FAIL: curl not found"; exit 1; }
+
+ANVIL_PORT="${ANVIL_PORT:-8545}"
+LOCAL_RPC="http://127.0.0.1:$ANVIL_PORT"
+
+echo "== 0. Bootstrap: submodule and guard packages (network on a clean clone only) =="
+if [ ! -f lib/forge-std/src/Test.sol ]; then
+  if [ -e .git ] && command -v git >/dev/null; then
+    echo "lib/forge-std is empty; fetching the pinned submodule (needs network this once)"
+    git submodule update --init --recursive
+  else
+    echo "FAIL: lib/forge-std is missing and this is not a git clone."
+    echo "Clone the repository with git, or place forge-std at lib/forge-std yourself."
+    exit 1
+  fi
+fi
+[ -f lib/forge-std/src/Test.sol ] || { echo "FAIL: lib/forge-std still missing after bootstrap"; exit 1; }
+if [ ! -d guard/node_modules/ethers ]; then
+  echo "guard/node_modules is missing; running npm ci from the lockfile (needs network this once)"
+  npm ci --prefix guard --no-audit --no-fund
+fi
+[ -d guard/node_modules/ethers ] || { echo "FAIL: guard dependencies still missing after npm ci"; exit 1; }
+echo "Bootstrap done: forge-std present, guard packages present"
 
 WORK="$(mktemp -d)"
 ANVIL_LOG="$WORK/anvil.log"
@@ -52,7 +83,7 @@ trap cleanup EXIT
 echo "== 1. forge build =="
 forge build --build-info --force >/dev/null
 
-echo "== 2. forge test (offline) =="
+echo "== 2. forge test =="
 forge test
 
 echo "== 3. Determinism check on the compiled runtime =="
@@ -62,16 +93,16 @@ echo "== 4. node --check =="
 for f in guard/src/*.mjs scripts/*.mjs app/app.js; do node --check "$f"; done
 echo "JS syntax OK"
 
-echo "== 5. Anvil on 127.0.0.1:8545, chain ID 688689 =="
-anvil --port 8545 --chain-id 688689 --block-time 1 --silent >"$ANVIL_LOG" 2>&1 &
+echo "== 5. Anvil on $LOCAL_RPC, chain ID 688689 =="
+anvil --port "$ANVIL_PORT" --chain-id 688689 --block-time 1 --silent >"$ANVIL_LOG" 2>&1 &
 ANVIL_PID=$!
 for _ in $(seq 1 30); do
-  if curl -s -X POST http://127.0.0.1:8545 -H 'Content-Type: application/json' \
+  if curl -s -X POST $LOCAL_RPC -H 'Content-Type: application/json' \
       -d '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}' \
       | grep -q "0xa8231"; then break; fi
   sleep 1
 done
-curl -s -X POST http://127.0.0.1:8545 -H 'Content-Type: application/json' \
+curl -s -X POST $LOCAL_RPC -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}' | grep -q "0xa8231" \
   || { echo "FAIL: Anvil did not come up with chain ID 688689"; cat "$ANVIL_LOG"; exit 1; }
 echo "Anvil up, chain ID 688689"
@@ -95,7 +126,7 @@ echo "Deployer key OK: $DERIVED"
 echo "== 7. Deploy mock registry, QuotaPolicy and Counter to Anvil =="
 REGISTRY_OUT="$WORK/registry.txt"
 forge create test/QuotaPolicy.t.sol:MockSponsorRegistry \
-  --rpc-url http://127.0.0.1:8545 --private-key "$DEPLOYER_KEY" --broadcast \
+  --rpc-url $LOCAL_RPC --private-key "$DEPLOYER_KEY" --broadcast \
   >"$REGISTRY_OUT" 2>&1 || { echo "FAIL: mock registry deploy failed"; cat "$REGISTRY_OUT"; exit 1; }
 REGISTRY="$(grep -E 'Deployed to: 0x' "$REGISTRY_OUT" | grep -oE '0x[0-9a-fA-F]{40}' | head -1)"
 [ -n "$REGISTRY" ] || { echo "FAIL: could not parse mock registry address"; cat "$REGISTRY_OUT"; exit 1; }
@@ -106,7 +137,7 @@ ACCOUNT_A_ADDRESS="$ACCOUNT_A" \
 ACCOUNT_B_ADDRESS="$ACCOUNT_B" \
 SPONSOR_REGISTRY_ADDRESS="$REGISTRY" \
 UNPAUSE=true \
-forge script script/Deploy.s.sol --rpc-url http://127.0.0.1:8545 --broadcast --start-fresh >"$DEPLOY_OUT" 2>&1 || {
+forge script script/Deploy.s.sol --rpc-url $LOCAL_RPC --broadcast --start-fresh >"$DEPLOY_OUT" 2>&1 || {
   echo "FAIL: forge script deploy failed"; cat "$DEPLOY_OUT"; exit 1; }
 # Log lines are indented ("  QuotaPolicy: 0x..."), so do not anchor at ^.
 POLICY="$(grep -E 'QuotaPolicy: 0x' "$DEPLOY_OUT" | grep -oE '0x[0-9a-fA-F]{40}' | head -1)"
@@ -117,7 +148,7 @@ echo "MockRegistry: $REGISTRY"
 echo "QuotaPolicy:  $POLICY"
 echo "Counter:      $COUNTER"
 
-export PHAROS_RPC_URL="http://127.0.0.1:8545"
+export PHAROS_RPC_URL="$LOCAL_RPC"
 export QUOTA_POLICY_ADDRESS="$POLICY"
 export COUNTER_ADDRESS="$COUNTER"
 export SPONSOR_REGISTRY_ADDRESS="$REGISTRY"
@@ -165,7 +196,7 @@ cat "$WORK/monitor.txt"
 echo "Monitor snapshot confirmed"
 
 echo "== 14. Evidence script: unknown hash must fail =="
-if PHAROS_RPC_URL="http://127.0.0.1:8545" node scripts/verify-evidence.mjs \
+if PHAROS_RPC_URL="$LOCAL_RPC" node scripts/verify-evidence.mjs \
     --hashes 0x0000000000000000000000000000000000000000000000000000000000000000 \
     --out "$WORK/receipts.json" >"$WORK/evidence-neg.txt" 2>&1; then
   echo "FAIL: unknown hash must exit non-zero"; exit 1;
@@ -175,7 +206,7 @@ echo "Unknown-hash rejection confirmed"
 
 echo "== 15. Evidence template: all TODO, 0 failed =="
 cp evidence/cases.TEMPLATE.json "$WORK/cases.json"
-PHAROS_RPC_URL="http://127.0.0.1:8545" node scripts/verify-evidence.mjs \
+PHAROS_RPC_URL="$LOCAL_RPC" node scripts/verify-evidence.mjs \
   --manifest "$WORK/cases.json" --out "$WORK/receipts-manifest.json" >"$WORK/evidence-manifest.txt" 2>&1
 grep -q "0 failed, 6 TODO" "$WORK/evidence-manifest.txt" || {
   echo "FAIL: template run did not report 6 TODO / 0 failed"; cat "$WORK/evidence-manifest.txt"; exit 1; }
@@ -183,5 +214,5 @@ cat "$WORK/evidence-manifest.txt"
 echo "Template TODO run confirmed"
 
 echo ""
-echo "LOCAL VERIFY PASSED: build, 28 tests, determinism, guard (ALLOW + 3x DENY + estimation), monitor, evidence."
-echo "Not covered here: a native 0x53 send. The live policy is paused with 0 locked until the organizer funds it; see the README status section."
+echo "Not covered here: a native 0x53 send. Anvil cannot produce one, and the live policy is paused with 0 locked until the organizer funds it; see the README status section."
+echo "LOCAL VERIFY PASSED"

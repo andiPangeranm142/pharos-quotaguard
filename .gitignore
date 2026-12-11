@@ -13,3 +13,5 @@ guard/node_modules/
 quota-log.jsonl
 # Editor / OS files
 .DS_Store
+
+__pycache__/

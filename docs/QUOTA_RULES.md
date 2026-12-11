@@ -263,8 +263,9 @@ returns everything), `testReceiveAndSweepPreventDirectFundsBeingTrapped`,
 Every parameter is an environment variable in `script/Deploy.s.sol`
 (see `.env.example`), so tuning never means editing contract code. A
 starting point: set the gas cap to the most expensive legitimate call
-plus the `willPay` frame (measured up to roughly 118k gas for a
-sender's first approval in an epoch), the fee cap to that gas cap times
+plus the `willPay` frame (a standalone live estimate of 146,521 gas
+for a sender's first approval in an epoch, recorded in the
+`live-evidence/` dry run), the fee cap to that gas cap times
 your registry cap, each budget to the transactions one user should get
 per epoch times their typical worst case, and the count to the burst
 you are willing to absorb. Advance epochs from a small scheduled job if

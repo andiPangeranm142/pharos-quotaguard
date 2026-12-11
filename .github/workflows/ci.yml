@@ -1,0 +1,39 @@
+name: CI
+
+# The point of this workflow is the clean-clone promise in the README.
+# Checkout deliberately does not fetch submodules and nothing installs
+# the guard packages first: scripts/local-verify.sh must bootstrap a
+# bare clone by itself, exactly as a reviewer would run it.
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  clean-clone:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - uses: foundry-rs/foundry-toolchain@v1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: One command from a bare clone
+        run: bash scripts/local-verify.sh
+      - name: Foundry suite on its own
+        run: forge test
+      - name: Determinism proof on the compiled runtime
+        run: |
+          forge build --build-info --force
+          python3 scripts/check-determinism.py
+      - name: Live evidence plan and gates, offline
+        run: python3 live-evidence/test_quotaguard_live_evidence.py
+      - name: Jury scripts parse clean
+        run: |
+          python3 -m py_compile scripts/pharos_rpc.py scripts/preview-live.py scripts/verify-claims.py live-evidence/quotaguard_live_evidence.py
+          node --check scripts/verify-evidence.mjs
