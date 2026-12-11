@@ -91,9 +91,11 @@ optimizer on at 200 runs, EVM cancun, constructor arguments registry,
 688689, 300000, 6000000000000000. Compiled locally, the runtime is
 byte-for-byte the code at that address once the two immutables are
 filled, metadata tail included, and the creation code plus those
-arguments is exactly the deploy transaction input. Explorer source
-submission is prepared and still to be sent, so this README does not
-claim a verified badge for the policy yet. State read back from the chain: paused, epoch 1, gas cap 300,000,
+arguments is exactly the deploy transaction input. The policy source
+is verified on the Atlantic explorer at
+https://atlantic.pharosscan.xyz/address/0x8384f2dCf2FE98a589869c5216DF1AF660b9ac05
+with the source, ABI, and compiler settings published. State read
+back from the chain: paused, epoch 1, gas cap 300,000,
 worst-case fee cap 0.006 per transaction, registry cap 20 gwei, locked
 0, no pending exit, withdraw delay 256 blocks. Sender A
 (`0xeC7C73F62887D5945E03Aa657f379897a43C22e7`) has a 0.02 budget and B
