@@ -81,5 +81,6 @@
     "quotaPolicy": "0x6a68c7d7441560a8873216a9ed8054ce73cdfa7c",
     "sponsorPool": "0x4b3e4f39a2b24a7564e2fbede07ebcc99eeefbd8",
     "note": "Retired. That policy was not wired to SponsorRegistry and its decision read the clock and a pool balance, so the organizer could not fund it. SponsorRegistry is the pot now, so no separate pool contract exists in this design. The on-chain evidence gathered through the organizer's ChallengeSponsor stays accurate as kata evidence."
-  }
+  },
+  "standing": "Predecessor and fallback. FairSharePolicy at 0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD is the contract this entry asks to have judged and funded, 41 PROS at a 2 gwei cap (deployments/atlantic-2026-12-12.json). This contract stays deployed and paused exactly as read, so funding it instead, about 410 PROS at 20 gwei, is also a real path. The status field above is the dated 11 Dec snapshot."
 }

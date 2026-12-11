@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuotaGuard FairShare: nobody starves</title>
+<style>
+  :root { color-scheme: light dark; --line: #8884; --muted: #767676; --fair: #137333; --pool: #b3261e; }
+  body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; line-height: 1.55; }
+  h1 { line-height: 1.15; }
+  .lede { font-size: 1.12rem; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; margin: 1.2rem 0; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; }
+  label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.9rem; }
+  label output { font-weight: 700; font-size: 1.05rem; }
+  input[type="range"] { width: 100%; }
+  .bar-row { margin: 0.9rem 0; }
+  .bar-label { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.95rem; }
+  .bar { height: 18px; background: #8882; border-radius: 9px; overflow: hidden; margin-top: 0.25rem; }
+  .bar div { height: 100%; transition: width 0.2s; }
+  #bar-fair { background: var(--fair); }
+  #bar-pool { background: var(--pool); }
+  .big { font-size: 1.6rem; font-weight: 800; }
+  .muted { color: var(--muted); font-size: 0.9rem; }
+  .verdict { font-weight: 650; }
+  #fairshare-live { border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; margin: 1.2rem 0; }
+  .judge-head { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; }
+  .judge-block { color: var(--muted); font-size: 0.9rem; flex: 1; }
+  .judge-refresh { padding: 0.35rem 0.8rem; font-size: 0.9rem; }
+  .judge-note { color: var(--muted); font-size: 0.9rem; }
+  .judge-error { color: var(--pool); }
+  .mono { font-family: ui-monospace, monospace; font-size: 0.9em; }
+  .fs-verdict { font-weight: 700; font-size: 0.88rem; padding: 0.12rem 0.5rem; border: 1px solid currentColor; border-radius: 999px; white-space: nowrap; }
+  .fs-verdict.allow { color: var(--fair); }
+  .fs-verdict.deny { color: var(--pool); }
+  p { overflow-wrap: anywhere; }
+  @media (max-width: 640px) { body { margin: 1rem auto; } .controls { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<h1>Nobody starves.</h1>
+<p class="lede">One backend signature gives a user a guaranteed share of a
+campaign gas budget on Pharos: no on-chain onboarding transaction, no fresh
+voucher per transaction, and no other user can spend that user's floor.</p>
+<p>A shared gas pool with per-user caps is first-come first-served. The fast
+users and the bots arrive first, and the people the campaign was meant to
+reach find an empty sponsor. FairShare splits the same budget into a floor
+that is promised per enrolled sender and a scarce surplus for whoever
+actually shows up, and it refuses to create a campaign where one sender
+could take more than half a surplus bucket.</p>
+
+<h2>The deployed contract, read live, no wallet</h2>
+<p>FairSharePolicy is on Pharos Atlantic at
+<a href="https://atlantic.pharosscan.xyz/address/0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD">0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD</a>,
+source verified on the explorer, paused with 0 locked at a 2 gwei registry
+cap while the 41 PROS lock is under review. This panel reads it when the
+page loads, in one batched read-only request: pause flag, vault, both
+campaigns and their commitments, the standing of A, B, and C, and the
+contract's own preview() for a real standing voucher. LIVE is real state.
+SIMULATION clears the pause slot inside a single eth_call only, so the
+rules behind the pause can be judged today; chain state never changes and
+no receipt is claimed. No sponsored transaction has run through this
+policy yet, and the panel will say so until one has.</p>
+<div id="fairshare-live" data-state="loading"><p class="judge-note">Reading FairShare from Atlantic...</p></div>
+
+<div class="card">
+  <h2>Play the epoch that breaks a shared pool</h2>
+  <p class="muted">Simulation, labelled as one: the same arithmetic as the
+  contract, counted in whole actions, so the shape of the guarantee can be
+  played with sliders; the panel above is the deployed contract itself, and
+  the test suite proves the wei-level version. The quiet
+  user plays once on Friday, every grinder then takes everything the rules
+  allow, and she comes back on Sunday night. Each user may draw at most five
+  shared actions.</p>
+  <div class="controls">
+    <label>Users in the campaign <output id="users-out"></output>
+      <input id="users" type="range" min="4" max="1000" step="1" value="100"></label>
+    <label>Actions guaranteed each <output id="guaranteed-out"></output>
+      <input id="guaranteed" type="range" min="1" max="20" step="1" value="5"></label>
+    <label>Shared actions in total <output id="surplus-out"></output>
+      <input id="surplus" type="range" min="10" max="2000" step="10" value="200"></label>
+    <label>Registry gas-price cap <output id="cap-out"></output>
+      <input id="cap" type="range" min="1" max="20" step="0.5" value="2"></label>
+  </div>
+  <p id="commitment"></p>
+  <p id="grinders"></p>
+  <div class="bar-row">
+    <div class="bar-label"><span>The quiet user, under FairShare</span>
+      <span><span class="big" id="quiet-fair"></span> actions</span></div>
+    <div class="bar"><div id="bar-fair"></div></div>
+  </div>
+  <div class="bar-row">
+    <div class="bar-label"><span>The same budget, one shared pool</span>
+      <span><span class="big" id="quiet-pool"></span> actions</span></div>
+    <div class="bar"><div id="bar-pool"></div></div>
+  </div>
+  <p class="verdict" id="verdict"></p>
+</div>
+
+<div class="card">
+  <h2>The cap is the most expensive number in the deployment</h2>
+  <p>SponsorRegistry admission scales with the gas-price cap a sponsor
+  chooses: the kit rule is maximum transactions per block times maximum
+  gas per transaction times the cap, a product of twenty billion gas on
+  the published figures, which is 20 PROS per gwei. The exact pair behind
+  that product is an inference, labelled as one in the cap guide; only
+  the product sizes a lock. At the cap above the water level
+  is <strong id="water"></strong>. At 20 gwei, copied from habit, it is
+  <strong id="water-20"></strong>, for a sponsor whose settled fees on
+  Atlantic are measured in thousandths. The SDK prices the lock before
+  anyone asks for it, and the voucher fee ceiling keeps users quoting the
+  base fee plus headroom instead of ten times it.</p>
+</div>
+
+<div class="card">
+  <h2>What a judge can check</h2>
+  <p>There is no clock anywhere in the contract, proven at the opcode level,
+  so voucher expiry is the campaign epoch, mass revocation is one generation
+  counter, and a single voucher dies by its own flag. The one external call
+  in the decision is the ecrecover precompile at a fixed gas allowance, named
+  in the determinism check rather than hidden from it. Boundaries are proven
+  to the wei: the last bucket wei passes, the next one does not, a call can
+  straddle floor and surplus exactly, and the no-starvation property is an
+  invariant checked after every step of a stateful campaign, not a sentence
+  in a README.</p>
+  <p class="muted">Run it: <code>forge test --match-contract FairShare</code>,
+  <code>python3 scripts/check-determinism-fairshare.py</code>,
+  <code>python3 scripts/preview-fairshare-live.py</code> for the deployed
+  bytecode judging every boundary in labelled simulation,
+  <code>bash scripts/deploy-fairshare-local.sh</code>, and in the SDK
+  <code>npm run example:fairshare</code> for a second team, start to finish.</p>
+</div>
+<p class="muted"><a href="./index.html">The earlier QuotaPolicy, predecessor and fallback, read live from Atlantic</a></p>
+<script src="./fairshare-live.js"></script>
+<script src="./fairshare.js"></script>
+</body>
+</html>

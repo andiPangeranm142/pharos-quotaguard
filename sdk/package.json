@@ -1,0 +1,34 @@
+{
+  "name": "quotaguard-sdk",
+  "private": true,
+  "description": "TypeScript client for the QuotaGuard sponsorship policy on Pharos: contract verdicts, 0x53 envelope preparation, budget planning, metering. Holds no key, signs nothing.",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "./dist/quotaguard.js",
+  "types": "./dist/quotaguard.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/quotaguard.d.ts",
+      "default": "./dist/quotaguard.js"
+    },
+    "./fairshare": {
+      "types": "./dist/fairshare.d.ts",
+      "default": "./dist/fairshare.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node test/sdk.test.mjs",
+    "example": "npm run build && node examples/quest-rewards.mjs",
+    "example:fairshare": "npm run build && node examples/fairshare-quest.mjs",
+    "test:fairshare": "npm run build && node test/fairshare.test.mjs"
+  },
+  "dependencies": {
+    "ethers": "^6.13.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  }
+}

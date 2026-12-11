@@ -1,6 +1,6 @@
 name: Live checks (Atlantic, read-only)
 
-# The three read-only scripts from the top of the README, run against the
+# The read-only scripts from the top of the README, run against the
 # live Atlantic chain. They live in their own workflow on purpose:
 #
 # - The push workflow (ci.yml) stays offline and deterministic, so a
@@ -10,17 +10,25 @@ name: Live checks (Atlantic, read-only)
 #   between them; each script also retries transport failures with
 #   growing delays, while RPC errors and assertion failures stay visible
 #   and fail the step. Nothing here is allowed to pass quietly.
-# - No key exists in this workflow and nothing can broadcast. The two
+# - No key exists in this workflow and nothing can broadcast. The
 #   Python scripts refuse any RPC method outside a read-only whitelist
 #   before they touch the network, and the evidence script only refetches
 #   receipts. Its output goes to the runner temp folder, so the committed
 #   evidence/receipts.json is never rewritten here.
 #
-# One honest expectation: verify-claims.py asserts the state the README
-# states today (paused, locked 0, zero usage). The day the organizer lock
-# lands and the own-sponsor run executes, that step must fail until the
-# README and the script carry the new receipts. A red run here after a
-# real state change is the alarm working, not flakiness.
+# State-aware on purpose. Static claims (addresses, runtime code and its
+# hash, caps, campaign amounts, commitments, rules, every deployment
+# receipt) are asserted exactly. Dynamic state (pause flag, locked
+# balance, epochs, enrollment, usage, Counter count) is read, printed,
+# and checked for consistency, and every boundary case states its whole
+# state inside an eth_call override. So the day the organizer lock lands,
+# the unpause, and the evidence run itself do not turn this workflow red
+# for the stale reason that yesterday the balance was 0. What does turn
+# it red is a state the contracts cannot explain: a policy unpaused with
+# nothing locked, usage above a floor or a budget, enrollment above the
+# slots, a preview that disagrees with the pause flag, or a boundary
+# answer that moved. The dated snapshots live in deployments/, where a
+# date belongs.
 
 on:
   schedule:
@@ -52,9 +60,13 @@ jobs:
         run: python3 scripts/verify-claims.py
       - name: Pause, the public RPC is rate limited
         run: sleep 20
-      - name: Boundary checks against the deployed bytecode, labelled simulation
-        run: python3 scripts/preview-live.py
+      - name: FairShare boundaries against the deployed bytecode, labelled simulation
+        run: python3 scripts/preview-fairshare-live.py
       - name: Pause again
+        run: sleep 20
+      - name: Predecessor policy boundaries, labelled simulation
+        run: python3 scripts/preview-live.py
+      - name: Pause once more
         run: sleep 20
       - name: ChallengeSponsor receipts with fee attribution
         run: node scripts/verify-evidence.mjs --manifest evidence/cases.json --out "$RUNNER_TEMP/receipts.json"

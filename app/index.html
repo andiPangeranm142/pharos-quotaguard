@@ -5,9 +5,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QuotaGuard: Minimal Gasless App</title>
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+  :root { color-scheme: light dark; --line: #8884; --muted: #767676; --allow: #137333; --deny: #b3261e; }
+  body { font-family: system-ui, sans-serif; max-width: 880px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
   button { padding: 0.6rem 1.2rem; font-size: 1rem; }
-  .status { background: #f4f4f4; padding: 1rem; white-space: pre-wrap; word-break: break-all; }
+  .status { background: #8881; padding: 1rem; white-space: pre-wrap; word-break: break-all; }
+  .mono { font-family: ui-monospace, monospace; font-size: 0.9em; }
+  #judge { border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; margin: 1.2rem 0 2rem; }
+  .judge-head { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; }
+  .judge-block { color: var(--muted); font-size: 0.9rem; flex: 1; }
+  .judge-refresh { padding: 0.35rem 0.8rem; font-size: 0.9rem; }
+  .judge-honest { margin: 0.8rem 0 0; }
+  .judge-note { color: var(--muted); font-size: 0.88rem; }
+  .judge-error { color: var(--deny); }
+  .verdict { font-weight: 700; font-size: 0.88rem; letter-spacing: 0.02em; padding: 0.12rem 0.5rem;
+             border: 1px solid currentColor; border-radius: 999px; white-space: nowrap; }
+  .verdict.allow { color: var(--allow); }
+  .verdict.deny { color: var(--deny); }
+  .fact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+               gap: 0.7rem 1.2rem; margin: 1rem 0; }
+  .fact { display: flex; flex-direction: column; }
+  .fact-label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .fact-value { font-weight: 600; overflow-wrap: anywhere; }
+  .judge-table-wrap { overflow-x: auto; }
+  .judge-table { border-collapse: collapse; width: 100%; min-width: 560px; }
+  .judge-table th, .judge-table td { border-top: 1px solid var(--line); padding: 0.6rem 0.6rem 0.6rem 0;
+                                      text-align: left; vertical-align: top; }
+  .judge-table th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .judge-bounds { margin: 0.9rem 0 0; }
+  p { overflow-wrap: anywhere; }
+  @media (max-width: 640px) {
+    body { margin: 1rem auto; }
+    .fact-grid { grid-template-columns: 1fr 1fr; gap: 0.7rem 0.9rem; }
+    .judge-table { min-width: 0; }
+    .judge-table thead { display: none; }
+    .judge-table tr { display: block; border-top: 1px solid var(--line); padding: 0.6rem 0; }
+    .judge-table td { display: block; border-top: 0; padding: 0.2rem 0; }
+    .judge-table td:nth-child(3)::before { content: "LIVE: "; color: var(--muted); font-size: 0.85rem; }
+    .judge-table td:nth-child(4)::before { content: "SIMULATION: "; color: var(--muted); font-size: 0.85rem; }
+  }
 </style>
 </head>
 <body>
@@ -19,11 +54,36 @@ connects, reads the live policy state and your quota, and asks the
 contract's own preview() whether the ping would be sponsored. It never
 signs and never asks for a key: a browser wallet cannot sign a raw 0x53
 digest through the standard provider API.</p>
-<p>Honest current state: the policy is wired to SponsorRegistry with its
-20 gwei cap set, and it stays paused with a locked balance of 0 until
-the organizer locks the Track 1 funds. Until then the contract answers
-PAUSED, and this page shows exactly that instead of pretending a send
-is possible.</p>
+<p>Honest current state: this earlier policy is wired to SponsorRegistry
+with its 20 gwei cap set, paused with a locked balance of 0. The funding
+ask now stands on FairShare at a 2 gwei cap, 41 PROS instead of about 410;
+this contract stays as the fallback the organizer has already read. Until
+a lock lands somewhere, the contract answers PAUSED, and this page shows
+exactly that instead of pretending a send is possible.</p>
+
+<p><strong>FairShare is the contract this entry stands on:</strong>
+<a href="./fairshare.html">nobody starves</a>, deployed on Atlantic at
+0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD, source verified, paused with
+0 locked at a 2 gwei registry cap, two campaigns configured. One backend
+signature gives a user a guaranteed floor of a scarce campaign gas budget,
+with a shared surplus on top. That page reads the deployed contract live,
+no wallet, beside a labelled slider simulation. The contract read live
+below is the earlier QuotaPolicy, kept deployed and paused as the
+predecessor and fallback. No sponsored transaction has run through either
+policy yet.</p>
+
+<h2>Judge view: the whole policy, no wallet</h2>
+<p>Read from Atlantic when this page loads, in one batched read-only
+request: pause flag, epoch, caps, registry vault, target and selectors,
+the rule and usage of senders A, B, and C, and the deployed contract's
+own preview() answers. No rule is reimplemented in JavaScript, so a
+verdict here cannot drift from the contract. LIVE is real state.
+SIMULATION clears the pause slot inside a single eth_call only, so the
+rules behind the pause can be judged today; chain state never changes
+and no receipt is claimed.</p>
+<div id="judge" data-state="loading"><p class="judge-note">Reading the policy from Atlantic...</p></div>
+
+<h2>Your own account</h2>
 <p>
   <button id="connect">Connect wallet</button>
   <button id="send" disabled>Preview sponsored ping</button>
@@ -38,7 +98,10 @@ selector 0x1e0cf379) with a deterministic decision: no clock, no
 balance, no external call in the decision path. Connect to read the
 live state and run the contract preview. See the repo README and
 docs/QUOTA_RULES.md.</div>
-<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.0/dist/ethers.min.js"></script>
+<!-- The UMD bundle on purpose: dist/ethers.min.js is an ES module and
+     defines no global, which would leave the wallet flow without ethers. -->
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.0/dist/ethers.umd.min.js"></script>
+<script src="./judge.js"></script>
 <script src="./app.js"></script>
 </body>
 </html>

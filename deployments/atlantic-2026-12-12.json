@@ -1,0 +1,167 @@
+{
+  "network": "Pharos Atlantic Testnet",
+  "chainId": 688689,
+  "date": "2026-12-12",
+  "status": "FairSharePolicy deployed and configured 2026-12-12, paused at birth and still paused at the read-back block below, SponsorRegistry locked balance 0 at a 2 gwei cap. 41 PROS through lockFor is the priced ask (docs/CAP_AND_WATER_LEVEL.md). No sponsored transaction has run through this policy, and the formal prediction file for the fifteen-step evidence run has not been published; it is written fresh before an approved broadcast. The earlier QuotaPolicy at 0x8384f2dCf2FE98a589869c5216DF1AF660b9ac05 stays deployed and paused as the predecessor and fallback, with its own record in deployments/atlantic-2026-12-11.json.",
+  "fairSharePolicy": {
+    "address": "0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD",
+    "explorer": "https://atlantic.pharosscan.xyz/address/0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD",
+    "deployTx": "0xc2ddd7b6652776fad9377a468cb60177bbccd55dee62ba2d04e402f690eccc37",
+    "deployBlock": 34433899,
+    "deployGasUsed": 3234283,
+    "deployFeeWei": 3234283000000000,
+    "runtimeBytes": 14278,
+    "runtimeCodeHash": "0xb984d1f092abf9166195def1eb200f614879f81d23e5bb8b30b8fff9ab289ddb",
+    "domainSeparator": "0xe15c2f56483304c859809224ba772feedc3a427dda4cf9a516330612752add00",
+    "compiler": {
+      "solidity": "0.8.24",
+      "optimizerRuns": 200,
+      "evm": "cancun"
+    },
+    "constructor": {
+      "registry": "0x6971878d08a820dcd2ac83a879752788ade4f6c5",
+      "expectedChainId": 688689,
+      "maxGasLimitPerTx": 300000,
+      "maxUpfrontCostPerTxWei": 600000000000000
+    },
+    "owner": "0xeC7C73F62887D5945E03Aa657f379897a43C22e7",
+    "campaignBackendSigner": "0xaaDe1EAcdb084e5EF2884f8334Fc76FaA93F7b7c",
+    "sourceVerification": {
+      "explorer": "pharosscan",
+      "result": "Pass - Verified",
+      "guid": "4661b13eba4e0f2c24189c730c0c7dc04e26e8d9acbbfb45d7b4d1e25ca81a19",
+      "contractName": "FairSharePolicy",
+      "files": [
+        "src/FairSharePolicy.sol",
+        "src/ISponsor.sol"
+      ],
+      "createdAt": "2026-12-11T17:50:30Z",
+      "note": "The FairSharePolicy.sol served by the explorer was downloaded and compared byte for byte with this repository: identical, 834 lines. The explorer profile reads is_contract true, is_verified true."
+    }
+  },
+  "counter": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+  "sponsorRegistry": "0x6971878d08a820dcd2ac83a879752788ade4f6c5",
+  "transactions": [
+    {
+      "step": "Fee probe and deployer funding, B to A, 0.0055 PHRS, type 2, maxFee 2 gwei, settled at the 1 gwei base fee",
+      "hash": "0x7273e52fa7ea3757a37e04b64f3bc35c4391f912f29cb874b76ae6026ad0709c",
+      "block": 34433847,
+      "gasUsed": 21000,
+      "feeWei": 21000000000000,
+      "status": "0x1"
+    },
+    {
+      "step": "Deploy FairSharePolicy, paused at birth",
+      "hash": "0xc2ddd7b6652776fad9377a468cb60177bbccd55dee62ba2d04e402f690eccc37",
+      "block": 34433899,
+      "gasUsed": 3234283,
+      "feeWei": 3234283000000000,
+      "status": "0x1"
+    },
+    {
+      "step": "setVaultMaxGasPrice(2000000000), the 2 gwei registry cap, set before any lock",
+      "hash": "0x207b58005a8dad1fa8dd55a2b7763b0a5aa77596c827adac76f10fc4b5f31828",
+      "block": 34433934,
+      "gasUsed": 60697,
+      "feeWei": 60697000000000,
+      "status": "0x1"
+    },
+    {
+      "step": "createCampaign 1, product-sized by the SDK planner (100 users)",
+      "hash": "0x4c66d7e66ca6fedbca30ff6379d96a35ac7cea9fe9737b5eb725475ecda6fcd3",
+      "block": 34433949,
+      "gasUsed": 253309,
+      "feeWei": 253309000000000,
+      "status": "0x1"
+    },
+    {
+      "step": "createCampaign 2, the evidence campaign from fairshare_live_evidence.py --campaign-params, sized so every boundary is reachable exactly",
+      "hash": "0x864e1b5957bcc77b2621e99c3b528d557e0a3748b8f9c63db68c276bbb03ef18",
+      "block": 34433969,
+      "gasUsed": 236221,
+      "feeWei": 236221000000000,
+      "status": "0x1"
+    }
+  ],
+  "totalGasUsed": 3805510,
+  "totalFeeWei": 3805510000000000,
+  "feeNote": "Every transaction type 2, maxFee 2 gwei, tip 0, settled at the 1 gwei base fee: 3,805,510 gas and 0.00380551 PHRS in total, probe included. Deployment gas matched the local measurement exactly at 3,234,283.",
+  "campaigns": {
+    "1": {
+      "purpose": "Product-sized campaign from the SDK planner: 100 users, 5 guaranteed actions and 5 surplus actions each, 200 shared actions, 250,000 gas at 1.2 gwei per action, 20 transactions per sender",
+      "signer": "0xaaDe1EAcdb084e5EF2884f8334Fc76FaA93F7b7c",
+      "active": true,
+      "floorWei": 1500000000000000,
+      "surplusPerBucketWei": 4800000000000000,
+      "surplusPerSenderWei": 1500000000000000,
+      "maxSenders": 100,
+      "maxTransactionsPerSender": 20,
+      "bucketCount": 13,
+      "commitment": {
+        "guaranteedWei": 150000000000000000,
+        "surplusWei": 62400000000000000,
+        "totalWei": 212400000000000000
+      }
+    },
+    "2": {
+      "purpose": "Evidence campaign, exact runner parameters: 2 slots so a genuine third voucher can arrive to a full campaign, one bucket, amounts reachable to the wei with realistic envelopes",
+      "signer": "0xaaDe1EAcdb084e5EF2884f8334Fc76FaA93F7b7c",
+      "active": true,
+      "floorWei": 600000000000000,
+      "surplusPerBucketWei": 900000000000000,
+      "surplusPerSenderWei": 450000000000000,
+      "maxSenders": 2,
+      "maxTransactionsPerSender": 25,
+      "bucketCount": 1,
+      "commitment": {
+        "guaranteedWei": 1200000000000000,
+        "surplusWei": 900000000000000,
+        "totalWei": 2100000000000000
+      }
+    }
+  },
+  "readBack": {
+    "block": 34434091,
+    "paused": true,
+    "pendingOwner": "0x0000000000000000000000000000000000000000",
+    "campaignCount": 2,
+    "vaultStatus": {
+      "lockedWei": 0,
+      "maxGasPriceWei": 2000000000,
+      "pendingExitWei": 0,
+      "exitReadyBlock": 0,
+      "withdrawDelayBlocks": 256
+    },
+    "policyNativeBalanceWei": 0,
+    "campaignState": {
+      "1": {
+        "epoch": 1,
+        "generation": 1,
+        "enrolled": 0
+      },
+      "2": {
+        "epoch": 1,
+        "generation": 1,
+        "enrolled": 0
+      }
+    },
+    "usage": "A, B, and C zero in both campaigns, nobody enrolled, the evidence voucher for A not revoked",
+    "runtime": "Identical to the local compiled artifact once the immutables are masked"
+  },
+  "dryRun": {
+    "block": 34434836,
+    "report": "live-evidence/fairshare-dry-run-report.json",
+    "preflightProblems": [],
+    "onlyBroadcastBlocker": "locked 0, below the 40.2 PROS safety floor at the 2 gwei cap",
+    "livePreviews": "F1 to F14 all answer PAUSED, honestly",
+    "simulations": "12 of 12 state-override simulations match the plan arithmetic exactly, to the wei: F1, F2, F3, F5, F7, F9, F14 ALLOW; F4 and F6 SURPLUS_SENDER_CAP; F8 CAMPAIGN_FULL; F11 VOUCHER_REVOKED; F13 VOUCHER_EPOCH_STALE. Simulation, labelled as one; no sponsored receipt is claimed.",
+    "willPayEstimateGasRange": [
+      75010,
+      163220
+    ],
+    "counterCount": 1,
+    "predictionsFile": "Not published. The dry run was run without it on purpose, so the prediction file is written fresh before an approved broadcast.",
+    "note": "First dry run at block 34433985 right after deployment, rerun at the block above for the published report; same preflight, same twelve exact simulations, same single blocker."
+  },
+  "vouchers": "Five standing vouchers, 384 bytes of public sender-bound payerData each, issued with the SDK issueVoucher and recorded in live-evidence/fairshare-deployment.json. The campaign backend key is separate from the owner and is not in this repository."
+}

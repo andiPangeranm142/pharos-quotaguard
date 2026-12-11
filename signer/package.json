@@ -1,0 +1,11 @@
+{
+  "name": "quotaguard-signer",
+  "private": true,
+  "description": "Sign and send one native type 0x53 sponsored transaction on Pharos Atlantic with your own testnet account. Dry by default, your key only from your environment.",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node test-signer.mjs"
+  },
+  "dependencies": { "ethers": "^6.13.0" }
+}

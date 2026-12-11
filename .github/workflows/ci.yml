@@ -29,15 +29,52 @@ jobs:
           python-version: "3.12"
       - name: One command from a bare clone
         run: bash scripts/local-verify.sh
+      # The stranger path from docs/DEPLOY_YOUR_OWN.md, executed rather
+      # than described: a fresh policy through the real deploy script on
+      # a disposable Anvil chain, configuration read back and asserted,
+      # local lock, preview ALLOW and reason-coded DENYs, full exit.
+      # Local only; nothing here touches Atlantic.
+      - name: Deploy your own, end to end on Anvil
+        run: bash scripts/deploy-your-own-local.sh
+      - name: Deploy FairShare, end to end on Anvil
+        run: bash scripts/deploy-fairshare-local.sh
       - name: Foundry suite on its own
         run: forge test
+      # The reviewer's own 0x53 signer, dry paths and refusals against a
+      # disposable local chain and a dummy key. No Atlantic transaction.
+      - name: Signer tests
+        run: |
+          npm --prefix signer ci --no-audit --no-fund
+          npm --prefix signer test
+      # The committed proof must be exactly what its generator writes
+      # from the evidence files, never a hand-edited copy.
+      - name: Submission proof matches its generator
+        run: |
+          python3 scripts/generate-submission-proof.py --out /tmp/SUBMISSION_PROOF.check.md
+          diff SUBMISSION_PROOF.md /tmp/SUBMISSION_PROOF.check.md
       - name: Determinism proof on the compiled runtime
         run: |
           forge build --build-info --force
           python3 scripts/check-determinism.py
+          python3 scripts/check-determinism-fairshare.py
       - name: Live evidence plan and gates, offline
-        run: python3 live-evidence/test_quotaguard_live_evidence.py
+        run: |
+          python3 live-evidence/test_quotaguard_live_evidence.py
+          python3 live-evidence/test_fairshare_live_evidence.py
+      # The fifteen-step FairShare run against the real compiled contract
+      # and real backend vouchers on a disposable Anvil chain: lock zero
+      # refused, dry simulations exact, the full sequence, an unclear step
+      # that landed recovered without a resend, and a lost one re-signed to
+      # the identical hash. A named dummy node plays only the Pharos node's
+      # part; no 0x53 receipt is claimed and nothing touches Atlantic.
+      - name: FairShare evidence run, dummy chain
+        run: python3 live-evidence/test_fairshare_dummy_chain.py
       - name: Jury scripts parse clean
         run: |
-          python3 -m py_compile scripts/pharos_rpc.py scripts/preview-live.py scripts/verify-claims.py live-evidence/quotaguard_live_evidence.py
+          python3 -m py_compile scripts/pharos_rpc.py scripts/preview-live.py scripts/preview-fairshare-live.py scripts/verify-claims.py scripts/check-determinism.py scripts/check-determinism-fairshare.py scripts/generate-submission-proof.py live-evidence/quotaguard_live_evidence.py live-evidence/fairshare_live_evidence.py live-evidence/test_fairshare_live_evidence.py live-evidence/test_fairshare_dummy_chain.py
           node --check scripts/verify-evidence.mjs
+          node --check signer/send-sponsored.mjs
+          node --check signer/test-signer.mjs
+          node --check app/fairshare.js
+          node --check app/fairshare-live.js
+          node --check app/judge.js

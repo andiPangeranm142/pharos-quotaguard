@@ -1,0 +1,1341 @@
+{
+  "mode": "dry",
+  "chainId": 688689,
+  "rpcUrl": "https://atlantic.dplabs-internal.com",
+  "configSource": "fairshare-deployment.json",
+  "policy": "0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD",
+  "campaignId": 2,
+  "checkedAtUnix": 1797012260,
+  "state": {
+    "chainId": 688689,
+    "blockNumber": 34434836,
+    "gasPriceWei": 10000000000,
+    "baseFeePerGasWei": 1000000000,
+    "codeBytes": {
+      "policy": 14278,
+      "counter": 541,
+      "registry": 268
+    },
+    "paused": true,
+    "owner": "0xec7c73f62887d5945e03aa657f379897a43c22e7",
+    "pendingOwner": "0x0000000000000000000000000000000000000000",
+    "expectedChainId": 688689,
+    "registryWired": "0x6971878d08a820dcd2ac83a879752788ade4f6c5",
+    "maxGasLimitPerTx": 300000,
+    "maxUpfrontCostPerTxWei": 600000000000000,
+    "campaignCount": 2,
+    "campaign": {
+      "signer": "0xaade1eacdb084e5ef2884f8334fc76faa93f7b7c",
+      "active": true,
+      "epoch": 1,
+      "generation": 1,
+      "floorWei": 600000000000000,
+      "surplusPerBucketWei": 900000000000000,
+      "surplusPerSenderWei": 450000000000000,
+      "maxSenders": 2,
+      "enrolled": 0,
+      "maxTransactionsPerSender": 25,
+      "bucketCount": 1
+    },
+    "vaultStatus": {
+      "lockedWei": 0,
+      "maxGasPriceWei": 2000000000,
+      "pendingExitWei": 0,
+      "exitReadyBlock": 0,
+      "withdrawDelayBlocks": 256
+    },
+    "registryLockedWei": 0,
+    "registryCapWei": 2000000000,
+    "withdrawal": {
+      "amountWei": 0,
+      "readyBlock": 0
+    },
+    "counterCount": 1,
+    "aVoucherRevoked": false,
+    "accounts": {
+      "A": {
+        "address": "0xeC7C73F62887D5945E03Aa657f379897a43C22e7",
+        "balanceWei": 6050562998788222,
+        "nonce": 21,
+        "pendingNonce": 21,
+        "usage": {
+          "epoch": 1,
+          "enrolled": false,
+          "floorSpentWei": 0,
+          "floorRemainingWei": 600000000000000,
+          "surplusSpentWei": 0,
+          "transactions": 0,
+          "bucket": 0,
+          "surplusBucketRemainingWei": 900000000000000
+        }
+      },
+      "B": {
+        "address": "0xF1C34f4df48bB3AB8042c82EB1Da99878790CeBa",
+        "balanceWei": 14412940999954941,
+        "nonce": 4,
+        "pendingNonce": 4,
+        "usage": {
+          "epoch": 1,
+          "enrolled": false,
+          "floorSpentWei": 0,
+          "floorRemainingWei": 600000000000000,
+          "surplusSpentWei": 0,
+          "transactions": 0,
+          "bucket": 0,
+          "surplusBucketRemainingWei": 900000000000000
+        }
+      },
+      "C": {
+        "address": "0x25ABFC5767Fd6985460e1E627da3Afe282CFbE4d",
+        "balanceWei": 3874564999134685,
+        "nonce": 6,
+        "pendingNonce": 6,
+        "usage": {
+          "epoch": 1,
+          "enrolled": false,
+          "floorSpentWei": 0,
+          "floorRemainingWei": 600000000000000,
+          "surplusSpentWei": 0,
+          "transactions": 0,
+          "bucket": 0,
+          "surplusBucketRemainingWei": 900000000000000
+        }
+      }
+    }
+  },
+  "preflightProblems": [],
+  "broadcastBlockersRightNow": [
+    "locked 0.0 PROS is below the 40.2 PROS safety floor (water level 40 PROS at the 2 gwei cap, 41 requested)"
+  ],
+  "waterLevelWei": 40000000000000000000,
+  "minLockedWei": 40200000000000000000,
+  "evidenceCampaign": {
+    "floorWei": 600000000000000,
+    "surplusPerBucketWei": 900000000000000,
+    "surplusPerSenderWei": 450000000000000,
+    "maxSenders": 2,
+    "maxTransactionsPerSender": 25,
+    "bucketCount": 1
+  },
+  "plan": [
+    {
+      "id": "F0",
+      "kind": "admin",
+      "title": "Owner unpauses the policy",
+      "sender": "A",
+      "to": "0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD",
+      "data": "0x16c38b3c0000000000000000000000000000000000000000000000000000000000000000",
+      "value": 0,
+      "gasLimit": 100000,
+      "maxFeePerGas": 2000000000,
+      "nonce": 21,
+      "expectedStatus": 1,
+      "feePayer": "sender",
+      "voucher": null,
+      "payerData": "0x",
+      "note": "Only after the lock clears the floor in preflight."
+    },
+    {
+      "id": "F1",
+      "kind": "sponsored",
+      "title": "A ping on a standing voucher, sponsored success",
+      "sender": "A",
+      "to": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+      "data": "0x5c36b186",
+      "value": 0,
+      "gasLimit": 250000,
+      "maxFeePerGas": 1200000000,
+      "nonce": 22,
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "expectedApproved": true,
+      "feePayer": "sponsor",
+      "voucher": "A-ping-epoch1",
+      "payerData": "0x0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000ec7c73f62887d5945e03aa657f379897a43c22e70000000000000000000000003744bbab9ca9c3aa6d365468f3b9e6e64901ba5d5c36b1860000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000493e000000000000000000000000000000000000000000000000000000000773594006d9652f24d4d794e60d8b13e5b12d0b9a3000f7038f0c9e1d4285fa460c0227d0bb5691c98b3413f477d8c53f8b4f897ca07d6591c36f632c5e885a015d20eb2000000000000000000000000000000000000000000000000000000000000001b",
+      "note": "No onboarding transaction ever happened: this one call enrolls A and reserves 300,000,000,000,000 wei from A's 600,000,000,000,000 floor. Sender delta must be 0."
+    },
+    {
+      "id": "F2",
+      "kind": "sponsored",
+      "title": "B ping, the clean control",
+      "sender": "B",
+      "to": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+      "data": "0x5c36b186",
+      "value": 0,
+      "gasLimit": 250000,
+      "maxFeePerGas": 1200000000,
+      "nonce": 4,
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "expectedApproved": true,
+      "feePayer": "sponsor",
+      "voucher": "B-ping-epoch1",
+      "payerData": "0x0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000f1c34f4df48bb3ab8042c82eb1da99878790ceba0000000000000000000000003744bbab9ca9c3aa6d365468f3b9e6e64901ba5d5c36b1860000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000493e000000000000000000000000000000000000000000000000000000000773594002ace1bd4a536c0581f1c0a90d76cc98b3f0405a89f63e4061fb0cce61d64fcff183807643955e7e8d0648a73008363b0e32f790fd62ccbc0d67b4ce06264739a000000000000000000000000000000000000000000000000000000000000001c",
+      "note": "Same envelope, same reservation, B's own floor. Both slots of the campaign are now taken."
+    },
+    {
+      "id": "F3",
+      "kind": "sponsored",
+      "title": "A ping straddling floor and surplus",
+      "sender": "A",
+      "to": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+      "data": "0x5c36b186",
+      "value": 0,
+      "gasLimit": 250000,
+      "maxFeePerGas": 1800000000,
+      "nonce": 23,
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "expectedApproved": true,
+      "feePayer": "sponsor",
+      "voucher": "A-ping-epoch1",
+      "payerData": "0x0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000ec7c73f62887d5945e03aa657f379897a43c22e70000000000000000000000003744bbab9ca9c3aa6d365468f3b9e6e64901ba5d5c36b1860000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000493e000000000000000000000000000000000000000000000000000000000773594006d9652f24d4d794e60d8b13e5b12d0b9a3000f7038f0c9e1d4285fa460c0227d0bb5691c98b3413f477d8c53f8b4f897ca07d6591c36f632c5e885a015d20eb2000000000000000000000000000000000000000000000000000000000000001b",
+      "note": "250,000 times 1.8 gwei is 450,000,000,000,000: the last 300,000,000,000,000 of A's floor plus exactly 150,000,000,000,000 of shared surplus, in one call."
+    },
+    {
+      "id": "F4",
+      "kind": "sponsored",
+      "title": "A ping one wei of fee above the exact surplus remainder",
+      "sender": "A",
+      "to": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+      "data": "0x5c36b186",
+      "value": 0,
+      "gasLimit": 250000,
+      "maxFeePerGas": 1200000001,
+      "nonce": 24,
+      "expectedReason": "SURPLUS_SENDER_CAP",
+      "expectedStatus": 0,
+      "expectedApproved": false,
+      "feePayer": "sender",
+      "voucher": "A-ping-epoch1",
+      "payerData": "0x0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000ec7c73f62887d5945e03aa657f379897a43c22e70000000000000000000000003744bbab9ca9c3aa6d365468f3b9e6e64901ba5d5c36b1860000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000493e000000000000000000000000000000000000000000000000000000000773594006d9652f24d4d794e60d8b13e5b12d0b9a3000f7038f0c9e1d4285fa460c0227d0bb5691c98b3413f477d8c53f8b4f897ca07d6591c36f632c5e885a015d20eb2000000000000000000000000000000000000000000000000000000000000001b",
+      "note": "A's surplus remainder is 300,000,000,000,000. This envelope reserves 300,000,250,000,000, the smallest step above it a real chain can express, 250,000 wei, one wei of fee per gas. Declined whole: no partial reservation, usage untouched, A pays its own gas."
+    },
+    {
+      "id": "F5",
+      "kind": "sponsored",
+      "title": "A ping spending the exact remaining surplus",
+      "sender": "A",
+      "to": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+      "data": "0x5c36b186",
+      "value": 0,
+      "gasLimit": 250000,
+      "maxFeePerGas": 1200000000,
+      "nonce": 25,
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "expectedApproved": true,
+      "feePayer": "sponsor",
+      "voucher": "A-ping-epoch1",
+      "payerData": "0x0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000ec7c73f62887d5945e03aa657f379897a43c22e70000000000000000000000003744bbab9ca9c3aa6d365468f3b9e6e64901ba5d5c36b1860000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000493e000000000000000000000000000000000000000000000000000000000773594006d9652f24d4d794e60d8b13e5b12d0b9a3000f7038f0c9e1d4285fa460c0227d0bb5691c98b3413f477d8c53f8b4f897ca07d6591c36f632c5e885a015d20eb2000000000000000000000000000000000000000000000000000000000000001b",
+      "note": "The same envelope F4 overshot, at the exact fee. A's floor and surplus share are now both spent to the wei, and half the bucket is still standing, because no campaign this contract creates lets one sender hold more than half."
+    },
+    {
+      "id": "F6",
+      "kind": "sponsored",
+      "title": "A ping after exact exhaustion",
+      "sender": "A",
+      "to": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+      "data": "0x5c36b186",
+      "value": 0,
+      "gasLimit": 250000,
+      "maxFeePerGas": 1200000000,
+      "nonce": 26,
+      "expectedReason": "SURPLUS_SENDER_CAP",
+      "expectedStatus": 0,
+      "expectedApproved": false,
+      "feePayer": "sender",
+      "voucher": "A-ping-epoch1",
+      "payerData": "0x0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000ec7c73f62887d5945e03aa657f379897a43c22e70000000000000000000000003744bbab9ca9c3aa6d365468f3b9e6e64901ba5d5c36b1860000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000493e000000000000000000000000000000000000000000000000000000000773594006d9652f24d4d794e60d8b13e5b12d0b9a3000f7038f0c9e1d4285fa460c0227d0bb5691c98b3413f477d8c53f8b4f897ca07d6591c36f632c5e885a015d20eb2000000000000000000000000000000000000000000000000000000000000001b",
+      "note": "The next step after the exact remainder, declined whole. The exhausted state is proven on chain, not inferred."
+    },
+    {
+      "id": "F7",
+      "kind": "sponsored",
+      "title": "B ping, the floor nobody else could spend",
+      "sender": "B",
+      "to": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+      "data": "0x5c36b186",
+      "value": 0,
+      "gasLimit": 250000,
+      "maxFeePerGas": 1200000000,
+      "nonce": 5,
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "expectedApproved": true,
+      "feePayer": "sponsor",
+      "voucher": "B-ping-epoch1",
+      "payerData": "0x0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000f1c34f4df48bb3ab8042c82eb1da99878790ceba0000000000000000000000003744bbab9ca9c3aa6d365468f3b9e6e64901ba5d5c36b1860000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000493e000000000000000000000000000000000000000000000000000000000773594002ace1bd4a536c0581f1c0a90d76cc98b3f0405a89f63e4061fb0cce61d64fcff183807643955e7e8d0648a73008363b0e32f790fd62ccbc0d67b4ce06264739a000000000000000000000000000000000000000000000000000000000000001c",
+      "note": "The no-starvation receipt. A has drained everything A can reach, and B still draws the exact rest of B's guaranteed floor, 300,000,000,000,000, untouched by all of it."
+    },
+    {
+      "id": "F8",
+      "kind": "sponsored",
+      "title": "C ping with a valid voucher, campaign full",
+      "sender": "C",
+      "to": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+      "data": "0x5c36b186",
+      "value": 0,
+      "gasLimit": 250000,
+      "maxFeePerGas": 1200000000,
+      "nonce": 6,
+      "expectedReason": "CAMPAIGN_FULL",
+      "expectedStatus": 0,
+      "expectedApproved": false,
+      "feePayer": "sender",
+      "voucher": "C-ping-epoch1",
+      "payerData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000025abfc5767fd6985460e1e627da3afe282cfbe4d0000000000000000000000003744bbab9ca9c3aa6d365468f3b9e6e64901ba5d5c36b1860000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000493e0000000000000000000000000000000000000000000000000000000007735940036b5b68a9cc7173f4d8c1880c6f123bff0429ce76079e69c7a8122f1fab0f4d069b597bbc9846bb0ddd3203a1280d7fc3c38172dcf255790ae418333b7d0fa2c000000000000000000000000000000000000000000000000000000000000001c",
+      "note": "C's voucher is genuine, signed by the campaign backend for this campaign, target, and epoch. Both guaranteed floors are taken, so admission closes instead of diluting them."
+    },
+    {
+      "id": "F9",
+      "kind": "sponsored",
+      "title": "B pingOrRevert(true), approved then the target reverts",
+      "sender": "B",
+      "to": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+      "data": "0x3f8977bf0000000000000000000000000000000000000000000000000000000000000001",
+      "value": 0,
+      "gasLimit": 250000,
+      "maxFeePerGas": 1200000000,
+      "nonce": 6,
+      "expectedReason": "ALLOW",
+      "expectedStatus": 0,
+      "expectedApproved": true,
+      "feePayer": "sponsor",
+      "voucher": "B-revert-epoch1",
+      "payerData": "0x0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000f1c34f4df48bb3ab8042c82eb1da99878790ceba0000000000000000000000003744bbab9ca9c3aa6d365468f3b9e6e64901ba5d3f8977bf0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000493e000000000000000000000000000000000000000000000000000000000773594003dcbf140d9697a5448a228c7ec6d66dbc27694cea89489fb318f9057aff2b3c0442ca964ba1cdab163692c4270bb288e3adce3966aaa30fec324ccfddbc6bd70000000000000000000000000000000000000000000000000000000000000001b",
+      "note": "BudgetReserved stays in the reverted receipt and B's surplus spend rises by the whole worst case. A reverting call is not a free call."
+    },
+    {
+      "id": "F10",
+      "kind": "admin",
+      "title": "Owner revokes A's ping voucher",
+      "sender": "A",
+      "to": "0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD",
+      "data": "0xf232afa40000000000000000000000000000000000000000000000000000000000000002000000000000000000000000ec7c73f62887d5945e03aa657f379897a43c22e70000000000000000000000000000000000000000000000000000000000000001",
+      "value": 0,
+      "gasLimit": 100000,
+      "maxFeePerGas": 2000000000,
+      "nonce": 27,
+      "expectedStatus": 1,
+      "feePayer": "sender",
+      "voucher": null,
+      "payerData": "0x",
+      "note": "One flag, one voucher id. Spent budget stays spent."
+    },
+    {
+      "id": "F11",
+      "kind": "sponsored",
+      "title": "A ping on the revoked voucher",
+      "sender": "A",
+      "to": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+      "data": "0x5c36b186",
+      "value": 0,
+      "gasLimit": 250000,
+      "maxFeePerGas": 1200000000,
+      "nonce": 28,
+      "expectedReason": "VOUCHER_REVOKED",
+      "expectedStatus": 0,
+      "expectedApproved": false,
+      "feePayer": "sender",
+      "voucher": "A-ping-epoch1",
+      "payerData": "0x0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000ec7c73f62887d5945e03aa657f379897a43c22e70000000000000000000000003744bbab9ca9c3aa6d365468f3b9e6e64901ba5d5c36b1860000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000493e000000000000000000000000000000000000000000000000000000000773594006d9652f24d4d794e60d8b13e5b12d0b9a3000f7038f0c9e1d4285fa460c0227d0bb5691c98b3413f477d8c53f8b4f897ca07d6591c36f632c5e885a015d20eb2000000000000000000000000000000000000000000000000000000000000001b",
+      "note": "The same bytes that sponsored F1, F3, and F5, refused by name. Revocation without a clock."
+    },
+    {
+      "id": "F12",
+      "kind": "admin",
+      "title": "Owner advances the campaign epoch",
+      "sender": "A",
+      "to": "0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD",
+      "data": "0x49d510eb0000000000000000000000000000000000000000000000000000000000000002",
+      "value": 0,
+      "gasLimit": 100000,
+      "maxFeePerGas": 2000000000,
+      "nonce": 29,
+      "expectedStatus": 1,
+      "feePayer": "sender",
+      "voucher": null,
+      "payerData": "0x",
+      "note": "Voucher expiry without a clock: every floor, bucket, count, and enrollment resets lazily."
+    },
+    {
+      "id": "F13",
+      "kind": "sponsored",
+      "title": "B ping on last epoch's voucher",
+      "sender": "B",
+      "to": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+      "data": "0x5c36b186",
+      "value": 0,
+      "gasLimit": 250000,
+      "maxFeePerGas": 1200000000,
+      "nonce": 7,
+      "expectedReason": "VOUCHER_EPOCH_STALE",
+      "expectedStatus": 0,
+      "expectedApproved": false,
+      "feePayer": "sender",
+      "voucher": "B-ping-epoch1",
+      "payerData": "0x0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000f1c34f4df48bb3ab8042c82eb1da99878790ceba0000000000000000000000003744bbab9ca9c3aa6d365468f3b9e6e64901ba5d5c36b1860000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000493e000000000000000000000000000000000000000000000000000000000773594002ace1bd4a536c0581f1c0a90d76cc98b3f0405a89f63e4061fb0cce61d64fcff183807643955e7e8d0648a73008363b0e32f790fd62ccbc0d67b4ce06264739a000000000000000000000000000000000000000000000000000000000000001c",
+      "note": "Genuine signature, dead epoch. The old slots still hold epoch 1 numbers and none of them can be spent again."
+    },
+    {
+      "id": "F14",
+      "kind": "sponsored",
+      "title": "B ping in the fresh epoch",
+      "sender": "B",
+      "to": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+      "data": "0x5c36b186",
+      "value": 0,
+      "gasLimit": 250000,
+      "maxFeePerGas": 1200000000,
+      "nonce": 8,
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "expectedApproved": true,
+      "feePayer": "sponsor",
+      "voucher": "B-ping-epoch2",
+      "payerData": "0x0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000f1c34f4df48bb3ab8042c82eb1da99878790ceba0000000000000000000000003744bbab9ca9c3aa6d365468f3b9e6e64901ba5d5c36b1860000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000493e000000000000000000000000000000000000000000000000000000000773594000cc1632d0086c3384c525c00f9cb62b7b093e12965074b734703f5a7d86884c35fa2e8231abfeab3d52db9745de862159a19544a27d8faab36a4f183741e1bbf000000000000000000000000000000000000000000000000000000000000001b",
+      "note": "A fresh standing voucher, a refilled floor, B enrolled again. The system is left usable, not spent for the proof."
+    }
+  ],
+  "predictionsFile": null,
+  "costTable": [
+    {
+      "id": "F0",
+      "sender": "A",
+      "kind": "admin",
+      "gasLimit": 100000,
+      "maxFeePerGasWei": 2000000000,
+      "upfrontWei": 200000000000000,
+      "valueWei": 0,
+      "feePayer": "sender",
+      "voucher": null,
+      "withinTxCostCap": null,
+      "withinRegistryCap": true
+    },
+    {
+      "id": "F1",
+      "sender": "A",
+      "kind": "sponsored",
+      "gasLimit": 250000,
+      "maxFeePerGasWei": 1200000000,
+      "upfrontWei": 300000000000000,
+      "valueWei": 0,
+      "feePayer": "sponsor",
+      "voucher": "A-ping-epoch1",
+      "withinTxCostCap": true,
+      "withinRegistryCap": true
+    },
+    {
+      "id": "F2",
+      "sender": "B",
+      "kind": "sponsored",
+      "gasLimit": 250000,
+      "maxFeePerGasWei": 1200000000,
+      "upfrontWei": 300000000000000,
+      "valueWei": 0,
+      "feePayer": "sponsor",
+      "voucher": "B-ping-epoch1",
+      "withinTxCostCap": true,
+      "withinRegistryCap": true
+    },
+    {
+      "id": "F3",
+      "sender": "A",
+      "kind": "sponsored",
+      "gasLimit": 250000,
+      "maxFeePerGasWei": 1800000000,
+      "upfrontWei": 450000000000000,
+      "valueWei": 0,
+      "feePayer": "sponsor",
+      "voucher": "A-ping-epoch1",
+      "withinTxCostCap": true,
+      "withinRegistryCap": true
+    },
+    {
+      "id": "F4",
+      "sender": "A",
+      "kind": "sponsored",
+      "gasLimit": 250000,
+      "maxFeePerGasWei": 1200000001,
+      "upfrontWei": 300000000250000,
+      "valueWei": 0,
+      "feePayer": "sender",
+      "voucher": "A-ping-epoch1",
+      "withinTxCostCap": true,
+      "withinRegistryCap": true
+    },
+    {
+      "id": "F5",
+      "sender": "A",
+      "kind": "sponsored",
+      "gasLimit": 250000,
+      "maxFeePerGasWei": 1200000000,
+      "upfrontWei": 300000000000000,
+      "valueWei": 0,
+      "feePayer": "sponsor",
+      "voucher": "A-ping-epoch1",
+      "withinTxCostCap": true,
+      "withinRegistryCap": true
+    },
+    {
+      "id": "F6",
+      "sender": "A",
+      "kind": "sponsored",
+      "gasLimit": 250000,
+      "maxFeePerGasWei": 1200000000,
+      "upfrontWei": 300000000000000,
+      "valueWei": 0,
+      "feePayer": "sender",
+      "voucher": "A-ping-epoch1",
+      "withinTxCostCap": true,
+      "withinRegistryCap": true
+    },
+    {
+      "id": "F7",
+      "sender": "B",
+      "kind": "sponsored",
+      "gasLimit": 250000,
+      "maxFeePerGasWei": 1200000000,
+      "upfrontWei": 300000000000000,
+      "valueWei": 0,
+      "feePayer": "sponsor",
+      "voucher": "B-ping-epoch1",
+      "withinTxCostCap": true,
+      "withinRegistryCap": true
+    },
+    {
+      "id": "F8",
+      "sender": "C",
+      "kind": "sponsored",
+      "gasLimit": 250000,
+      "maxFeePerGasWei": 1200000000,
+      "upfrontWei": 300000000000000,
+      "valueWei": 0,
+      "feePayer": "sender",
+      "voucher": "C-ping-epoch1",
+      "withinTxCostCap": true,
+      "withinRegistryCap": true
+    },
+    {
+      "id": "F9",
+      "sender": "B",
+      "kind": "sponsored",
+      "gasLimit": 250000,
+      "maxFeePerGasWei": 1200000000,
+      "upfrontWei": 300000000000000,
+      "valueWei": 0,
+      "feePayer": "sponsor",
+      "voucher": "B-revert-epoch1",
+      "withinTxCostCap": true,
+      "withinRegistryCap": true
+    },
+    {
+      "id": "F10",
+      "sender": "A",
+      "kind": "admin",
+      "gasLimit": 100000,
+      "maxFeePerGasWei": 2000000000,
+      "upfrontWei": 200000000000000,
+      "valueWei": 0,
+      "feePayer": "sender",
+      "voucher": null,
+      "withinTxCostCap": null,
+      "withinRegistryCap": true
+    },
+    {
+      "id": "F11",
+      "sender": "A",
+      "kind": "sponsored",
+      "gasLimit": 250000,
+      "maxFeePerGasWei": 1200000000,
+      "upfrontWei": 300000000000000,
+      "valueWei": 0,
+      "feePayer": "sender",
+      "voucher": "A-ping-epoch1",
+      "withinTxCostCap": true,
+      "withinRegistryCap": true
+    },
+    {
+      "id": "F12",
+      "sender": "A",
+      "kind": "admin",
+      "gasLimit": 100000,
+      "maxFeePerGasWei": 2000000000,
+      "upfrontWei": 200000000000000,
+      "valueWei": 0,
+      "feePayer": "sender",
+      "voucher": null,
+      "withinTxCostCap": null,
+      "withinRegistryCap": true
+    },
+    {
+      "id": "F13",
+      "sender": "B",
+      "kind": "sponsored",
+      "gasLimit": 250000,
+      "maxFeePerGasWei": 1200000000,
+      "upfrontWei": 300000000000000,
+      "valueWei": 0,
+      "feePayer": "sender",
+      "voucher": "B-ping-epoch1",
+      "withinTxCostCap": true,
+      "withinRegistryCap": true
+    },
+    {
+      "id": "F14",
+      "sender": "B",
+      "kind": "sponsored",
+      "gasLimit": 250000,
+      "maxFeePerGasWei": 1200000000,
+      "upfrontWei": 300000000000000,
+      "valueWei": 0,
+      "feePayer": "sponsor",
+      "voucher": "B-ping-epoch2",
+      "withinTxCostCap": true,
+      "withinRegistryCap": true
+    }
+  ],
+  "balanceSufficiency": {
+    "A": {
+      "balanceWei": 6050562998788222,
+      "senderPaidWorstCaseWei": 1500000000250000,
+      "headroomWei": 4550562998538222,
+      "coversSenderPaidWorstCase": true,
+      "sequentialAdmissionOk": true,
+      "sequentialDetail": [
+        {
+          "id": "F0",
+          "balanceBeforeWei": 6050562998788222,
+          "upfrontNeededWei": 200000000000000,
+          "admissionOk": true,
+          "feePayer": "sender"
+        },
+        {
+          "id": "F1",
+          "balanceBeforeWei": 5850562998788222,
+          "upfrontNeededWei": 300000000000000,
+          "admissionOk": true,
+          "feePayer": "sponsor"
+        },
+        {
+          "id": "F3",
+          "balanceBeforeWei": 5850562998788222,
+          "upfrontNeededWei": 450000000000000,
+          "admissionOk": true,
+          "feePayer": "sponsor"
+        },
+        {
+          "id": "F4",
+          "balanceBeforeWei": 5850562998788222,
+          "upfrontNeededWei": 300000000250000,
+          "admissionOk": true,
+          "feePayer": "sender"
+        },
+        {
+          "id": "F5",
+          "balanceBeforeWei": 5550562998538222,
+          "upfrontNeededWei": 300000000000000,
+          "admissionOk": true,
+          "feePayer": "sponsor"
+        },
+        {
+          "id": "F6",
+          "balanceBeforeWei": 5550562998538222,
+          "upfrontNeededWei": 300000000000000,
+          "admissionOk": true,
+          "feePayer": "sender"
+        },
+        {
+          "id": "F10",
+          "balanceBeforeWei": 5250562998538222,
+          "upfrontNeededWei": 200000000000000,
+          "admissionOk": true,
+          "feePayer": "sender"
+        },
+        {
+          "id": "F11",
+          "balanceBeforeWei": 5050562998538222,
+          "upfrontNeededWei": 300000000000000,
+          "admissionOk": true,
+          "feePayer": "sender"
+        },
+        {
+          "id": "F12",
+          "balanceBeforeWei": 4750562998538222,
+          "upfrontNeededWei": 200000000000000,
+          "admissionOk": true,
+          "feePayer": "sender"
+        }
+      ]
+    },
+    "B": {
+      "balanceWei": 14412940999954941,
+      "senderPaidWorstCaseWei": 300000000000000,
+      "headroomWei": 14112940999954941,
+      "coversSenderPaidWorstCase": true,
+      "sequentialAdmissionOk": true,
+      "sequentialDetail": [
+        {
+          "id": "F2",
+          "balanceBeforeWei": 14412940999954941,
+          "upfrontNeededWei": 300000000000000,
+          "admissionOk": true,
+          "feePayer": "sponsor"
+        },
+        {
+          "id": "F7",
+          "balanceBeforeWei": 14412940999954941,
+          "upfrontNeededWei": 300000000000000,
+          "admissionOk": true,
+          "feePayer": "sponsor"
+        },
+        {
+          "id": "F9",
+          "balanceBeforeWei": 14412940999954941,
+          "upfrontNeededWei": 300000000000000,
+          "admissionOk": true,
+          "feePayer": "sponsor"
+        },
+        {
+          "id": "F13",
+          "balanceBeforeWei": 14412940999954941,
+          "upfrontNeededWei": 300000000000000,
+          "admissionOk": true,
+          "feePayer": "sender"
+        },
+        {
+          "id": "F14",
+          "balanceBeforeWei": 14112940999954941,
+          "upfrontNeededWei": 300000000000000,
+          "admissionOk": true,
+          "feePayer": "sponsor"
+        }
+      ]
+    },
+    "C": {
+      "balanceWei": 3874564999134685,
+      "senderPaidWorstCaseWei": 300000000000000,
+      "headroomWei": 3574564999134685,
+      "coversSenderPaidWorstCase": true,
+      "sequentialAdmissionOk": true,
+      "sequentialDetail": [
+        {
+          "id": "F8",
+          "balanceBeforeWei": 3874564999134685,
+          "upfrontNeededWei": 300000000000000,
+          "admissionOk": true,
+          "feePayer": "sender"
+        }
+      ]
+    }
+  },
+  "simulations": [
+    {
+      "id": "F0",
+      "title": "Owner unpauses the policy",
+      "kind": "admin",
+      "estimateGas": {
+        "gas": 39181
+      },
+      "note": "Estimate is against live state. Revoking and turning the epoch cost the same whenever they run."
+    },
+    {
+      "id": "F1",
+      "title": "A ping on a standing voucher, sponsored success",
+      "kind": "sponsored",
+      "livePreview": {
+        "allowed": false,
+        "reason": "PAUSED",
+        "upfrontCostWei": 0,
+        "fromFloorWei": 0,
+        "fromSurplusWei": 0,
+        "floorRemainingWei": 0,
+        "surplusSenderRemainingWei": 0,
+        "surplusBucketRemainingWei": 0,
+        "transactions": 0,
+        "enrolled": false
+      },
+      "simulatedPreview": {
+        "allowed": true,
+        "reason": "ALLOW",
+        "upfrontCostWei": 300000000000000,
+        "fromFloorWei": 300000000000000,
+        "fromSurplusWei": 0,
+        "floorRemainingWei": 600000000000000,
+        "surplusSenderRemainingWei": 450000000000000,
+        "surplusBucketRemainingWei": 900000000000000,
+        "transactions": 0,
+        "enrolled": false
+      },
+      "expectedPreview": {
+        "allowed": true,
+        "reason": "ALLOW",
+        "upfrontCostWei": 300000000000000,
+        "fromFloorWei": 300000000000000,
+        "fromSurplusWei": 0,
+        "floorRemainingWei": 600000000000000,
+        "surplusSenderRemainingWei": 450000000000000,
+        "surplusBucketRemainingWei": 900000000000000,
+        "transactions": 0,
+        "enrolled": false
+      },
+      "simulationMatchesExactly": true,
+      "willPayEstimateGas": {
+        "gas": 161482
+      },
+      "targetEstimateGas": {
+        "gas": 36878
+      }
+    },
+    {
+      "id": "F2",
+      "title": "B ping, the clean control",
+      "kind": "sponsored",
+      "livePreview": {
+        "allowed": false,
+        "reason": "PAUSED",
+        "upfrontCostWei": 0,
+        "fromFloorWei": 0,
+        "fromSurplusWei": 0,
+        "floorRemainingWei": 0,
+        "surplusSenderRemainingWei": 0,
+        "surplusBucketRemainingWei": 0,
+        "transactions": 0,
+        "enrolled": false
+      },
+      "simulatedPreview": {
+        "allowed": true,
+        "reason": "ALLOW",
+        "upfrontCostWei": 300000000000000,
+        "fromFloorWei": 300000000000000,
+        "fromSurplusWei": 0,
+        "floorRemainingWei": 600000000000000,
+        "surplusSenderRemainingWei": 450000000000000,
+        "surplusBucketRemainingWei": 900000000000000,
+        "transactions": 0,
+        "enrolled": false
+      },
+      "expectedPreview": {
+        "allowed": true,
+        "reason": "ALLOW",
+        "upfrontCostWei": 300000000000000,
+        "fromFloorWei": 300000000000000,
+        "fromSurplusWei": 0,
+        "floorRemainingWei": 600000000000000,
+        "surplusSenderRemainingWei": 450000000000000,
+        "surplusBucketRemainingWei": 900000000000000,
+        "transactions": 0,
+        "enrolled": false
+      },
+      "simulationMatchesExactly": true,
+      "willPayEstimateGas": {
+        "gas": 140333
+      },
+      "targetEstimateGas": {
+        "gas": 36878
+      }
+    },
+    {
+      "id": "F3",
+      "title": "A ping straddling floor and surplus",
+      "kind": "sponsored",
+      "livePreview": {
+        "allowed": false,
+        "reason": "PAUSED",
+        "upfrontCostWei": 0,
+        "fromFloorWei": 0,
+        "fromSurplusWei": 0,
+        "floorRemainingWei": 0,
+        "surplusSenderRemainingWei": 0,
+        "surplusBucketRemainingWei": 0,
+        "transactions": 0,
+        "enrolled": false
+      },
+      "simulatedPreview": {
+        "allowed": true,
+        "reason": "ALLOW",
+        "upfrontCostWei": 450000000000000,
+        "fromFloorWei": 300000000000000,
+        "fromSurplusWei": 150000000000000,
+        "floorRemainingWei": 300000000000000,
+        "surplusSenderRemainingWei": 450000000000000,
+        "surplusBucketRemainingWei": 900000000000000,
+        "transactions": 1,
+        "enrolled": true
+      },
+      "expectedPreview": {
+        "allowed": true,
+        "reason": "ALLOW",
+        "upfrontCostWei": 450000000000000,
+        "fromFloorWei": 300000000000000,
+        "fromSurplusWei": 150000000000000,
+        "floorRemainingWei": 300000000000000,
+        "surplusSenderRemainingWei": 450000000000000,
+        "surplusBucketRemainingWei": 900000000000000,
+        "transactions": 1,
+        "enrolled": true
+      },
+      "simulationMatchesExactly": true,
+      "willPayEstimateGas": {
+        "gas": 163220
+      },
+      "targetEstimateGas": {
+        "gas": 36878
+      }
+    },
+    {
+      "id": "F4",
+      "title": "A ping one wei of fee above the exact surplus remainder",
+      "kind": "sponsored",
+      "livePreview": {
+        "allowed": false,
+        "reason": "PAUSED",
+        "upfrontCostWei": 0,
+        "fromFloorWei": 0,
+        "fromSurplusWei": 0,
+        "floorRemainingWei": 0,
+        "surplusSenderRemainingWei": 0,
+        "surplusBucketRemainingWei": 0,
+        "transactions": 0,
+        "enrolled": false
+      },
+      "simulatedPreview": {
+        "allowed": false,
+        "reason": "SURPLUS_SENDER_CAP",
+        "upfrontCostWei": 300000000250000,
+        "fromFloorWei": 0,
+        "fromSurplusWei": 300000000250000,
+        "floorRemainingWei": 0,
+        "surplusSenderRemainingWei": 300000000000000,
+        "surplusBucketRemainingWei": 750000000000000,
+        "transactions": 2,
+        "enrolled": true
+      },
+      "expectedPreview": {
+        "allowed": false,
+        "reason": "SURPLUS_SENDER_CAP",
+        "upfrontCostWei": 300000000250000,
+        "fromFloorWei": 0,
+        "fromSurplusWei": 300000000250000,
+        "floorRemainingWei": 0,
+        "surplusSenderRemainingWei": 300000000000000,
+        "surplusBucketRemainingWei": 750000000000000,
+        "transactions": 2,
+        "enrolled": true
+      },
+      "simulationMatchesExactly": true,
+      "willPayEstimateGas": {
+        "gas": 101084
+      },
+      "targetEstimateGas": {
+        "gas": 36878
+      }
+    },
+    {
+      "id": "F5",
+      "title": "A ping spending the exact remaining surplus",
+      "kind": "sponsored",
+      "livePreview": {
+        "allowed": false,
+        "reason": "PAUSED",
+        "upfrontCostWei": 0,
+        "fromFloorWei": 0,
+        "fromSurplusWei": 0,
+        "floorRemainingWei": 0,
+        "surplusSenderRemainingWei": 0,
+        "surplusBucketRemainingWei": 0,
+        "transactions": 0,
+        "enrolled": false
+      },
+      "simulatedPreview": {
+        "allowed": true,
+        "reason": "ALLOW",
+        "upfrontCostWei": 300000000000000,
+        "fromFloorWei": 0,
+        "fromSurplusWei": 300000000000000,
+        "floorRemainingWei": 0,
+        "surplusSenderRemainingWei": 300000000000000,
+        "surplusBucketRemainingWei": 750000000000000,
+        "transactions": 2,
+        "enrolled": true
+      },
+      "expectedPreview": {
+        "allowed": true,
+        "reason": "ALLOW",
+        "upfrontCostWei": 300000000000000,
+        "fromFloorWei": 0,
+        "fromSurplusWei": 300000000000000,
+        "floorRemainingWei": 0,
+        "surplusSenderRemainingWei": 300000000000000,
+        "surplusBucketRemainingWei": 750000000000000,
+        "transactions": 2,
+        "enrolled": true
+      },
+      "simulationMatchesExactly": true,
+      "willPayEstimateGas": {
+        "gas": 120637
+      },
+      "targetEstimateGas": {
+        "gas": 36878
+      }
+    },
+    {
+      "id": "F6",
+      "title": "A ping after exact exhaustion",
+      "kind": "sponsored",
+      "livePreview": {
+        "allowed": false,
+        "reason": "PAUSED",
+        "upfrontCostWei": 0,
+        "fromFloorWei": 0,
+        "fromSurplusWei": 0,
+        "floorRemainingWei": 0,
+        "surplusSenderRemainingWei": 0,
+        "surplusBucketRemainingWei": 0,
+        "transactions": 0,
+        "enrolled": false
+      },
+      "simulatedPreview": {
+        "allowed": false,
+        "reason": "SURPLUS_SENDER_CAP",
+        "upfrontCostWei": 300000000000000,
+        "fromFloorWei": 0,
+        "fromSurplusWei": 300000000000000,
+        "floorRemainingWei": 0,
+        "surplusSenderRemainingWei": 0,
+        "surplusBucketRemainingWei": 450000000000000,
+        "transactions": 3,
+        "enrolled": true
+      },
+      "expectedPreview": {
+        "allowed": false,
+        "reason": "SURPLUS_SENDER_CAP",
+        "upfrontCostWei": 300000000000000,
+        "fromFloorWei": 0,
+        "fromSurplusWei": 300000000000000,
+        "floorRemainingWei": 0,
+        "surplusSenderRemainingWei": 0,
+        "surplusBucketRemainingWei": 450000000000000,
+        "transactions": 3,
+        "enrolled": true
+      },
+      "simulationMatchesExactly": true,
+      "willPayEstimateGas": {
+        "gas": 100992
+      },
+      "targetEstimateGas": {
+        "gas": 36878
+      }
+    },
+    {
+      "id": "F7",
+      "title": "B ping, the floor nobody else could spend",
+      "kind": "sponsored",
+      "livePreview": {
+        "allowed": false,
+        "reason": "PAUSED",
+        "upfrontCostWei": 0,
+        "fromFloorWei": 0,
+        "fromSurplusWei": 0,
+        "floorRemainingWei": 0,
+        "surplusSenderRemainingWei": 0,
+        "surplusBucketRemainingWei": 0,
+        "transactions": 0,
+        "enrolled": false
+      },
+      "simulatedPreview": {
+        "allowed": true,
+        "reason": "ALLOW",
+        "upfrontCostWei": 300000000000000,
+        "fromFloorWei": 300000000000000,
+        "fromSurplusWei": 0,
+        "floorRemainingWei": 300000000000000,
+        "surplusSenderRemainingWei": 450000000000000,
+        "surplusBucketRemainingWei": 450000000000000,
+        "transactions": 1,
+        "enrolled": true
+      },
+      "expectedPreview": {
+        "allowed": true,
+        "reason": "ALLOW",
+        "upfrontCostWei": 300000000000000,
+        "fromFloorWei": 300000000000000,
+        "fromSurplusWei": 0,
+        "floorRemainingWei": 300000000000000,
+        "surplusSenderRemainingWei": 450000000000000,
+        "surplusBucketRemainingWei": 450000000000000,
+        "transactions": 1,
+        "enrolled": true
+      },
+      "simulationMatchesExactly": true,
+      "willPayEstimateGas": {
+        "gas": 112074
+      },
+      "targetEstimateGas": {
+        "gas": 36878
+      }
+    },
+    {
+      "id": "F8",
+      "title": "C ping with a valid voucher, campaign full",
+      "kind": "sponsored",
+      "livePreview": {
+        "allowed": false,
+        "reason": "PAUSED",
+        "upfrontCostWei": 0,
+        "fromFloorWei": 0,
+        "fromSurplusWei": 0,
+        "floorRemainingWei": 0,
+        "surplusSenderRemainingWei": 0,
+        "surplusBucketRemainingWei": 0,
+        "transactions": 0,
+        "enrolled": false
+      },
+      "simulatedPreview": {
+        "allowed": false,
+        "reason": "CAMPAIGN_FULL",
+        "upfrontCostWei": 0,
+        "fromFloorWei": 0,
+        "fromSurplusWei": 0,
+        "floorRemainingWei": 600000000000000,
+        "surplusSenderRemainingWei": 450000000000000,
+        "surplusBucketRemainingWei": 450000000000000,
+        "transactions": 0,
+        "enrolled": false
+      },
+      "expectedPreview": {
+        "allowed": false,
+        "reason": "CAMPAIGN_FULL",
+        "upfrontCostWei": 0,
+        "fromFloorWei": 0,
+        "fromSurplusWei": 0,
+        "floorRemainingWei": 600000000000000,
+        "surplusSenderRemainingWei": 450000000000000,
+        "surplusBucketRemainingWei": 450000000000000,
+        "transactions": 0,
+        "enrolled": false
+      },
+      "simulationMatchesExactly": true,
+      "willPayEstimateGas": {
+        "gas": 95144
+      },
+      "targetEstimateGas": {
+        "gas": 36878
+      }
+    },
+    {
+      "id": "F9",
+      "title": "B pingOrRevert(true), approved then the target reverts",
+      "kind": "sponsored",
+      "livePreview": {
+        "allowed": false,
+        "reason": "PAUSED",
+        "upfrontCostWei": 0,
+        "fromFloorWei": 0,
+        "fromSurplusWei": 0,
+        "floorRemainingWei": 0,
+        "surplusSenderRemainingWei": 0,
+        "surplusBucketRemainingWei": 0,
+        "transactions": 0,
+        "enrolled": false
+      },
+      "simulatedPreview": {
+        "allowed": true,
+        "reason": "ALLOW",
+        "upfrontCostWei": 300000000000000,
+        "fromFloorWei": 0,
+        "fromSurplusWei": 300000000000000,
+        "floorRemainingWei": 0,
+        "surplusSenderRemainingWei": 450000000000000,
+        "surplusBucketRemainingWei": 450000000000000,
+        "transactions": 2,
+        "enrolled": true
+      },
+      "expectedPreview": {
+        "allowed": true,
+        "reason": "ALLOW",
+        "upfrontCostWei": 300000000000000,
+        "fromFloorWei": 0,
+        "fromSurplusWei": 300000000000000,
+        "floorRemainingWei": 0,
+        "surplusSenderRemainingWei": 450000000000000,
+        "surplusBucketRemainingWei": 450000000000000,
+        "transactions": 2,
+        "enrolled": true
+      },
+      "simulationMatchesExactly": true,
+      "willPayEstimateGas": {
+        "gas": 141977
+      }
+    },
+    {
+      "id": "F10",
+      "title": "Owner revokes A's ping voucher",
+      "kind": "admin",
+      "estimateGas": {
+        "gas": 64821
+      },
+      "note": "Estimate is against live state. Revoking and turning the epoch cost the same whenever they run."
+    },
+    {
+      "id": "F11",
+      "title": "A ping on the revoked voucher",
+      "kind": "sponsored",
+      "livePreview": {
+        "allowed": false,
+        "reason": "PAUSED",
+        "upfrontCostWei": 0,
+        "fromFloorWei": 0,
+        "fromSurplusWei": 0,
+        "floorRemainingWei": 0,
+        "surplusSenderRemainingWei": 0,
+        "surplusBucketRemainingWei": 0,
+        "transactions": 0,
+        "enrolled": false
+      },
+      "simulatedPreview": {
+        "allowed": false,
+        "reason": "VOUCHER_REVOKED",
+        "upfrontCostWei": 0,
+        "fromFloorWei": 0,
+        "fromSurplusWei": 0,
+        "floorRemainingWei": 0,
+        "surplusSenderRemainingWei": 0,
+        "surplusBucketRemainingWei": 0,
+        "transactions": 0,
+        "enrolled": false
+      },
+      "expectedPreview": {
+        "allowed": false,
+        "reason": "VOUCHER_REVOKED",
+        "upfrontCostWei": 0,
+        "fromFloorWei": 0,
+        "fromSurplusWei": 0,
+        "floorRemainingWei": 0,
+        "surplusSenderRemainingWei": 0,
+        "surplusBucketRemainingWei": 0,
+        "transactions": 0,
+        "enrolled": false
+      },
+      "simulationMatchesExactly": true,
+      "willPayEstimateGas": {
+        "gas": 77912
+      },
+      "targetEstimateGas": {
+        "gas": 36878
+      }
+    },
+    {
+      "id": "F12",
+      "title": "Owner advances the campaign epoch",
+      "kind": "admin",
+      "estimateGas": {
+        "gas": 45588
+      },
+      "note": "Estimate is against live state. Revoking and turning the epoch cost the same whenever they run."
+    },
+    {
+      "id": "F13",
+      "title": "B ping on last epoch's voucher",
+      "kind": "sponsored",
+      "livePreview": {
+        "allowed": false,
+        "reason": "PAUSED",
+        "upfrontCostWei": 0,
+        "fromFloorWei": 0,
+        "fromSurplusWei": 0,
+        "floorRemainingWei": 0,
+        "surplusSenderRemainingWei": 0,
+        "surplusBucketRemainingWei": 0,
+        "transactions": 0,
+        "enrolled": false
+      },
+      "simulatedPreview": {
+        "allowed": false,
+        "reason": "VOUCHER_EPOCH_STALE",
+        "upfrontCostWei": 0,
+        "fromFloorWei": 0,
+        "fromSurplusWei": 0,
+        "floorRemainingWei": 0,
+        "surplusSenderRemainingWei": 0,
+        "surplusBucketRemainingWei": 0,
+        "transactions": 0,
+        "enrolled": false
+      },
+      "expectedPreview": {
+        "allowed": false,
+        "reason": "VOUCHER_EPOCH_STALE",
+        "upfrontCostWei": 0,
+        "fromFloorWei": 0,
+        "fromSurplusWei": 0,
+        "floorRemainingWei": 0,
+        "surplusSenderRemainingWei": 0,
+        "surplusBucketRemainingWei": 0,
+        "transactions": 0,
+        "enrolled": false
+      },
+      "simulationMatchesExactly": true,
+      "willPayEstimateGas": {
+        "gas": 75010
+      },
+      "targetEstimateGas": {
+        "gas": 36878
+      }
+    },
+    {
+      "id": "F14",
+      "title": "B ping in the fresh epoch",
+      "kind": "sponsored",
+      "livePreview": {
+        "allowed": false,
+        "reason": "PAUSED",
+        "upfrontCostWei": 0,
+        "fromFloorWei": 0,
+        "fromSurplusWei": 0,
+        "floorRemainingWei": 0,
+        "surplusSenderRemainingWei": 0,
+        "surplusBucketRemainingWei": 0,
+        "transactions": 0,
+        "enrolled": false
+      },
+      "simulatedPreview": {
+        "allowed": true,
+        "reason": "ALLOW",
+        "upfrontCostWei": 300000000000000,
+        "fromFloorWei": 300000000000000,
+        "fromSurplusWei": 0,
+        "floorRemainingWei": 600000000000000,
+        "surplusSenderRemainingWei": 450000000000000,
+        "surplusBucketRemainingWei": 900000000000000,
+        "transactions": 0,
+        "enrolled": false
+      },
+      "expectedPreview": {
+        "allowed": true,
+        "reason": "ALLOW",
+        "upfrontCostWei": 300000000000000,
+        "fromFloorWei": 300000000000000,
+        "fromSurplusWei": 0,
+        "floorRemainingWei": 600000000000000,
+        "surplusSenderRemainingWei": 450000000000000,
+        "surplusBucketRemainingWei": 900000000000000,
+        "transactions": 0,
+        "enrolled": false
+      },
+      "simulationMatchesExactly": true,
+      "willPayEstimateGas": {
+        "gas": 143767
+      },
+      "targetEstimateGas": {
+        "gas": 36878
+      }
+    }
+  ],
+  "signerGate": {
+    "adapterConfigured": false,
+    "encoderModule": "the Pharos starter kit 0x53 encoder (Apache-2.0)",
+    "note": "The same adapter contract as the QuotaPolicy runner: one JSON request on stdin, only raw and hash on stdout, sponsored steps through the starter kit 0x53 encoder, owner steps ordinary type 2, all three pack accounts validated by public address after preflight and before the confirmation prompt, the one named account rechecked at signing time. The one difference is payerData: sponsored requests carry the 384 voucher bytes from the configuration, and the adapter passes them into the envelope untouched. The campaign backend key that signed the vouchers is never asked for here; vouchers are public, sender-bound bytes issued before the run. The lock floor and the typed confirmation still stand in front."
+  },
+  "transactionsSent": 0
+}

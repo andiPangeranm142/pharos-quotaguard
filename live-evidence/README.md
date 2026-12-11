@@ -1,9 +1,21 @@
-# QuotaGuard live evidence runbook
+# QuotaGuard live evidence: which run, and the predecessor runbook
 
-One ordered run that proves QuotaGuard through its own sponsor on Pharos
-Atlantic (chain 688689), once the organizer lock is in place. The runner is
-`quotaguard_live_evidence.py`, standard library Python, and its default mode
-sends nothing.
+**FairShare is the run this entry asks for.**
+[`FAIRSHARE_RUNBOOK.md`](FAIRSHARE_RUNBOOK.md) is the fifteen-step plan for
+the deployed FairSharePolicy at
+`0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD`, paused with 0 locked at a
+2 gwei cap, 41 PROS asked, predictions published before the first
+transaction, dry-run clean against that address with exactly one blocker,
+the lock. Start there.
+
+This file is the earlier QuotaPolicy's runbook, kept whole because the
+fallback is a real path: one ordered run that proves that contract through
+its own sponsor on Pharos Atlantic (chain 688689), if the organizer would
+rather fund the policy already read, about 410 PROS at its 20 gwei cap. The
+runner is `quotaguard_live_evidence.py`, standard library Python, and its
+default mode sends nothing. The two plans never share a state file, a
+prediction file, or a campaign, and no receipt ever moves from one contract
+to the other. No sponsored transaction has run through either yet.
 
 ```bash
 python3 live-evidence/quotaguard_live_evidence.py   # dry run, read-only RPC only
@@ -16,7 +28,7 @@ Contracts and wallets:
 
 | Role | Address |
 | --- | --- |
-| QuotaPolicy (payer) | `0x8384f2dCf2FE98a589869c5216DF1AF660b9ac05` |
+| QuotaPolicy (payer, predecessor) | `0x8384f2dCf2FE98a589869c5216DF1AF660b9ac05` |
 | SponsorRegistry | `0x6971878d08a820dcd2ac83a879752788ade4f6c5` |
 | Counter (target) | `0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d` |
 | A, owner, budget 0.02 | `0xeC7C73F62887D5945E03Aa657f379897a43C22e7` |

@@ -10,7 +10,8 @@
 #
 # What it does, in order:
 #   0. Bootstrap a clean clone (submodule and guard packages, once)
-#   1. forge build + forge test (28 tests)
+#   1. forge build + forge test (71 tests: both policies, two stateful
+#      invariant campaigns of 64 runs of 48 calls, write-set proofs)
 #   2. scripts/check-determinism.py against the compiled runtime: no
 #      clock or block opcode anywhere, no balance or external-call
 #      opcode in the decision path
@@ -69,7 +70,12 @@ if [ ! -d guard/node_modules/ethers ]; then
   npm ci --prefix guard --no-audit --no-fund
 fi
 [ -d guard/node_modules/ethers ] || { echo "FAIL: guard dependencies still missing after npm ci"; exit 1; }
-echo "Bootstrap done: forge-std present, guard packages present"
+if [ ! -d sdk/node_modules/ethers ]; then
+  echo "sdk/node_modules is missing; running npm ci from the lockfile (needs network this once)"
+  npm ci --prefix sdk --no-audit --no-fund
+fi
+[ -d sdk/node_modules/typescript ] || { echo "FAIL: sdk dependencies still missing after npm ci"; exit 1; }
+echo "Bootstrap done: forge-std present, guard and sdk packages present"
 
 WORK="$(mktemp -d)"
 ANVIL_LOG="$WORK/anvil.log"
@@ -88,9 +94,10 @@ forge test
 
 echo "== 3. Determinism check on the compiled runtime =="
 python3 scripts/check-determinism.py
+python3 scripts/check-determinism-fairshare.py
 
 echo "== 4. node --check =="
-for f in guard/src/*.mjs scripts/*.mjs app/app.js; do node --check "$f"; done
+for f in guard/src/*.mjs scripts/*.mjs app/*.js sdk/examples/*.mjs sdk/test/*.mjs signer/*.mjs signer/*.js; do node --check "$f"; done
 echo "JS syntax OK"
 
 echo "== 5. Anvil on $LOCAL_RPC, chain ID 688689 =="
@@ -212,6 +219,26 @@ grep -q "0 failed, 6 TODO" "$WORK/evidence-manifest.txt" || {
   echo "FAIL: template run did not report 6 TODO / 0 failed"; cat "$WORK/evidence-manifest.txt"; exit 1; }
 cat "$WORK/evidence-manifest.txt"
 echo "Template TODO run confirmed"
+
+echo "== 16. SDK: types, digest vectors, planner, real contract =="
+npm --prefix sdk test >"$WORK/sdk-test.txt" 2>&1 || { cat "$WORK/sdk-test.txt"; exit 1; }
+grep -q "SDK TESTS PASSED" "$WORK/sdk-test.txt" || { echo "FAIL: SDK tests"; cat "$WORK/sdk-test.txt"; exit 1; }
+cat "$WORK/sdk-test.txt"
+
+echo "== 17. SDK example: a second team adopting the policy =="
+node sdk/examples/quest-rewards.mjs >"$WORK/sdk-example.txt" 2>&1 || { cat "$WORK/sdk-example.txt"; exit 1; }
+grep -q "QUEST REWARDS EXAMPLE PASSED" "$WORK/sdk-example.txt" || { echo "FAIL: SDK example"; cat "$WORK/sdk-example.txt"; exit 1; }
+tail -3 "$WORK/sdk-example.txt"
+
+echo "== 18. SDK FairShare: water level, voucher digest, real contract =="
+npm --prefix sdk run test:fairshare >"$WORK/sdk-fairshare.txt" 2>&1 || { cat "$WORK/sdk-fairshare.txt"; exit 1; }
+grep -q "FairShare SDK: 28 checks passed" "$WORK/sdk-fairshare.txt" || { echo "FAIL: FairShare SDK tests"; cat "$WORK/sdk-fairshare.txt"; exit 1; }
+tail -3 "$WORK/sdk-fairshare.txt"
+
+echo "== 19. FairShare example: a campaign where nobody starves =="
+npm --prefix sdk run example:fairshare >"$WORK/sdk-fairshare-example.txt" 2>&1 || { cat "$WORK/sdk-fairshare-example.txt"; exit 1; }
+grep -q "FairShare quest example passed" "$WORK/sdk-fairshare-example.txt" || { echo "FAIL: FairShare example"; cat "$WORK/sdk-fairshare-example.txt"; exit 1; }
+tail -3 "$WORK/sdk-fairshare-example.txt"
 
 echo ""
 echo "Not covered here: a native 0x53 send. Anvil cannot produce one, and the live policy is paused with 0 locked until the organizer funds it; see the README status section."

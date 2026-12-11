@@ -1,7 +1,11 @@
 // QuotaGuard configuration. No private keys here, ever.
 //
-// Defaults point at the live Atlantic deployment recorded in
-// deployments/atlantic-2026-12-11.json. Every value can be overridden
+// Defaults point at the earlier QuotaPolicy recorded in
+// deployments/atlantic-2026-12-11.json, because this guard reads allowlist
+// rules. FairShare, the contract the entry stands on, is at
+// 0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD and is read by
+// scripts/verify-claims.py, scripts/preview-fairshare-live.py, the SDK
+// client, and app/fairshare.html. Every value can be overridden
 // from the environment (12-factor config), which is what
 // scripts/local-verify.sh uses to point the guard at a local Anvil
 // deployment without editing this file:
@@ -23,8 +27,8 @@ export const config = {
   //   QuotaPolicy     0x8384f2dCf2FE98a589869c5216DF1AF660b9ac05
   //   Counter         0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d
   //   SponsorRegistry 0x6971878d08a820dcd2ac83a879752788ade4f6c5
-  // The policy is paused and its registry locked balance is 0 until the
-  // organizer locks the Track 1 funds, so a live check answers PAUSED.
+  // Both policies are paused with 0 locked while funding is under review,
+  // FairShare at a 2 gwei cap with 41 PROS asked, so a live check answers PAUSED.
   // That is the contract telling the truth, not a guard error.
   quotaPolicyAddress: envAddress(
     "QUOTA_POLICY_ADDRESS",

@@ -15,3 +15,12 @@ atlantic = "https://atlantic.dplabs-internal.com"
 # Foundry default.
 [fuzz]
 runs = 256
+
+# Pinned so the stateful campaign size quoted in the README cannot
+# drift with a Foundry default. fail_on_revert stays off because the
+# handler asserts preview/willPay agreement itself; a handler revert
+# would surface as a failed run through those assertions.
+[invariant]
+runs = 64
+depth = 48
+fail_on_revert = true

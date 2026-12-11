@@ -9,9 +9,14 @@ broadcast/
 *.env
 # Node dependencies (reproducible with `npm install`)
 guard/node_modules/
+sdk/node_modules/
+sdk/dist/
 # Local monitor log (evidence is copied into evidence/ when it matters)
 quota-log.jsonl
 # Editor / OS files
 .DS_Store
 
 __pycache__/
+
+# Disposable demo build (docs/host-demo.sh)
+demo-dist/

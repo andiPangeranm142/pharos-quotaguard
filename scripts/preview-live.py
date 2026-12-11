@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Boundary checks against the deployed QuotaPolicy, reproducible today.
+"""Boundary checks against the deployed QuotaPolicy, the predecessor policy.
 
     python3 scripts/preview-live.py
 
-SIMULATION, labelled as such: the live policy is paused with 0 locked,
-so its honest live answer is PAUSED, and the first check proves exactly
-that. Every later case is one eth_call to the deployed contract with a
-state override that clears the pause slot (and, where a case needs it,
-sets per-sender usage) inside that single call only. No transaction is
+SIMULATION, labelled as such. The first check reads the live pause flag
+and proves the live preview agrees with it, whatever the day has done:
+PAUSED while the policy is paused, a rule answer once a lock and an
+unpause have landed. Every later case is one eth_call to the deployed
+contract with a state override that clears the pause slot and sets the
+epoch and per-sender usage the case needs, inside that single call only,
+so the boundary set stays exact before the evidence run, after it, and
+on the day itself, instead of going red because usage honestly moved. No transaction is
 sent, no key is read, on-chain state never changes, and no receipt is
 claimed. What runs is the deployed bytecode itself, at its real address,
 with its real rules: the same _evaluate function willPay uses.
@@ -25,7 +28,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pharos_rpc import (  # noqa: E402
     ACCOUNTS, COUNTER, GWEI, POLICY, Checks, Rpc, addr_word, preview,
-    selector, state_override, word,
+    selector, state_override, view, word, words_of,
 )
 
 PING = selector("ping()")
@@ -37,10 +40,16 @@ def main():
     c = Checks()
     print(f"QuotaPolicy {POLICY} on Atlantic, read-only eth_call only\n")
 
+    paused = bool(int(words_of(view(rpc, POLICY, "paused()"))[0], 16))
     live = preview(rpc, "B")
-    c.check("live state, no override: B ping()", live["reason"], "PAUSED")
+    print(f"      live state: {'paused' if paused else 'unpaused'}, B preview {live['reason']}")
+    c.check("live state, no override: B ping() agrees with the pause flag",
+            live["reason"] == "PAUSED" if paused else live["reason"] != "PAUSED", True)
 
-    fresh = state_override()
+    # Usage zeroed inside the override, not assumed zero on chain: after a
+    # real run these slots hold real spend, and the cases below are about
+    # the rules, so each case states the whole state it judges.
+    fresh = state_override(usage={label: (1, 0, 0) for label in "ABC"})
     cases = []
 
     def case(name, want, **kw):
@@ -104,9 +113,9 @@ def main():
     c.check("  fresh epoch spend reads 0", got["spentWei"], 0)
     c.check("  fresh epoch remainder is the full budget", got["remainingWei"], 10**16)
 
-    print("\nSimulation only: the pause slot was cleared inside eth_call "
-          "overrides.\nThe live contract is still paused with 0 locked, "
-          "and no transaction was sent.")
+    print("\nSimulation only: pause, epoch, and usage were set inside eth_call "
+          "overrides.\nChain state never changed and no transaction was sent; "
+          "the live state is the one printed at the top.")
     c.finish("PREVIEW LIVE")
 
 
