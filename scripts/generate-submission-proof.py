@@ -155,10 +155,16 @@ honest content of this section is these paragraphs.
     # receipts as the other's.
     policy = evidence.get("policy") or (args.policy if fairshare else args.earlier_policy)
     before, after = evidence["stateBefore"], evidence.get("stateAfter") or {}
+    lock = record.get("organizerLock") or {}
+    lock_line = (
+        f"The organizer locked it in {tx_link(lock['hash'] if 'hash' in lock else lock['tx'])} "
+        f"(block {lock['block']:,}, {pros(lock['amountWei'])} PROS through "
+        f"`lockFor` at the 2 gwei cap). " if lock else "")
     lines = [
         "## Own-sponsor evidence: QuotaGuard as payer, on Atlantic",
         "",
-        f"Locked for `{policy}` in SponsorRegistry: "
+        lock_line
+        + f"Locked for `{policy}` in SponsorRegistry: "
         f"{pros(before['registryLockedWei'])} PROS, read back from "
         f"`lockedBalanceOf` at block {before['blockNumber']}. Sponsored steps "
         "are native type 0x53 transactions with this policy as payer; owner "
@@ -194,7 +200,10 @@ honest content of this section is these paragraphs.
             f"Final read-back at block {after['blockNumber']}: "
             f"{'paused' if after.get('paused') else 'not paused'}, epoch {epoch}, "
             f"locked balance {pros(after['registryLockedWei'])} PROS, Counter "
-            f"count {before['counterCount']} to {after['counterCount']}. A sender "
+            f"count {before['counterCount']} to {after['counterCount']}, so the "
+            f"locked balance fell by exactly "
+            f"{before['registryLockedWei'] - after['registryLockedWei']:,} wei, "
+            f"the sponsor fees and nothing else. A sender "
             "delta of exactly 0 wei on an approval is the sponsor bearing the "
             "fee; a negative delta on a decline is the included rejection "
             "charging its sender, which is the protocol rule, not a defect."
@@ -228,6 +237,79 @@ def main():
     if receipts["summary"]["failed"] or receipts["summary"]["todo"]:
         raise SystemExit("evidence/receipts.json is not clean; refusing")
     rows = "\n".join(kata_rows(cases, receipts))
+    live_path = Path(args.live_json)
+    if not live_path.is_absolute():
+        live_path = ROOT / live_path
+    live = json.loads(live_path.read_text()) if live_path.exists() else None
+    done = bool(live) and live.get("nextStep") is None and len(
+        live.get("completedSteps") or []) == 15 and all(
+        s.get("verification", {}).get("allChecksPassed")
+        for s in live.get("steps", []))
+    if done:
+        after = live["stateAfter"]
+        standing = (
+            "funded by the organizer with 45 PROS locked through `lockFor` "
+            "at a 2 gwei registry cap, unpaused, and proven through its own "
+            "sponsor in the fifteen-step evidence run below, predictions "
+            "written before the first transaction and every receipt checked "
+            f"before the next. Final read-back at block {after['blockNumber']:,}: "
+            f"not paused, locked {pros(after['registryLockedWei'])} PROS, "
+            "evidence campaign in epoch 2 with B enrolled on half a fresh "
+            "floor, Counter count 7.")
+        boundary_tail = (
+            "Simulation, labelled as one in its own output; the same twelve "
+            "cases then ran on chain through this policy as payer, in the "
+            "own-sponsor section below.")
+        source_tail = (
+            "the FairShare deployment record and its five public standing "
+            "vouchers, the prediction file written before the run, the "
+            "fifteen verified receipts, and the dry-run report")
+        signer_tail = (
+            "Dry by default: it reads the chain, asks the contract's own "
+            "`preview()`, signs locally, decodes the envelope back, and "
+            "sends nothing. The policy is live and funded, so the answer "
+            "depends on the voucher and the epoch, exactly as the receipts "
+            "below show: a fresh-epoch voucher inside its floor answers "
+            "ALLOW, a revoked or stale one is refused by name, and the tool "
+            "refuses to dress a decline up as a send.")
+        limits_first = (
+            "- The own-sponsor receipts cover the evidence campaign, sized "
+            "so every boundary is reachable exactly. Campaign 1, the "
+            "product-sized campaign beside it, is configured and read back "
+            "to the wei but no sponsored transaction has drawn on it yet, "
+            "and the Counter allowlist for the separate TargetedSponsor "
+            "path is still the organizer's Batch #2 call. Neither is "
+            "claimed as done.")
+        frame_tail = (
+            "the node's own 0x53 frame gas for a signature-checking "
+            "`willPay` is now measured in the receipts below, 56,303 to "
+            "133,515 gas across the twelve sponsored steps at a 1 gwei "
+            "settled fee.")
+    else:
+        standing = (
+            "paused with 0 locked at a 2 gwei registry cap, 41 PROS asked "
+            "through `lockFor`.")
+        boundary_tail = (
+            "Simulation, labelled as one in its own output, because the "
+            "policy is paused with 0 locked; no receipt is claimed for it.")
+        source_tail = (
+            "the FairShare deployment record and its five public standing "
+            "vouchers, and the dry-run reports")
+        signer_tail = (
+            "Dry by default: it reads the chain, asks the contract's own "
+            "`preview()`, signs locally, decodes the envelope back, and "
+            "sends nothing. Today the honest answer from this payer is a "
+            "decline named PAUSED, and the tool refuses rather than "
+            "dressing that up.")
+        limits_first = (
+            "- No own-sponsor receipt exists until a lock above the water "
+            "level lands. Everything own-sponsor in this repository today "
+            "is deployed state, labelled simulation, local execution, or a "
+            "dry run, and the formal prediction file for the evidence run "
+            "has not been published.")
+        frame_tail = (
+            "the node's own 0x53 frame gas for a signature-checking "
+            "`willPay` still has to be measured live.")
     fs = record["fairSharePolicy"]
     c1, c2 = record["campaigns"]["1"], record["campaigns"]["2"]
     tx_rows = "\n".join(
@@ -249,8 +331,7 @@ their own environment.
 
 **The contract this entry asks to have judged and funded is FairSharePolicy
 at `{args.policy}`**, deployed and configured on Atlantic, source verified
-on the explorer, paused with 0 locked at a 2 gwei registry cap, 41 PROS
-asked through `lockFor`. The earlier QuotaPolicy at `{args.earlier_policy}`
+on the explorer, {standing} The earlier QuotaPolicy at `{args.earlier_policy}`
 stays deployed and paused as the predecessor and fallback, with its own
 record, rules, and scripted run. One entry, one contract in front, and no
 claim below mixes the two.
@@ -289,10 +370,10 @@ boundary verification, independent reproducibility.
 | Not an unchanged kit copy | The kit template has one target, one selector, one grant shape, and no voucher, floor, surplus bucket, epoch, preview, per-transaction fee cap, or exit cycle in the contract. The README goes rule by rule against the template, and `docs/QUOTA_RULES.md` says what breaks if each rule is removed |
 | Boundary 1, on-chain | E1 below: a zero-quota sender spoofs another account in `payerData`, included on chain, denied, the sender bore the fee, the spoofed budget never moved |
 | Boundary 2, on-chain | E2 below: the call tampered to a value of 1 wei, included, denied, the sender bore the fee. E6 is a third on-chain boundary: an approved call whose target reverts keeps its whole reservation |
-| Boundaries of FairShare itself, deployed bytecode | `python3 scripts/preview-fairshare-live.py`: 17 asserted checks against the contract at its real address. The live preview agrees with the pause flag, then the twelve sponsored evidence cases in labelled state-override simulation, each asserted field by field to the wei: voucher success, clean control, floor and surplus straddle, the smallest expressible step above the exact remaining surplus declined whole before the exact remainder passes, exhausted decline, the floor nobody else could spend, a genuine voucher to a full campaign, the revert shape, revoked voucher, stale epoch, fresh epoch, plus empty `payerData`, a flipped signature byte, and another sender presenting A's voucher. Simulation, labelled as one in its own output, because the policy is paused with 0 locked; no receipt is claimed for it. `python3 scripts/preview-live.py` is the same discipline for the earlier policy, 26 checks |
+| Boundaries of FairShare itself, deployed bytecode | `python3 scripts/preview-fairshare-live.py`: 17 asserted checks against the contract at its real address. The live preview agrees with the pause flag, then the twelve sponsored evidence cases in labelled state-override simulation, each asserted field by field to the wei: voucher success, clean control, floor and surplus straddle, the smallest expressible step above the exact remaining surplus declined whole before the exact remainder passes, exhausted decline, the floor nobody else could spend, a genuine voucher to a full campaign, the revert shape, revoked voucher, stale epoch, fresh epoch, plus empty `payerData`, a flipped signature byte, and another sender presenting A's voucher. {boundary_tail} `python3 scripts/preview-live.py` is the same discipline for the earlier policy, 26 checks |
 | Boundaries in the suite, local and labelled local | `forge test`: 71 tests across both policies. FairShare carries 36 unit, boundary, attack, and fuzz tests plus a stateful invariant campaign (64 runs of 48 calls, 3,072 calls, six senders competing for four slots) asserting after every step that an enrolled sender's remaining floor equals the floor minus only that sender's own spend, reservations stay inside the published commitment, and preview equals willPay. Exact edges include the last bucket wei, a floor and surplus straddle, the last enrollment slot, forged, stale, revoked, and malleable-twin vouchers, and hostile payerData that declines instead of reverting. `python3 scripts/check-determinism-fairshare.py` proves no clock or block opcode in the runtime and exactly one ecrecover precompile call in the decision, at a fixed gas allowance |
 | One successful control from B | E4 below: B sponsored, status `0x1`, sender balance delta exactly 0 wei, the sponsor bore the fee. E3 is an extra target control, B paying its own gas to our Counter in a plain type-2 transaction, and is not presented as the required control |
-| Source, this file, evidence files | This repository; `evidence/cases.json` and `evidence/receipts.json`; `deployments/` with every configuration hash and read-back for both policies; `live-evidence/` with both scripted own-sponsor runs, the FairShare deployment record and its five public standing vouchers, and the dry-run reports |
+| Source, this file, evidence files | This repository; `evidence/cases.json` and `evidence/receipts.json`; `deployments/` with every configuration hash and read-back for both policies; `live-evidence/` with both scripted own-sponsor runs, {source_tail} |
 | No private keys | None. Testnet accounts are named by address only, the campaign backend signer is named by address only and its key is outside this repository, the signer takes a key only from the caller's environment, and the runners take no key argument at all |
 
 ## Contracts
@@ -402,19 +483,13 @@ PHAROS_SENDER_PRIVATE_KEY=0x... node signer/send-sponsored.mjs \\\\
   --payer-data 0x<the 384 voucher bytes>
 ```
 
-Dry by default: it reads the chain, asks the contract's own `preview()`,
-signs locally, decodes the envelope back, and sends nothing. Today the
-honest answer from this payer is a decline named PAUSED, and the tool
-refuses rather than dressing that up. `signer/README.md` has the whole
+{signer_tail} `signer/README.md` has the whole
 path, including deploying and funding a policy of your own at a cap a
 team can actually fund.
 
 ## Known limits, said plainly
 
-- No own-sponsor receipt exists until a lock above the water level
-  lands. Everything own-sponsor in this repository today is deployed
-  state, labelled simulation, local execution, or a dry run, and the
-  formal prediction file for the evidence run has not been published.
+{limits_first}
 - The guarantee covers enrolled senders. Floor slots are first-come among
   voucher holders, and the backend controls issuance, so it can reserve
   slots by never issuing beyond the campaign's sender bound. One voucher
@@ -430,9 +505,8 @@ team can actually fund.
 - The water-level product is derived from the organizers' published
   approximations and corroborated by their own 410 PROS lock; the exact
   block parameters are the chain team's to state. A base fee above the
-  signed envelope fee on the day stops the evidence run before signing,
-  by design, and the node's own 0x53 frame gas for a signature-checking
-  `willPay` still has to be measured live.
+  signed envelope fee on the day stops an evidence run before signing,
+  by design, and {frame_tail}
 - A preview ALLOW is not admission: the node still applies the water
   level, the registry cap, and inclusion order, and another transaction
   in the same block can spend a tight surplus first. The floor is the part

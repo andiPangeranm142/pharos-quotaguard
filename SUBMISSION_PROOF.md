@@ -12,8 +12,7 @@ their own environment.
 
 **The contract this entry asks to have judged and funded is FairSharePolicy
 at `0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD`**, deployed and configured on Atlantic, source verified
-on the explorer, paused with 0 locked at a 2 gwei registry cap, 41 PROS
-asked through `lockFor`. The earlier QuotaPolicy at `0x8384f2dCf2FE98a589869c5216DF1AF660b9ac05`
+on the explorer, funded by the organizer with 45 PROS locked through `lockFor` at a 2 gwei registry cap, unpaused, and proven through its own sponsor in the fifteen-step evidence run below, predictions written before the first transaction and every receipt checked before the next. Final read-back at block 34,504,974: not paused, locked 44.999204033 PROS, evidence campaign in epoch 2 with B enrolled on half a fresh floor, Counter count 7. The earlier QuotaPolicy at `0x8384f2dCf2FE98a589869c5216DF1AF660b9ac05`
 stays deployed and paused as the predecessor and fallback, with its own
 record, rules, and scripted run. One entry, one contract in front, and no
 claim below mixes the two.
@@ -52,10 +51,10 @@ boundary verification, independent reproducibility.
 | Not an unchanged kit copy | The kit template has one target, one selector, one grant shape, and no voucher, floor, surplus bucket, epoch, preview, per-transaction fee cap, or exit cycle in the contract. The README goes rule by rule against the template, and `docs/QUOTA_RULES.md` says what breaks if each rule is removed |
 | Boundary 1, on-chain | E1 below: a zero-quota sender spoofs another account in `payerData`, included on chain, denied, the sender bore the fee, the spoofed budget never moved |
 | Boundary 2, on-chain | E2 below: the call tampered to a value of 1 wei, included, denied, the sender bore the fee. E6 is a third on-chain boundary: an approved call whose target reverts keeps its whole reservation |
-| Boundaries of FairShare itself, deployed bytecode | `python3 scripts/preview-fairshare-live.py`: 17 asserted checks against the contract at its real address. The live preview agrees with the pause flag, then the twelve sponsored evidence cases in labelled state-override simulation, each asserted field by field to the wei: voucher success, clean control, floor and surplus straddle, the smallest expressible step above the exact remaining surplus declined whole before the exact remainder passes, exhausted decline, the floor nobody else could spend, a genuine voucher to a full campaign, the revert shape, revoked voucher, stale epoch, fresh epoch, plus empty `payerData`, a flipped signature byte, and another sender presenting A's voucher. Simulation, labelled as one in its own output, because the policy is paused with 0 locked; no receipt is claimed for it. `python3 scripts/preview-live.py` is the same discipline for the earlier policy, 26 checks |
+| Boundaries of FairShare itself, deployed bytecode | `python3 scripts/preview-fairshare-live.py`: 17 asserted checks against the contract at its real address. The live preview agrees with the pause flag, then the twelve sponsored evidence cases in labelled state-override simulation, each asserted field by field to the wei: voucher success, clean control, floor and surplus straddle, the smallest expressible step above the exact remaining surplus declined whole before the exact remainder passes, exhausted decline, the floor nobody else could spend, a genuine voucher to a full campaign, the revert shape, revoked voucher, stale epoch, fresh epoch, plus empty `payerData`, a flipped signature byte, and another sender presenting A's voucher. Simulation, labelled as one in its own output; the same twelve cases then ran on chain through this policy as payer, in the own-sponsor section below. `python3 scripts/preview-live.py` is the same discipline for the earlier policy, 26 checks |
 | Boundaries in the suite, local and labelled local | `forge test`: 71 tests across both policies. FairShare carries 36 unit, boundary, attack, and fuzz tests plus a stateful invariant campaign (64 runs of 48 calls, 3,072 calls, six senders competing for four slots) asserting after every step that an enrolled sender's remaining floor equals the floor minus only that sender's own spend, reservations stay inside the published commitment, and preview equals willPay. Exact edges include the last bucket wei, a floor and surplus straddle, the last enrollment slot, forged, stale, revoked, and malleable-twin vouchers, and hostile payerData that declines instead of reverting. `python3 scripts/check-determinism-fairshare.py` proves no clock or block opcode in the runtime and exactly one ecrecover precompile call in the decision, at a fixed gas allowance |
 | One successful control from B | E4 below: B sponsored, status `0x1`, sender balance delta exactly 0 wei, the sponsor bore the fee. E3 is an extra target control, B paying its own gas to our Counter in a plain type-2 transaction, and is not presented as the required control |
-| Source, this file, evidence files | This repository; `evidence/cases.json` and `evidence/receipts.json`; `deployments/` with every configuration hash and read-back for both policies; `live-evidence/` with both scripted own-sponsor runs, the FairShare deployment record and its five public standing vouchers, and the dry-run reports |
+| Source, this file, evidence files | This repository; `evidence/cases.json` and `evidence/receipts.json`; `deployments/` with every configuration hash and read-back for both policies; `live-evidence/` with both scripted own-sponsor runs, the FairShare deployment record and its five public standing vouchers, the prediction file written before the run, the fifteen verified receipts, and the dry-run report |
 | No private keys | None. Testnet accounts are named by address only, the campaign backend signer is named by address only and its key is outside this repository, the signer takes a key only from the caller's environment, and the runners take no key argument at all |
 
 ## Contracts
@@ -143,48 +142,29 @@ sender delta, and who bore each fee:
 node scripts/verify-evidence.mjs --manifest evidence/cases.json --out /tmp/quotaguard-receipts.json
 ```
 
-## Own-sponsor evidence: not yet, and exactly why
+## Own-sponsor evidence: QuotaGuard as payer, on Atlantic
 
-**No sponsored type 0x53 transaction has run through either of our
-policies.** FairSharePolicy at `0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD` is deployed, configured with
-two campaigns, and paused with a SponsorRegistry locked balance of 0 at a
-2 gwei cap, read back from the chain at block 34,434,091 on 12 Dec
-2026 (locked 0 wei, cap
-2000000000 wei, paused, nobody enrolled in
-either campaign, withdraw delay 256
-blocks). A payer below the registry water level cannot be admitted at all,
-and `docs/CAP_AND_WATER_LEVEL.md` derives that level with facts and
-inferences labelled: 20 PROS per gwei of cap, so 40 PROS here and 41 asked
-through `lockFor`, the organizers' own 2.5 percent margin, against about
-410 at the 20 gwei cap the earlier policy carries. The Step 2 guide names
-this state itself: "Until then, test your policy locally, and meet the
-on-chain requirement against ChallengeSponsor." That is what the section
-above does, and this section claims nothing past it.
+The organizer locked it in [`0x3d828efc82c135e14e3ee8a6a9ea00a328b6071aec3ad9e244b5b9d87312cff0`](https://atlantic.pharosscan.xyz/tx/0x3d828efc82c135e14e3ee8a6a9ea00a328b6071aec3ad9e244b5b9d87312cff0) (block 34,503,342, 45 PROS through `lockFor` at the 2 gwei cap). Locked for `0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD` in SponsorRegistry: 45 PROS, read back from `lockedBalanceOf` at block 34504390. Sponsored steps are native type 0x53 transactions with this policy as payer; owner steps are type 2. The full prediction for every step, reason, status, floor and surplus split, usage and Counter count, was written before the first transaction (`live-evidence/fairshare-predictions.json`), and the live preview before each send had to equal it field by field. Every receipt was fetched twice and checked field by field, status, sender, target, type, payer, the reservation log with its exact amounts, sender balance delta, usage and Counter count against the plan, before the next step was sent. The machine-readable record is `live-evidence/fairshare-evidence-live.json`.
 
-What is ready the moment a lock lands, all of it in this repository and
-none of it a promise about receipts. A fifteen-step FairShare runner in
-`live-evidence/fairshare_live_evidence.py`, dry by default, with the full
-prediction for every step written and fsynced before the first transaction:
-unpause, a standing voucher sponsoring a sender nobody ever onboarded on
-chain, the clean control from B, one call straddling floor and surplus
-exactly, the smallest expressible step above the exact remaining surplus
-declined whole and then the exact remainder itself, the exhausted decline,
-B drawing the floor nobody else could spend after A has taken everything A
-can reach, a genuine voucher arriving to a full campaign, an approved
-revert that keeps its reservation, a revoked voucher, a stale epoch, and a
-sponsored call in the fresh epoch, every receipt checked field by field
-before the next step is sent. Its dry run against the deployed address at
-block 34,434,836 found no preflight problem and exactly one broadcast
-blocker, the lock, with all twelve sponsored cases matching the plan
-arithmetic to the wei in labelled state-override simulation
-(`live-evidence/fairshare-dry-run-report.json`). The formal prediction file
-has not been published; it is written fresh before an approved broadcast,
-never edited into agreement with one. Beside it: the earlier policy's
-twelve-step runner, a signer in `signer/` so a reviewer with a fresh
-account can send a sponsored transaction without us, and this file's
-generator, which rebuilds this section from the runner JSON and refuses to
-write it around a step that did not verify. Until that JSON exists, the
-honest content of this section is these paragraphs.
+| Step | Case | Block | Status | Gas | Sender delta (wei) | Transaction |
+| --- | --- | --- | --- | --- | --- | --- |
+| F0 | Owner unpauses the policy | 34504423 | `0x1` | 25049 | -25049000000000 | [`0x58b986b7b669c2b5568da55863b912690ea9cf05309b14eaf19ae0ebec4cc76c`](https://atlantic.pharosscan.xyz/tx/0x58b986b7b669c2b5568da55863b912690ea9cf05309b14eaf19ae0ebec4cc76c) |
+| F1 | A ping on a standing voucher, sponsored success | 34504486 | `0x1` | 132111 | 0 | [`0xc3741b78cabb849b33e92195817cedd88bb83608fc39a0593583689870ec0bf9`](https://atlantic.pharosscan.xyz/tx/0xc3741b78cabb849b33e92195817cedd88bb83608fc39a0593583689870ec0bf9) |
+| F2 | B ping, the clean control | 34504520 | `0x1` | 115025 | 0 | [`0xe3ec75006eba210d2945d2145bbe32a00c84ac9e73bfa158a37f1ce9bb768205`](https://atlantic.pharosscan.xyz/tx/0xe3ec75006eba210d2945d2145bbe32a00c84ac9e73bfa158a37f1ce9bb768205) |
+| F3 | A ping straddling floor and surplus | 34504551 | `0x1` | 133515 | 0 | [`0x3a16196d887d154b8648f48dff8c3f9dd74dc1754c472b65adf5a729adbd304f`](https://atlantic.pharosscan.xyz/tx/0x3a16196d887d154b8648f48dff8c3f9dd74dc1754c472b65adf5a729adbd304f) |
+| F4 | A ping one wei of fee above the exact surplus remainder | 34504578 | `0x0` | 76409 | -76409000000000 | [`0x6b49c277db431dc8751fc7698d702363e0d94d93743148aecf184fb1e1ea478a`](https://atlantic.pharosscan.xyz/tx/0x6b49c277db431dc8751fc7698d702363e0d94d93743148aecf184fb1e1ea478a) |
+| F5 | A ping spending the exact remaining surplus | 34504610 | `0x1` | 99113 | 0 | [`0x9c03b50ed0018dab35081a36d387cb93e81aa56a9029b5c6a8cd4222e45210ca`](https://atlantic.pharosscan.xyz/tx/0x9c03b50ed0018dab35081a36d387cb93e81aa56a9029b5c6a8cd4222e45210ca) |
+| F6 | A ping after exact exhaustion | 34504654 | `0x0` | 76347 | -76347000000000 | [`0xb238106cefbc45442b003918296e2e3afbd9378f3e0fdb4483ee56eb7754acfd`](https://atlantic.pharosscan.xyz/tx/0xb238106cefbc45442b003918296e2e3afbd9378f3e0fdb4483ee56eb7754acfd) |
+| F7 | B ping, the floor nobody else could spend | 34504697 | `0x1` | 92195 | 0 | [`0x373dfb4c9acf2402ef5488e7164dae304a28f96abb7e5212e285dd612b694a0e`](https://atlantic.pharosscan.xyz/tx/0x373dfb4c9acf2402ef5488e7164dae304a28f96abb7e5212e285dd612b694a0e) |
+| F8 | C ping with a valid voucher, campaign full | 34504740 | `0x0` | 71622 | -71622000000000 | [`0xd737768c34c1d6205347aa958d54a2706af39229d7d956432e1774496f97e0b4`](https://atlantic.pharosscan.xyz/tx/0xd737768c34c1d6205347aa958d54a2706af39229d7d956432e1774496f97e0b4) |
+| F9 | B pingOrRevert(true), approved then the target reverts | 34504778 | `0x0` | 111009 | 0 | [`0xfece4c5eb7ddcfc6da80b95a12ec3c69f5e3b73e6ec261ccea1123b3de3b635e`](https://atlantic.pharosscan.xyz/tx/0xfece4c5eb7ddcfc6da80b95a12ec3c69f5e3b73e6ec261ccea1123b3de3b635e) |
+| F10 | Owner revokes A's ping voucher | 34504815 | `0x1` | 50887 | -50887000000000 | [`0x65a84690bc3aa3b99b33ddfc2a1ff02ae575324ff3293e3e3696e0548d037fb6`](https://atlantic.pharosscan.xyz/tx/0x65a84690bc3aa3b99b33ddfc2a1ff02ae575324ff3293e3e3696e0548d037fb6) |
+| F11 | A ping on the revoked voucher | 34504845 | `0x0` | 58684 | -58684000000000 | [`0xee09438af6daa2be01c543d60e234edc4ba38e5fd96d4a694d860e81d38c8e84`](https://atlantic.pharosscan.xyz/tx/0xee09438af6daa2be01c543d60e234edc4ba38e5fd96d4a694d860e81d38c8e84) |
+| F12 | Owner advances the campaign epoch | 34504879 | `0x1` | 33106 | -33106000000000 | [`0x104e3e60d251920c88ebf64f43f61c9c434c607c1fc5e762c7c48e1d352d568f`](https://atlantic.pharosscan.xyz/tx/0x104e3e60d251920c88ebf64f43f61c9c434c607c1fc5e762c7c48e1d352d568f) |
+| F13 | B ping on last epoch's voucher | 34504923 | `0x0` | 56303 | -56303000000000 | [`0xb85350db1e2f92240f1df2ae6a2bbe961ea8cad0a5514a1aa83708bcdd18966e`](https://atlantic.pharosscan.xyz/tx/0xb85350db1e2f92240f1df2ae6a2bbe961ea8cad0a5514a1aa83708bcdd18966e) |
+| F14 | B ping in the fresh epoch | 34504956 | `0x1` | 112999 | 0 | [`0x57e15bb09e59ce2a35c3e89949f2df668f4224628f22863fbc082629005141fa`](https://atlantic.pharosscan.xyz/tx/0x57e15bb09e59ce2a35c3e89949f2df668f4224628f22863fbc082629005141fa) |
+
+Final read-back at block 34504974: not paused, epoch 2, locked balance 44.999204033 PROS, Counter count 1 to 7, so the locked balance fell by exactly 795,967,000,000,000 wei, the sponsor fees and nothing else. A sender delta of exactly 0 wei on an approval is the sponsor bearing the fee; a negative delta on a decline is the included rejection charging its sender, which is the protocol rule, not a defect.
 
 ## Reproduce it with fresh accounts
 
@@ -216,19 +196,13 @@ PHAROS_SENDER_PRIVATE_KEY=0x... node signer/send-sponsored.mjs \\
   --payer-data 0x<the 384 voucher bytes>
 ```
 
-Dry by default: it reads the chain, asks the contract's own `preview()`,
-signs locally, decodes the envelope back, and sends nothing. Today the
-honest answer from this payer is a decline named PAUSED, and the tool
-refuses rather than dressing that up. `signer/README.md` has the whole
+Dry by default: it reads the chain, asks the contract's own `preview()`, signs locally, decodes the envelope back, and sends nothing. The policy is live and funded, so the answer depends on the voucher and the epoch, exactly as the receipts below show: a fresh-epoch voucher inside its floor answers ALLOW, a revoked or stale one is refused by name, and the tool refuses to dress a decline up as a send. `signer/README.md` has the whole
 path, including deploying and funding a policy of your own at a cap a
 team can actually fund.
 
 ## Known limits, said plainly
 
-- No own-sponsor receipt exists until a lock above the water level
-  lands. Everything own-sponsor in this repository today is deployed
-  state, labelled simulation, local execution, or a dry run, and the
-  formal prediction file for the evidence run has not been published.
+- The own-sponsor receipts cover the evidence campaign, sized so every boundary is reachable exactly. Campaign 1, the product-sized campaign beside it, is configured and read back to the wei but no sponsored transaction has drawn on it yet, and the Counter allowlist for the separate TargetedSponsor path is still the organizer's Batch #2 call. Neither is claimed as done.
 - The guarantee covers enrolled senders. Floor slots are first-come among
   voucher holders, and the backend controls issuance, so it can reserve
   slots by never issuing beyond the campaign's sender bound. One voucher
@@ -244,9 +218,8 @@ team can actually fund.
 - The water-level product is derived from the organizers' published
   approximations and corroborated by their own 410 PROS lock; the exact
   block parameters are the chain team's to state. A base fee above the
-  signed envelope fee on the day stops the evidence run before signing,
-  by design, and the node's own 0x53 frame gas for a signature-checking
-  `willPay` still has to be measured live.
+  signed envelope fee on the day stops an evidence run before signing,
+  by design, and the node's own 0x53 frame gas for a signature-checking `willPay` is now measured in the receipts below, 56,303 to 133,515 gas across the twelve sponsored steps at a 1 gwei settled fee.
 - A preview ALLOW is not admission: the node still applies the water
   level, the registry cap, and inclusion order, and another transaction
   in the same block can spend a tight surplus first. The floor is the part

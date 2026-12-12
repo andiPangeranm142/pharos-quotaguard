@@ -35,13 +35,13 @@ native 0x53 envelope itself.
 ## FairShare: the campaign path, and the deployed address
 
 FairSharePolicy is deployed on Atlantic at
-`0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD`, source verified, paused with
-0 locked at a 2 gwei registry cap, two campaigns configured: one
+`0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD`, source verified, funded with
+45 PROS locked at a 2 gwei registry cap, two campaigns configured: one
 product-sized by this SDK's own planner (100 users) and one sized so every
-boundary is reachable exactly. It is the contract this entry stands on; the
-earlier QuotaPolicy below stays as predecessor and fallback. No sponsored
-transaction has run through either yet, so a live preview today answers
-PAUSED, honestly.
+boundary is reachable exactly, and proven through its own sponsor in
+fifteen verified steps. It is the contract this entry stands on; the
+earlier QuotaPolicy below stays as predecessor and fallback, paused with
+0 locked.
 
 ```ts
 import { JsonRpcProvider } from "ethers";
@@ -151,8 +151,7 @@ are empty: the policy decision never reads one.
   sponsored transaction also needs a lock that satisfies
   SponsorRegistry admission, which is the registry's to state. Check
   `sdk.state().vault` before promising users anything.
-- Both Atlantic policies are paused with 0 locked while funding is under
-  review, FairShare at a 2 gwei cap with 41 PROS asked and the earlier
-  QuotaPolicy at 20 gwei, so live previews answer PAUSED today. Point a
-  client at your own deployment, as the examples do, and nothing else
-  changes.
+- FairShare is live and funded at a 2 gwei cap, so a live preview answers
+  from real state, voucher and epoch included; the earlier QuotaPolicy
+  stays paused with 0 locked at 20 gwei and answers PAUSED. Point a client
+  at your own deployment, as the examples do, and nothing else changes.

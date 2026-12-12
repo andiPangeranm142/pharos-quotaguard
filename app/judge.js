@@ -214,7 +214,7 @@
         "Honest state first: this is the earlier QuotaPolicy, predecessor and fallback, wired " +
         "to SponsorRegistry with its cap set and paused with a locked balance of " +
         native(vault[0]) + ". The entry stands on FairShare, read live on fairshare.html. " +
-        "No sponsored transaction has run through either policy yet. The LIVE column below " +
+        "No sponsored transaction has run through this earlier policy. The LIVE column below " +
         "is the contract saying exactly that; the SIMULATION column clears the pause slot inside " +
         "a single eth_call so the rules behind it can be judged today. Chain state never changes."));
     }

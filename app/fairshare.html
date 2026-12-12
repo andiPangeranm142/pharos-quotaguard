@@ -52,15 +52,15 @@ could take more than half a surplus bucket.</p>
 <h2>The deployed contract, read live, no wallet</h2>
 <p>FairSharePolicy is on Pharos Atlantic at
 <a href="https://atlantic.pharosscan.xyz/address/0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD">0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD</a>,
-source verified on the explorer, paused with 0 locked at a 2 gwei registry
-cap while the 41 PROS lock is under review. This panel reads it when the
-page loads, in one batched read-only request: pause flag, vault, both
-campaigns and their commitments, the standing of A, B, and C, and the
-contract's own preview() for a real standing voucher. LIVE is real state.
-SIMULATION clears the pause slot inside a single eth_call only, so the
-rules behind the pause can be judged today; chain state never changes and
-no receipt is claimed. No sponsored transaction has run through this
-policy yet, and the panel will say so until one has.</p>
+source verified on the explorer, funded by the organizer with 45 PROS
+locked at a 2 gwei registry cap, unpaused, and proven through its own
+sponsor in fifteen verified steps, predictions written first. This panel
+reads it when the page loads, in one batched read-only request: pause flag,
+vault, both campaigns and their commitments, the standing of A, B, and C,
+and the contract's own preview() for B's fresh-epoch standing voucher.
+LIVE is real state. SIMULATION clears the pause slot inside a single
+eth_call only; chain state never changes and no receipt is claimed for a
+simulation. The receipts themselves are in SUBMISSION_PROOF.md.</p>
 <div id="fairshare-live" data-state="loading"><p class="judge-note">Reading FairShare from Atlantic...</p></div>
 
 <div class="card">

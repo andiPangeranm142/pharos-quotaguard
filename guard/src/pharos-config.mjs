@@ -27,8 +27,9 @@ export const config = {
   //   QuotaPolicy     0x8384f2dCf2FE98a589869c5216DF1AF660b9ac05
   //   Counter         0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d
   //   SponsorRegistry 0x6971878d08a820dcd2ac83a879752788ade4f6c5
-  // Both policies are paused with 0 locked while funding is under review,
-  // FairShare at a 2 gwei cap with 41 PROS asked, so a live check answers PAUSED.
+  // FairShare is live and funded with 45 PROS locked at a 2 gwei cap; the
+  // earlier QuotaPolicy this guard reads stays paused with 0 locked, so a
+  // live check against it answers PAUSED.
   // That is the contract telling the truth, not a guard error.
   quotaPolicyAddress: envAddress(
     "QUOTA_POLICY_ADDRESS",

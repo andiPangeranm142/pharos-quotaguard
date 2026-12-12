@@ -5,10 +5,10 @@
   "configSource": "fairshare-deployment.json",
   "policy": "0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD",
   "campaignId": 2,
-  "checkedAtUnix": 1797012260,
+  "checkedAtUnix": 1797092440,
   "state": {
     "chainId": 688689,
-    "blockNumber": 34434836,
+    "blockNumber": 34504264,
     "gasPriceWei": 10000000000,
     "baseFeePerGasWei": 1000000000,
     "codeBytes": {
@@ -38,13 +38,13 @@
       "bucketCount": 1
     },
     "vaultStatus": {
-      "lockedWei": 0,
+      "lockedWei": 45000000000000000000,
       "maxGasPriceWei": 2000000000,
       "pendingExitWei": 0,
       "exitReadyBlock": 0,
       "withdrawDelayBlocks": 256
     },
-    "registryLockedWei": 0,
+    "registryLockedWei": 45000000000000000000,
     "registryCapWei": 2000000000,
     "withdrawal": {
       "amountWei": 0,
@@ -104,9 +104,7 @@
     }
   },
   "preflightProblems": [],
-  "broadcastBlockersRightNow": [
-    "locked 0.0 PROS is below the 40.2 PROS safety floor (water level 40 PROS at the 2 gwei cap, 41 requested)"
-  ],
+  "broadcastBlockersRightNow": [],
   "waterLevelWei": 40000000000000000000,
   "minLockedWei": 40200000000000000000,
   "evidenceCampaign": {
@@ -398,7 +396,7 @@
       "note": "A fresh standing voucher, a refilled floor, B enrolled again. The system is left usable, not spent for the proof."
     }
   ],
-  "predictionsFile": null,
+  "predictionsFile": "live-evidence/fairshare-predictions.json",
   "costTable": [
     {
       "id": "F0",

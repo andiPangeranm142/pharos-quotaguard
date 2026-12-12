@@ -3,10 +3,10 @@
 **FairShare is the run this entry asks for.**
 [`FAIRSHARE_RUNBOOK.md`](FAIRSHARE_RUNBOOK.md) is the fifteen-step plan for
 the deployed FairSharePolicy at
-`0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD`, paused with 0 locked at a
-2 gwei cap, 41 PROS asked, predictions published before the first
-transaction, dry-run clean against that address with exactly one blocker,
-the lock. Start there.
+`0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD`, funded by the organizer with
+45 PROS locked at a 2 gwei cap, predictions published before the first
+transaction, fifteen steps complete and verified, final locked balance
+44.999204033 PROS. Start there.
 
 This file is the earlier QuotaPolicy's runbook, kept whole because the
 fallback is a real path: one ordered run that proves that contract through
@@ -15,7 +15,8 @@ rather fund the policy already read, about 410 PROS at its 20 gwei cap. The
 runner is `quotaguard_live_evidence.py`, standard library Python, and its
 default mode sends nothing. The two plans never share a state file, a
 prediction file, or a campaign, and no receipt ever moves from one contract
-to the other. No sponsored transaction has run through either yet.
+to the other. FairShare's fifteen receipts are complete; no sponsored
+transaction has run through this predecessor.
 
 ```bash
 python3 live-evidence/quotaguard_live_evidence.py   # dry run, read-only RPC only

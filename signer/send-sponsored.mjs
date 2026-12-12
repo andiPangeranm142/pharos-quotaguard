@@ -49,8 +49,9 @@
 //     --data 0x5c36b186 --gas-limit 250000 --max-fee-gwei 1.2 \
 //     --payer-data 0x<the 384 voucher bytes>
 // The earlier QuotaPolicy at 0x8384f2dCf2FE98a589869c5216DF1AF660b9ac05
-// takes the same command without --payer-data. Both are paused with 0
-// locked today, so a dry run refuses by name rather than pretending.
+// takes the same command without --payer-data, and stays paused with 0
+// locked as predecessor and fallback. FairShare is live and funded, so its
+// dry run answers from real state, voucher and epoch included.
 // Add --broadcast only when the dry run says ALLOW and you mean it.
 
 import { ethers } from 'ethers';

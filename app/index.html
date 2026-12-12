@@ -56,21 +56,22 @@ signs and never asks for a key: a browser wallet cannot sign a raw 0x53
 digest through the standard provider API.</p>
 <p>Honest current state: this earlier policy is wired to SponsorRegistry
 with its 20 gwei cap set, paused with a locked balance of 0. The funding
-ask now stands on FairShare at a 2 gwei cap, 41 PROS instead of about 410;
-this contract stays as the fallback the organizer has already read. Until
-a lock lands somewhere, the contract answers PAUSED, and this page shows
-exactly that instead of pretending a send is possible.</p>
+entry stands on FairShare at a 2 gwei cap, funded with 45 PROS locked and
+proven through its own sponsor; this contract stays as the fallback the
+organizer has already read, paused, answering PAUSED, and this page shows
+exactly that instead of pretending a send is possible through it.</p>
 
 <p><strong>FairShare is the contract this entry stands on:</strong>
 <a href="./fairshare.html">nobody starves</a>, deployed on Atlantic at
-0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD, source verified, paused with
-0 locked at a 2 gwei registry cap, two campaigns configured. One backend
+0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD, source verified, funded with
+45 PROS locked at a 2 gwei registry cap, two campaigns configured, fifteen
+evidence steps verified. One backend
 signature gives a user a guaranteed floor of a scarce campaign gas budget,
 with a shared surplus on top. That page reads the deployed contract live,
 no wallet, beside a labelled slider simulation. The contract read live
 below is the earlier QuotaPolicy, kept deployed and paused as the
-predecessor and fallback. No sponsored transaction has run through either
-policy yet.</p>
+predecessor and fallback. No sponsored transaction has run through this
+earlier policy.</p>
 
 <h2>Judge view: the whole policy, no wallet</h2>
 <p>Read from Atlantic when this page loads, in one batched read-only

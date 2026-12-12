@@ -280,9 +280,10 @@ export interface FairShareVerdict {
   context: PaymentContext;
 }
 
-/** The deployed FairSharePolicy on Atlantic, paused with 0 locked at its
- *  deployment read-back, two campaigns configured. Pass your own address
- *  for a deployment of your own; nothing else changes. */
+/** The deployed FairSharePolicy on Atlantic, funded with 45 PROS locked
+ *  at a 2 gwei cap, two campaigns configured, fifteen evidence steps
+ *  verified. Pass your own address for a deployment of your own; nothing
+ *  else changes. */
 export const ATLANTIC_FAIR_SHARE = ATLANTIC.fairSharePolicy;
 
 export class FairShareClient {

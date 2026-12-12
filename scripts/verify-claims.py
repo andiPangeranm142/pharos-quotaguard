@@ -282,7 +282,9 @@ def main():
     c.check("Foundry test functions in this tree", tests, 69)
     c.check("stateful invariants in this tree", invariants, 5)
     c.check("README stands on FairShare and names the fallback honestly",
-            FAIRSHARE in readme and "fallback" in readme and "No sponsored" in readme, True)
+            FAIRSHARE in readme and "fallback" in readme
+            and "45 PROS locked" in readme
+            and "fifteen" in readme, True)
 
     c.finish("VERIFY CLAIMS")
 

@@ -286,6 +286,6 @@ checked before the next step.
 | --- | --- | --- |
 | Deploy script lands the exact configuration | Asserted from chain state, every CI run | Your step 4 read-back; this repository's records are `deployments/atlantic-2026-12-12.json` for FairShare and `deployments/atlantic-2026-12-11.json` for this policy |
 | Registry cap set before any lock | Asserted against the mock | Asserted live by `scripts/verify-claims.py` for this deployment |
-| preview() ALLOW and reason-coded DENYs | Your contract, unpaused, after a local lock | Yours after step 6; both deployments are still paused with 0 locked, so their boundaries run in labelled simulation in `scripts/preview-fairshare-live.py` and `scripts/preview-live.py` |
+| preview() ALLOW and reason-coded DENYs | Your contract, unpaused, after a local lock | Yours after step 6; FairShare is live and funded with its boundaries on chain and in labelled simulation in `scripts/preview-fairshare-live.py`; the predecessor stays paused with 0 locked, its boundaries in `scripts/preview-live.py` |
 | Full exit cycle | Executed: exit, 256 blocks, claim, zero read back | Tested against a mock that enforces the registry rules; not executed live here, because there is no lock to exit yet |
 | Native 0x53 sponsored receipt | Impossible on Anvil, stated in the output | Scripted and dry-run in `live-evidence/`; receipts wait on the organizer lock |

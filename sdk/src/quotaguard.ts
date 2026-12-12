@@ -26,9 +26,9 @@ export const ATLANTIC = {
   rpcUrl: "https://atlantic.dplabs-internal.com",
   explorer: "https://atlantic.pharosscan.xyz",
   sponsorRegistry: "0x6971878d08a820dcd2ac83a879752788ade4f6c5",
-  // The contract this entry stands on, and the earlier policy kept as
-  // predecessor and fallback. Both paused, both 0 locked at their
-  // deployment read-backs; read the vault before promising anything.
+  // The contract this entry stands on, live and funded, and the earlier
+  // policy kept as predecessor and fallback, paused with 0 locked. Read
+  // the vault before promising anything.
   fairSharePolicy: "0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD",
   quotaPolicy: "0x8384f2dCf2FE98a589869c5216DF1AF660b9ac05",
   counter: "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",

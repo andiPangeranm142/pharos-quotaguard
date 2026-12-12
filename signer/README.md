@@ -34,11 +34,12 @@ back field for field with the sender recovered from the signature, prints
 a JSON report, and sends nothing. Signed raw bytes appear only with
 `--show-raw`, because a signed transaction is a bearer object.
 
-That is FairSharePolicy, the contract this entry stands on, and today that
-exact command refuses, correctly: it is paused with 0 locked at a 2 gwei
-registry cap while the 41 PROS lock is under review, so the contract
-declines with the reason PAUSED and the tool will not dress that up as a
-send. The earlier QuotaPolicy at
+That is FairSharePolicy, the contract this entry stands on, live and
+funded with 45 PROS locked at a 2 gwei registry cap, so the answer depends
+on the voucher and the epoch exactly as the fifteen evidence receipts show:
+inside its floor in the current epoch it answers ALLOW with the split
+named, and a revoked or stale voucher is refused by name rather than
+dressed up as a send. The earlier QuotaPolicy at
 `0x8384f2dCf2FE98a589869c5216DF1AF660b9ac05` takes the same command without
 `--payer-data`, 200,000 gas, and a rule for your account instead of a
 voucher; it is paused with 0 locked too, kept as predecessor and fallback.
@@ -111,7 +112,9 @@ six and ten words, the shape is read from the answer itself, and an
 unknown shape refuses instead of being guessed at. The same envelope
 without its voucher declines as VOUCHER_MALFORMED.
 
-Not proven here: an admissible Atlantic broadcast. Anvil does not
+Proven on Atlantic by the evidence run, not by this tool alone: fifteen
+steps through FairShare as payer, predictions first. Not proven here: an
+admissible Atlantic broadcast from this CLI. Anvil does not
 implement the Pharos 0x53 type, so the broadcast test asserts the node
 rejection is surfaced exactly and no receipt is claimed. Admission on
 Atlantic also depends on the node-side water level, which no contract

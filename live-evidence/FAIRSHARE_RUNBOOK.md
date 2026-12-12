@@ -1,16 +1,21 @@
 # FairShare live evidence runbook
 
 One ordered run that proves QuotaGuard FairShare through its own sponsor on
-Pharos Atlantic (chain 688689), once the lock is in place. The policy is
-deployed at `0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD`, source verified,
-paused with 0 locked at a 2 gwei registry cap, campaign 1 product-sized and
-campaign 2 sized from this runner's own `--campaign-params`
-(`deployments/atlantic-2026-12-12.json`). The dry run against that address
-at block 34,434,836 found no preflight problem, all twelve sponsored cases
-exact in labelled simulation, live previews all PAUSED, and exactly one
-broadcast blocker, the lock. No sponsored transaction has run, and the
-formal prediction file has not been published; it is written fresh before
-an approved broadcast. The runner is `fairshare_live_evidence.py`, standard library
+Pharos Atlantic (chain 688689). The run is complete. The policy is deployed
+at `0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD`, source verified, funded by
+the organizer with 45 PROS locked at a 2 gwei registry cap in
+`0x3d828efc82c135e14e3ee8a6a9ea00a328b6071aec3ad9e244b5b9d87312cff0`
+(block 34503342), campaign 1 product-sized and campaign 2 sized from this
+runner's own `--campaign-params` (`deployments/atlantic-2026-12-12.json`).
+The fresh dry run against the funded address found no preflight problem and
+no broadcast blocker, all twelve sponsored cases exact in labelled
+simulation. Predictions were written to `fairshare-predictions.json` before
+F0, fifteen steps ran one at a time with every receipt checked before the
+next, and the final read-back at block 34,504,974 is not paused, locked
+44.999204033 PROS, epoch 2, B enrolled on half a fresh floor, Counter 7.
+The record is `fairshare-evidence-live.json`. This file remains the runbook
+the run followed, and the recovery list below is the one that stood behind
+it. The runner is `fairshare_live_evidence.py`, standard library
 Python, and its default mode sends nothing. The QuotaPolicy run beside it
 keeps its own runner and its own runbook; the two plans never share a state
 file, a prediction file, or a campaign.
@@ -341,12 +346,14 @@ is recovered from its receipt with fifteen sends for fifteen steps, a
 mismatch refused, and a lost F9 refused without the flag and then re-signed
 to the identical hash.
 
-What local proof cannot give: the node's own 0x53 frame gas for a
-signature-checking `willPay`, admission behaviour at a 1.2 gwei signed fee
-under a 2 gwei cap, and receipt field shapes for this policy. The live
-preview before every step, wide gas margins, and the stop-on-surprise order
-bound any of those to one step with everything saved. No sponsored receipt
-is claimed anywhere in this file.
+What local proof could not give, the live run then measured: the node's
+own 0x53 frame gas for a signature-checking `willPay` (56,303 to 133,515
+gas across the twelve sponsored steps), admission at a 1.2 gwei signed fee
+under a 2 gwei cap, and receipt field shapes for this policy, payer
+reported on transaction and receipt alike. The live preview before every
+step, wide gas margins, and the stop-on-surprise order bounded any of
+those to one step with everything saved. The receipts are in
+`fairshare-evidence-live.json` and `SUBMISSION_PROOF.md`.
 
 ## Remaining risks
 

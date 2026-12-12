@@ -3,15 +3,15 @@
 // One batched read-only JSON-RPC request at page load, because the public
 // RPC is rate limited: pause flag, registry vault, both campaigns with
 // their commitments, the standing of A, B, and C in the evidence campaign,
-// and the contract's own preview() for A's real standing voucher. No rule
+// and the contract's own preview() for B's fresh-epoch standing voucher. No rule
 // is reimplemented in JavaScript, nothing is cached, and if the RPC does
 // not answer the panel says so and offers a retry instead of showing
 // numbers it does not have.
 //
 // Two kinds of preview, labelled so they can never be confused:
-//   LIVE        eth_call against real state. While the policy is paused
-//               with 0 locked that answer is PAUSED, and the panel shows
-//               exactly that.
+//   LIVE        eth_call against real state. The policy is live and
+//               funded, so that answer comes from the current epoch,
+//               enrollment, and remaining floor, exactly as shown.
 //   SIMULATION  the same eth_call with the pause slot cleared inside that
 //               single call only. Chain state never changes, no
 //               transaction exists, and no receipt is claimed. The full
@@ -30,11 +30,11 @@
     { label: "B", address: "0xF1C34f4df48bB3AB8042c82EB1Da99878790CeBa" },
     { label: "C", address: "0x25ABFC5767Fd6985460e1E627da3Afe282CFbE4d" },
   ];
-  // A's standing evidence voucher: 384 public, sender-bound bytes from
+  // B's fresh-epoch standing voucher: 384 public, sender-bound bytes from
   // live-evidence/fairshare-deployment.json. A voucher is not a key; it
   // sponsors one sender, one target, one selector, inside amounts the
   // campaign fixed on chain.
-  var VOUCHER_A = "0x0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000ec7c73f62887d5945e03aa657f379897a43c22e70000000000000000000000003744bbab9ca9c3aa6d365468f3b9e6e64901ba5d5c36b1860000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000493e000000000000000000000000000000000000000000000000000000000773594006d9652f24d4d794e60d8b13e5b12d0b9a3000f7038f0c9e1d4285fa460c0227d0bb5691c98b3413f477d8c53f8b4f897ca07d6591c36f632c5e885a015d20eb2000000000000000000000000000000000000000000000000000000000000001b";
+  var VOUCHER_B = "0x0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000f1c34f4df48bb3ab8042c82eb1da99878790ceba0000000000000000000000003744bbab9ca9c3aa6d365468f3b9e6e64901ba5d5c36b1860000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000493e000000000000000000000000000000000000000000000000000000000773594000cc1632d0086c3384c525c00f9cb62b7b093e12965074b734703f5a7d86884c35fa2e8231abfeab3d52db9745de862159a19544a27d8faab36a4f183741e1bbf000000000000000000000000000000000000000000000000000000000000001b";
   var SEL = {
     paused: "0x5c975abb", vaultStatus: "0x24a8166e", campaignCount: "0x7274e30d",
     campaigns: "0x141961bc", commitment: "0x43fe1864", usageOf: "0x488c3f47",
@@ -60,9 +60,9 @@
   function previewData() {
     var callElem = addrWord(COUNTER) + word(0) + word(0x60) + tail("0x5c36b186");
     var calls = word(1) + word(0x20) + callElem;
-    var payer = tail(VOUCHER_A);
+    var payer = tail(VOUCHER_B);
     var head = 8 * 32;
-    return SEL.preview + word(0x20) + word(CHAIN_ID) + addrWord(SENDERS[0].address) +
+    return SEL.preview + word(0x20) + word(CHAIN_ID) + addrWord(SENDERS[1].address) +
       word(0) + word(250000) + word(1200000000) + word(0) + word(head) +
       word(head + calls.length / 2) + calls + payer;
   }
@@ -119,8 +119,8 @@
     SENDERS.forEach(function (s) {
       view("usage" + s.label, POLICY, SEL.usageOf + word(2) + addrWord(s.address));
     });
-    add("live", "eth_call", [{ from: SENDERS[0].address, to: POLICY, data: previewData() }, "latest"]);
-    add("sim", "eth_call", [{ from: SENDERS[0].address, to: POLICY, data: previewData() }, "latest", UNPAUSED]);
+    add("live", "eth_call", [{ from: SENDERS[1].address, to: POLICY, data: previewData() }, "latest"]);
+    add("sim", "eth_call", [{ from: SENDERS[1].address, to: POLICY, data: previewData() }, "latest", UNPAUSED]);
     return list;
   }
 
@@ -177,14 +177,17 @@
       ints(d.campaignCount)[0].toString() + " campaigns against the verified Counter " +
       "(count " + ints(d.count)[0].toString() + "). Source verified on the explorer."));
     root.appendChild(who);
-    if (paused) {
-      root.appendChild(el("p", "judge-honest",
-        "Honest state first: the locked balance is " + native(vault[0]) +
-        " and no sponsored transaction has run through this policy yet. The priced ask is " +
-        "41 PROS through lockFor at the 2 gwei cap. LIVE below is the contract saying " +
-        "exactly that; SIMULATION clears the pause slot inside a single eth_call so the " +
-        "voucher rules behind it can be judged today. Chain state never changes."));
-    }
+    root.appendChild(el("p", "judge-honest",
+      paused
+        ? "Honest state first: the policy is paused with " + native(vault[0]) +
+          " locked. LIVE below is the contract saying exactly that; SIMULATION clears " +
+          "the pause slot inside a single eth_call. Chain state never changes."
+        : "Funded by the organizer with 45 PROS locked at a 2 gwei cap and proven " +
+          "through its own sponsor in fifteen verified steps, predictions written " +
+          "first; the locked balance above is what remains after exactly " +
+          "795,967,000,000,000 wei of sponsor fees. LIVE below is the contract " +
+          "answering from current state; SIMULATION clears the pause slot inside " +
+          "a single eth_call only. The receipts are in SUBMISSION_PROOF.md."));
     root.appendChild(campaignLine(1, d));
     root.appendChild(campaignLine(2, d));
     SENDERS.forEach(function (s) {
@@ -199,14 +202,15 @@
     });
     var live = decodePreview(d.live), sim = decodePreview(d.sim);
     var line = el("p");
-    line.appendChild(el("strong", null, "A's standing voucher, ping(), 250,000 gas at 1.2 gwei. LIVE: "));
+    line.appendChild(el("strong", null, "B's fresh-epoch standing voucher, ping(), 250,000 gas at 1.2 gwei. LIVE: "));
     line.appendChild(verdict(live));
     line.appendChild(document.createTextNode("  SIMULATION, pause cleared in eth_call only: "));
     line.appendChild(verdict(sim));
-    if (sim.allowed) {
+    var shown = live.allowed ? live : sim;
+    if (shown.allowed) {
       line.appendChild(document.createTextNode(
-        " worst case " + native(sim.upfront) + ", " + native(sim.fromFloor) +
-        " from the guaranteed floor and " + native(sim.fromSurplus) + " from surplus. " +
+        " worst case " + native(shown.upfront) + ", " + native(shown.fromFloor) +
+        " from the guaranteed floor and " + native(shown.fromSurplus) + " from surplus. " +
         "One backend signature, no onboarding transaction, and the same bytes stand for the epoch."));
     }
     root.appendChild(line);

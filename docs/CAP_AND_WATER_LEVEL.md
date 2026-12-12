@@ -116,13 +116,15 @@ amounts under it, which is what the SDK planner does.
 - **Cap 1 gwei only if 20 PROS is a hard ceiling**, and accept that a
   base-fee move stops sponsorship until the cap and the lock both rise.
 - **FairShare on Atlantic, the contract this entry stands on: 2 gwei cap
-  already set on chain, 41 PROS requested through `lockFor`** for
-  `0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD`. 40 PROS of level, 1 PROS of
-  buffer at the organizers' own 2.5 percent margin, campaigns already
-  configured under that cap, paused with 0 locked until the lock lands.
-  The runner refuses to start below 40.2 PROS, so a lock between 40 and
-  40.2 would need the exact water level from the chain team first; 41
-  keeps that theoretical.
+  set on chain before any lock, 41 PROS requested through `lockFor`, 45
+  PROS locked by the organizer** for
+  `0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD`. 40 PROS of level, the ask
+  carried 1 PROS of buffer at the organizers' own 2.5 percent margin, and
+  the lock that landed carries 5. The fifteen-step evidence run then drew
+  exactly 795,967,000,000,000 wei of sponsor fees, leaving 44.999204033
+  PROS locked. The runner refuses to start below 40.2 PROS, so a lock
+  between 40 and 40.2 would have needed the exact water level from the
+  chain team first; 45 keeps that theoretical.
 - **The earlier QuotaPolicy: 20 gwei, about 410 PROS if the organizer
   would rather fund the contract already read**, the same sizing as
   ChallengeSponsor, because its scripted twelve-step evidence run signs up
