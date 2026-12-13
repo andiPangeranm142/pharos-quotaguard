@@ -83,7 +83,11 @@ external loading tags in either page, every local file either page
 names present, all seven files served with HTTP 200 from a local static
 server, and the vendored bundle loads and exposes
 `Contract` and `BrowserProvider` with `ping()` hashing to `0x5c36b186`.
-What that does not prove, said plainly: no public host has served this
-copy yet, and a reviewer's browser on a reviewer's network is the only
-real test of RPC reachability from outside. The page is built to fail
-honestly in that case rather than silently.
+That exact folder is the public copy at
+https://andipangeranm142.github.io/pharos-quotaguard/ with the
+FairShare page at
+https://andipangeranm142.github.io/pharos-quotaguard/fairshare.html,
+served over HTTPS with every file answering HTTP 200. A reviewer's
+browser on a reviewer's network is still the real test of RPC
+reachability from outside, and the page is built to fail honestly in
+that case rather than silently.
