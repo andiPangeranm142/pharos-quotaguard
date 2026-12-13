@@ -146,6 +146,19 @@ are empty: the policy decision never reads one.
 
 ## Limits, stated plainly
 
+Trust limits, the same three the main README states. A campaign signer can
+call `advanceCampaignEpoch` itself, so a commitment is a per-epoch ceiling,
+not a campaign total: a leaked signer can spend it, advance the epoch, and
+repeat, and on the Atlantic deployment one signer serves both campaigns, so
+a leaked key reaches both. The owner is fully custodial over organizer
+funds, since exit and sweep are owner-only and claim proceeds go to the
+owner whoever funded through `lockFor`, so the security of the lock is the
+security of one owner key. The floor guarantee is accounting, not
+solvability: `willPay` reserves inside the per-epoch commitment without
+reading the locked balance, so solvency holds only while the operator sums
+every campaign and every epoch the signer may open against that balance,
+with `campaignCommitment` publishing the per-epoch worst case to sum from.
+
 - No signing, no broadcast, no key handling, by design.
 - `preview()` is the policy's answer, not the registry's. A real
   sponsored transaction also needs a lock that satisfies

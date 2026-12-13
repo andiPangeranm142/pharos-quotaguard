@@ -20,7 +20,9 @@
 #      with chain ID 688689 (the Atlantic
 #      chain ID), deploys a mock SponsorRegistry, then QuotaPolicy and
 #      Counter through script/Deploy.s.sol (UNPAUSE=true locally only;
-#      the live deployment stays paused until the registry lock lands)
+#      the live predecessor QuotaPolicy stays paused with 0 locked as the
+#      fallback, FairShare in front is funded and unpaused, and this
+#      offline run touches neither)
 #   5. Runs the Preflight Guard five ways: ALLOW, DENY (unlisted
 #      sender), DENY (gas cap), DENY (selector), plus the gas-estimation
 #      path (no --gas-limit)

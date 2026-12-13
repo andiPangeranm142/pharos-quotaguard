@@ -329,8 +329,8 @@ keys anywhere in the tree are labelled local test dummies, the campaign
 backend key lives outside it, and `signer/` reads a reviewer's own key from
 their own environment.
 
-**The contract this entry asks to have judged and funded is FairSharePolicy
-at `{args.policy}`**, deployed and configured on Atlantic, source verified
+**The contract this entry asks to have judged, and it is funded, is
+FairSharePolicy at `{args.policy}`**, deployed and configured on Atlantic, source verified
 on the explorer, {standing} The earlier QuotaPolicy at `{args.earlier_policy}`
 stays deployed and paused as the predecessor and fallback, with its own
 record, rules, and scripted run. One entry, one contract in front, and no
@@ -496,12 +496,24 @@ team can actually fund.
   names one target and one selector, so a multi-function app signs one
   voucher per function per epoch. Buckets can be uneven for surplus, which
   never touches the floor.
-- A leaked campaign signer can admit up to the sender bound and spend that
-  campaign's commitment, no more. It cannot raise a budget, touch another
-  campaign, pause, or move locked funds. Registry solvency is not rechecked
-  inside `willPay`, for the reason written in the contract, and
-  `campaignCommitment` publishes the exact worst case so a lock is sized
-  against a number.
+- Signer trust runs wider than one epoch. The campaign signer can call
+  `advanceCampaignEpoch` itself, so the commitment is a per-epoch ceiling,
+  not a campaign total. A leaked signer can admit up to the sender bound,
+  spend the commitment, advance the epoch, and repeat, and on this
+  deployment one signer serves both campaigns, so a leaked key reaches
+  both. It cannot resize a campaign, pause the contract, or move locked
+  funds directly. The two commitments total 0.2145 PROS per epoch against
+  44.999204033 PROS locked, so draining the lock at full commitment every
+  epoch would take about 210 epochs, every advance and reservation visible
+  on chain. That is a detection window, not a hard total cap. The owner is
+  fully custodial over organizer funds: exit and sweep are owner-only, and
+  claim proceeds go to the owner whoever funded through `lockFor`, so the
+  security of the 45 PROS lock is the security of one owner key. The floor
+  guarantee is accounting, not solvability. `willPay` does not read the
+  locked balance; it reserves inside the per-epoch commitment and nothing
+  more. Solvency holds only while the operator sums every campaign and
+  every epoch the signer may open against the locked balance, with
+  `campaignCommitment` publishing the per-epoch worst case to sum from.
 - The water-level product is derived from the organizers' published
   approximations and corroborated by their own 410 PROS lock; the exact
   block parameters are the chain team's to state. A base fee above the

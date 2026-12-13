@@ -139,6 +139,12 @@ could take more than half a surplus bucket.</p>
   straddle floor and surplus exactly, and the no-starvation property is an
   invariant checked after every step of a stateful campaign, not a sentence
   in a README.</p>
+  <p>Trust limits in one line: a leaked campaign signer can spend a
+  per-epoch commitment, call advanceCampaignEpoch, and repeat across both
+  campaigns it serves on this deployment, the owner is fully custodial over
+  organizer funds, and the floor guarantee is accounting rather than
+  solvability because willPay reserves inside the commitment without
+  reading the locked balance.</p>
   <p class="muted">Run it: <code>forge test --match-contract FairShare</code>,
   <code>python3 scripts/check-determinism-fairshare.py</code>,
   <code>python3 scripts/preview-fairshare-live.py</code> for the deployed

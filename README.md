@@ -278,14 +278,17 @@ thing no row claims is stated at the end, plainly.
 ## What this is, against the starter template
 
 The kit template is also called QuotaGuard, so the difference belongs
-up front rather than in a footnote.
+up front rather than in a footnote. The table describes the predecessor
+QuotaPolicy, the fallback beside FairShare. FairShare, the contract in
+front, advances campaign epochs by owner or campaign signer, as the
+honest limits above state.
 
 | Dimension | Starter template starting point | This contract |
 | --- | --- | --- |
 | Quota shape | One grant to build from | A separate worst-case budget and transaction count for every sender, reserved in the sender's own slots so different senders stay parallel |
 | Call surface | One target, one selector | Multiple targets, each with its own selector list, single-call and zero-value enforced |
 | Per-transaction limits | Left to the builder | Gas cap and worst-case fee cap, overflow-safe, inclusive at equality |
-| Time | Left to the builder | No clock anywhere in the decision. Owner-advanced epochs with lazy per-sender reset, proven at opcode level by `scripts/check-determinism.py` |
+| Time | Left to the builder | No clock anywhere in the decision. Owner-advanced epochs in this predecessor QuotaPolicy, owner-or-signer campaign epochs in FairShare, lazy per-sender reset in both, proven at opcode level by `scripts/check-determinism.py` |
 | Declines | A refusal | `false` with one of 16 reason codes through `preview()`, sharing a single decision function with `willPay`, so the dry answer and the live answer cannot drift |
 | Funds | Registry wiring to complete | The whole lifecycle in the contract: cap, `fundAndLock`, status, exact full exit, delayed claim, sweep, payable receive. Nothing can be trapped |
 | Operations | Contract only | Guard, monitor, app, scripted live evidence with per-receipt verification, claim and boundary scripts, CI from a bare clone |

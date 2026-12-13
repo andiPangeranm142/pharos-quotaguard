@@ -4,7 +4,7 @@
     python3 scripts/verify-claims.py
 
 Read-only, standard library only, no key. It reads FairSharePolicy (the
-contract this entry asks to have judged and funded), the earlier
+contract this entry asks to have judged, and it is funded), the earlier
 QuotaPolicy beside it, SponsorRegistry, and the Counter fresh from
 Atlantic, refetches every deployment and configuration receipt named in
 deployments/atlantic-2026-12-12.json and deployments/atlantic-2026-12-11.json,
