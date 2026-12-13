@@ -3,14 +3,22 @@
 
 Run `forge build --build-info --force` first. The script disassembles the
 deployed runtime, decodes solc's source map, and rejects any clock, block,
-balance, gas-environment, or external-call opcode whose originating source
-range lies in willPay, preview, or their internal decision helpers. It also
-checks that clock/block opcodes are absent from the whole runtime.
+balance, gas-environment, chain-id, transient-storage, return-data, or
+external-call opcode whose originating source range lies in willPay,
+preview, or their internal decision helpers. It also checks that
+clock/block opcodes are absent from the whole runtime.
 Admin-only registry calls and native sweeps are intentionally outside the
 decision path and are reported separately.
+
+Stale build info is rejected before any opcode is judged: every src/
+source embedded in the build info must hash-identically match the file on
+disk, and the deployed bytecode in the build info must match the compiled
+artifact in out/. A build info left over from an older source tree proves
+nothing about the current one, so it fails instead of passing quietly.
 """
 
 import glob
+import hashlib
 import json
 import re
 import sys
@@ -20,11 +28,13 @@ ROOT = Path(__file__).resolve().parent.parent
 DECISION_FUNCTIONS = ["willPay", "preview", "_evaluate", "_decline", "_currentUsage"]
 FORBIDDEN = {
     0x31: "BALANCE", 0x32: "ORIGIN", 0x3A: "GASPRICE",
-    0x3B: "EXTCODESIZE", 0x3C: "EXTCODECOPY", 0x3F: "EXTCODEHASH",
+    0x3B: "EXTCODESIZE", 0x3C: "EXTCODECOPY", 0x3D: "RETURNDATASIZE",
+    0x3E: "RETURNDATACOPY", 0x3F: "EXTCODEHASH",
     0x40: "BLOCKHASH", 0x41: "COINBASE", 0x42: "TIMESTAMP",
     0x43: "NUMBER", 0x44: "PREVRANDAO", 0x45: "GASLIMIT",
-    0x47: "SELFBALANCE", 0x48: "BASEFEE", 0x49: "BLOBHASH",
-    0x4A: "BLOBBASEFEE", 0x5A: "GAS", 0xF0: "CREATE",
+    0x46: "CHAINID", 0x47: "SELFBALANCE", 0x48: "BASEFEE",
+    0x49: "BLOBHASH", 0x4A: "BLOBBASEFEE", 0x5A: "GAS",
+    0x5C: "TLOAD", 0x5D: "TSTORE", 0xF0: "CREATE",
     0xF1: "CALL", 0xF2: "CALLCODE", 0xF4: "DELEGATECALL",
     0xF5: "CREATE2", 0xFA: "STATICCALL", 0xFF: "SELFDESTRUCT",
 }
@@ -69,8 +79,56 @@ def decode_source_map(raw: str):
     return entries
 
 
+def stale_problems(build, source_path: str, contract_name: str, deployed_object: str):
+    """Reasons this build info does not describe the current source tree.
+
+    Only src/ sources are hash-compared: Foundry rewrites test and script
+    sources in the build-info input (its deploy-helper preprocessing), so
+    those embedded copies legitimately differ from disk even in a fresh
+    build, while the contract sources under src/ are embedded verbatim.
+    The artifact comparison then ties the judged bytecode to the compiled
+    output a reviewer would deploy or verify.
+    """
+    problems = []
+    input_sources = build.get("input", {}).get("sources", {})
+    if source_path not in input_sources:
+        problems.append(f"{source_path} is absent from the build-info input sources")
+    checked = 0
+    for path, entry in sorted(input_sources.items()):
+        if not path.startswith("src/") or ".." in Path(path).parts:
+            continue
+        content = entry.get("content") if isinstance(entry, dict) else None
+        disk_path = ROOT / path
+        if content is None:
+            problems.append(f"{path}: build info embeds no source content to verify")
+        elif not disk_path.is_file():
+            problems.append(f"{path}: in build info but missing on disk")
+        elif hashlib.sha256(content.encode()).digest() != hashlib.sha256(
+            disk_path.read_bytes()
+        ).digest():
+            problems.append(f"{path}: build-info source hash differs from disk source hash")
+        else:
+            checked += 1
+    if checked == 0 and not problems:
+        problems.append("no src/ source in the build info could be hash-verified")
+    artifact_path = ROOT / "out" / Path(source_path).name / f"{contract_name}.json"
+    try:
+        artifact = json.loads(artifact_path.read_text())
+        artifact_object = artifact["deployedBytecode"]["object"]
+    except (OSError, json.JSONDecodeError, KeyError, TypeError):
+        problems.append(f"{artifact_path.relative_to(ROOT)}: missing or unreadable artifact")
+    else:
+        if artifact_object.removeprefix("0x") != deployed_object.removeprefix("0x"):
+            problems.append(
+                f"{artifact_path.relative_to(ROOT)}: artifact deployedBytecode "
+                "differs from build-info deployedBytecode"
+            )
+    return problems, checked
+
+
 def main() -> int:
     source_path = "src/QuotaPolicy.sol"
+    contract_name = "QuotaPolicy"
     builds = sorted(
         glob.glob(str(ROOT / "out/build-info/*.json")),
         key=lambda f: Path(f).stat().st_mtime,
@@ -90,8 +148,24 @@ def main() -> int:
         return 2
     source = (ROOT / source_path).read_text()
     source_id = build["output"]["sources"][source_path]["id"]
-    contract = build["output"]["contracts"][source_path]["QuotaPolicy"]
+    contract = build["output"]["contracts"][source_path][contract_name]
     deployed = contract["evm"]["deployedBytecode"]
+    problems, checked_sources = stale_problems(
+        build, source_path, contract_name, deployed["object"]
+    )
+    if problems:
+        print("STALE BUILD INFO REJECTED:", file=sys.stderr)
+        for problem in problems:
+            print(f"  {problem}", file=sys.stderr)
+        print(
+            "run forge build --build-info --force, then re-run this check",
+            file=sys.stderr,
+        )
+        return 2
+    print(
+        f"build-info freshness: {checked_sources} src/ source(s) hash-match disk, "
+        "artifact deployedBytecode matches build info"
+    )
     code = bytes.fromhex(deployed["object"].removeprefix("0x"))
     mappings = decode_source_map(deployed["sourceMap"])
     # solc's source map covers executable instructions only; bytes after it

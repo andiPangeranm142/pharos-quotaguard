@@ -42,8 +42,19 @@ chain, gas cap, and worst-case fee cap as constructor arguments, set the
 registry cap before any lock, create the campaigns from the planner's
 numbers rather than by hand, read every amount and commitment back, issue
 vouchers with the SDK `issueVoucher` from a backend key separate from the
-owner, lock second, unpause last. The rest of this page is the earlier
-QuotaPolicy in full, because its allowlist shape is still the right tool for
+owner, lock second, unpause last. Three trust boundaries belong in that
+setup, stated plainly. The campaign signer can advance a campaign epoch
+without the owner, so a campaign commitment bounds reservations per epoch,
+not a lifetime total across epochs. The owner is custodial over locked
+funds: exit and sweep are owner calls, and claim proceeds go to the owner
+even when another account funded the payer through `lockFor`. The floor is
+accounting, not a solvency proof: `willPay` does not read the locked
+balance, so the operator must sum commitments across every campaign and
+every epoch that may run and keep that total inside the lock. FairShare on
+Atlantic was funded with 45 PROS, is unpaused, and ended its fifteen-step
+evidence run at epoch 2 with 44.999204033 PROS locked and Counter at 7.
+The rest of this page is the earlier QuotaPolicy in full, because its
+allowlist shape is still the right tool for
 a team that knows its senders, and because a fallback with no stranger path
 is not a fallback.
 
@@ -287,5 +298,5 @@ checked before the next step.
 | Deploy script lands the exact configuration | Asserted from chain state, every CI run | Your step 4 read-back; this repository's records are `deployments/atlantic-2026-12-12.json` for FairShare and `deployments/atlantic-2026-12-11.json` for this policy |
 | Registry cap set before any lock | Asserted against the mock | Asserted live by `scripts/verify-claims.py` for this deployment |
 | preview() ALLOW and reason-coded DENYs | Your contract, unpaused, after a local lock | Yours after step 6; FairShare is live and funded with its boundaries on chain and in labelled simulation in `scripts/preview-fairshare-live.py`; the predecessor stays paused with 0 locked, its boundaries in `scripts/preview-live.py` |
-| Full exit cycle | Executed: exit, 256 blocks, claim, zero read back | Tested against a mock that enforces the registry rules; not executed live here, because there is no lock to exit yet |
-| Native 0x53 sponsored receipt | Impossible on Anvil, stated in the output | Scripted and dry-run in `live-evidence/`; receipts wait on the organizer lock |
+| Full exit cycle | Executed: exit, 256 blocks, claim, zero read back | The cycle is proven locally against a mock that enforces the registry rules. It has not been executed against the live FairShare lock, because FairShare is funded with 45 PROS, unpaused, and still standing at 44.999204033 PROS locked after the evidence run; the predecessor QuotaPolicy remains paused with 0 locked |
+| Native 0x53 sponsored receipt | Impossible on Anvil, stated in the output | Complete on Atlantic through FairShare: 15 of 15 evidence steps finished, ending at epoch 2 with Counter at 7, recorded in `live-evidence/` |

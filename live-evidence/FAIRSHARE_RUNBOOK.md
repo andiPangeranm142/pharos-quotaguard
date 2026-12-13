@@ -15,8 +15,19 @@ next, and the final read-back at block 34,504,974 is not paused, locked
 44.999204033 PROS, epoch 2, B enrolled on half a fresh floor, Counter 7.
 The record is `fairshare-evidence-live.json`. This file remains the runbook
 the run followed, and the recovery list below is the one that stood behind
-it. The runner is `fairshare_live_evidence.py`, standard library
-Python, and its default mode sends nothing. The QuotaPolicy run beside it
+it. Passages written as gates for that run, such as the paused start, the
+epoch 1 start, and the lock floor, describe the starting point the runner
+required; they are not the standing state named above. Three trust
+boundaries also stand behind the receipts. The campaign signer can advance
+its campaign epoch without the owner, so a campaign commitment bounds
+reservations per epoch, not a lifetime total across epochs. Locked funds
+are custodial with the owner: exit and sweep are owner calls, and claim
+proceeds go to the owner even when another account funded the payer
+through `lockFor`. The floor is accounting, not a solvency proof:
+`willPay` does not read the locked balance, so the operator must sum
+commitments across every campaign and every epoch that may run and keep
+that total inside the lock. The runner is `fairshare_live_evidence.py`,
+standard library Python, and its default mode sends nothing. The QuotaPolicy run beside it
 keeps its own runner and its own runbook; the two plans never share a state
 file, a prediction file, or a campaign.
 
@@ -363,10 +374,11 @@ those to one step with everything saved. The receipts are in
 - A base fee above 1.2 gwei on the day stops the run before signing. The
   plan would be repriced as a whole, budgets and predictions together,
   never patched step by step.
-- Node behaviour around 0x53 admission is proven for the organizers'
-  ChallengeSponsor, not yet for this policy or at these fees. F0 and F1 are
-  where that answer arrives, with the state file already holding the hash
-  either way.
+- Node behaviour around 0x53 admission for this policy at these fees is
+  no longer an open question for the completed run: all 15 of 15 steps
+  finished through FairShare as payer, ending unpaused at epoch 2 with
+  44.999204033 PROS locked and Counter at 7. A different fee, cap, or
+  lock size is a different admission question and needs its own reading.
 - A sender delta of exactly zero assumes nobody else touches these wallets
   or the Counter mid-run. Keep the run exclusive; an unrelated transfer
   stops it at the check, which is the safe failure.

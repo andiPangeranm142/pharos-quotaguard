@@ -205,7 +205,10 @@ Honest trade-offs versus a wall-clock design, accepted on purpose:
 - `willPay` does not recheck solvency. SponsorRegistry owns the locked
   balance and the water-level admission before inclusion; reading it in
   the policy would add an external, balance-dependent input to a
-  decision that must be deterministic.
+  decision that must be deterministic. Budgets here, and floors in
+  FairShare, are accounting bounds, not a solvency proof: the operator
+  must sum every sender budget, or every campaign commitment across
+  every epoch that may run, and keep that total inside the lock.
 
 Tests: `testEpochRotationLazilyResetsEverySender`.
 
@@ -249,9 +252,17 @@ returns everything), `testReceiveAndSweepPreventDirectFundsBeingTrapped`,
   in `_evaluate`. Ownership itself moves in two steps
   (`testTwoStepOwnership`), so a typo cannot hand the policy to a dead
   address.
-- The owner decides when epochs advance. A sponsor who never advances
-  one has a lifetime quota, which is a legitimate configuration, but
-  users should know which one they are under.
+- The owner decides when epochs advance in this policy. A sponsor who
+  never advances one has a lifetime quota, which is a legitimate
+  configuration, but users should know which one they are under.
+  FairShare differs: a campaign signer can advance its campaign epoch
+  without the owner, so a FairShare commitment bounds reservations per
+  epoch, not a lifetime total across epochs.
+- The owner is custodial over locked funds. Exit and sweep are owner
+  calls, and claim proceeds go to the owner even when an organizer or
+  another account funded the payer through `lockFor`. The safety of a
+  lock therefore rests on the owner key, not on the account that paid
+  for the lock.
 - Worst-case reservation means the sum of budgets can exceed what a
   lock would pay out in actual gas. Size the lock for the registry
   water level first, then keep total budgets sane against it.

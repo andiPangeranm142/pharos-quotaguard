@@ -75,6 +75,7 @@ jobs:
           node --check scripts/verify-evidence.mjs
           node --check signer/send-sponsored.mjs
           node --check signer/test-signer.mjs
+          node --check app/app.js
           node --check app/fairshare.js
           node --check app/fairshare-live.js
           node --check app/judge.js

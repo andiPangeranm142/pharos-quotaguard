@@ -6,9 +6,13 @@ payer must hold before the node admits even one sponsored transaction
 scales linearly with that cap, and the numbers are large. This page
 derives the level from the published rule, separates what is fact from
 what is inference, and ends with a cap and a lock we can defend. Every
-chain value below was read read-only from Atlantic (chain ID 688689) at
-block 34,431,682 on 12 Dec 2026; the commands to read them again are at
-the end.
+chain value in the snapshot table below was read read-only from Atlantic
+(chain ID 688689) at block 34,431,682 on 12 Dec 2026, with the FairShare
+row read at block 34,434,091 the same day; the commands to read them again
+are at the end. Those rows are a labelled snapshot from before FairShare
+was funded, not its standing state. FairShare was then funded with 45
+PROS, unpaused, and finished its fifteen-step evidence run at epoch 2 with
+44.999204033 PROS locked and Counter at 7.
 
 ## The rule, as published
 
@@ -39,8 +43,8 @@ neither leaves a receipt.
 | Block gas limit on Atlantic is 1,000,000,000 | Fact, read at blocks 34,431,682, 34,431,582, 34,430,682, and 34,421,682. It is not the water-level product, so do not size a lock from the block gas limit |
 | SponsorRegistry exposes no water-level or chain-config getter | Fact for the names tried: `waterLevel`, `waterLevelOf`, `maxTxPerBlock`, `maxTransactionsPerBlock`, `perTxGasLimit`, `maxGasLimitPerTx`, `chainConfig`, `getChainConfig`, `blockTxLimit`, and `txGasLimit` all revert. The registry at `0x6971878d08a820dcd2ac83a879752788ade4f6c5` is 268 bytes of runtime, a thin front for node-side state, so admission is a node rule, not a contract read |
 | The organizer ChallengeSponsor holds 409.995135846 PROS at a 20 gwei cap | Fact, read at block 34,431,682: locked 409995135846000000000 wei, cap 20000000000 wei. A 410 PROS lock against a 400 PROS level is the organizers' own sizing, and it corroborates the product above |
-| The earlier QuotaPolicy holds 0 at a 20 gwei cap, paused, Counter count 1, withdraw delay 256 blocks | Fact, same block |
-| FairSharePolicy at `0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD` holds 0 at a 2 gwei cap, paused, two campaigns configured, withdraw delay 256 blocks | Fact, read at block 34,434,091 on 12 Dec 2026 (`deployments/atlantic-2026-12-12.json`). The cap was set before any lock, in its own receipt, which is the order this page recommends |
+| Snapshot at block 34,431,682: the earlier QuotaPolicy holds 0 at a 20 gwei cap, paused, Counter count 1, withdraw delay 256 blocks | Fact, snapshot at that block. The predecessor still stands paused with 0 locked |
+| Snapshot before funding, at block 34,434,091: FairSharePolicy at `0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD` holds 0 at a 2 gwei cap, paused, two campaigns configured, withdraw delay 256 blocks | Fact, snapshot read at that block on 12 Dec 2026 (`deployments/atlantic-2026-12-12.json`). The cap was set before any lock, in its own receipt, which is the order this page recommends. This snapshot predates the 45 PROS lock and the unpause |
 | Base fee is 1 gwei and `eth_gasPrice` says 10 gwei | Fact, same block, and base fee was 1,000,000,000 wei at all four sampled blocks spanning 10,000 blocks. Our kata receipts settled at an effective 1 gwei (`evidence/receipts.json`), so the 10 gwei figure is a suggestion, not the price |
 
 One more observation, kept out of the table because we cannot re-verify
@@ -125,6 +129,16 @@ amounts under it, which is what the SDK planner does.
   PROS locked. The runner refuses to start below 40.2 PROS, so a lock
   between 40 and 40.2 would have needed the exact water level from the
   chain team first; 45 keeps that theoretical.
+- **A lock is admission room, not a solvency proof for the floors.**
+  `willPay` does not read the locked balance. Floor and surplus amounts
+  are accounting inside the policy, so the operator must sum commitments
+  across every campaign and every epoch that may run against the lock.
+  That sum matters because a campaign signer can advance its campaign
+  epoch without the owner: a commitment bounds one epoch, not a lifetime
+  total. Custody is separate again: exit and sweep are owner calls, and
+  claim proceeds go to the owner even when another account supplied the
+  lock through `lockFor`, so whoever funds a payer is trusting the owner
+  key with those funds.
 - **The earlier QuotaPolicy: 20 gwei, about 410 PROS if the organizer
   would rather fund the contract already read**, the same sizing as
   ChallengeSponsor, because its scripted twelve-step evidence run signs up

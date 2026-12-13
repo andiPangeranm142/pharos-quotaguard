@@ -34,11 +34,16 @@ in `docs/QUOTA_RULES.md`), the gas limit and whether it was estimated,
 the worst-case reservation, and the sender's spend, remaining budget,
 and transaction count this epoch. Exit code 0 on ALLOW, 1 on DENY.
 
-Current live answer, stated plainly: the Atlantic policy is paused with
-a registry locked balance of 0 until the organizer locks the Track 1
-funds, so a live check today returns `DENY` with reason `PAUSED`. That
-is the contract telling the truth. `scripts/local-verify.sh` shows the
-ALLOW and decline paths end to end on a local chain.
+Current live answer, stated plainly: this guard reads the earlier
+QuotaPolicy by default, and that predecessor is paused with a registry
+locked balance of 0, so a live check against the default address returns
+`DENY` with reason `PAUSED`. That is that contract telling the truth, not
+the state of FairShare. FairShare, the contract this entry stands on, was
+funded with 45 PROS, is unpaused, and finished its fifteen-step evidence
+run at epoch 2 with 44.999204033 PROS locked and Counter at 7; it is read
+through its own voucher path, not through this allowlist guard.
+`scripts/local-verify.sh` shows the ALLOW and decline paths end to end on
+a local chain.
 
 ## Monitor
 
@@ -72,3 +77,12 @@ export SPONSOR_REGISTRY_ADDRESS=0x...
 Both commands need only the policy address; the vault figures come from
 the policy's own `vaultStatus()`, so there is no second source to keep
 in sync.
+
+One boundary the guard cannot widen: an ALLOW is an accounting answer
+from the policy, not a solvency proof. `willPay` does not read the locked
+balance, so an operator still sums budgets, or FairShare campaign
+commitments across every epoch that may run, against the lock. In
+FairShare a campaign signer can advance its campaign epoch without the
+owner, which is why that sum runs across epochs. Locked funds are also
+custodial with the owner: exit and sweep are owner calls and claim
+proceeds go to the owner, whoever supplied the lock through `lockFor`.

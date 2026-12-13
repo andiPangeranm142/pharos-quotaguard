@@ -9,9 +9,15 @@
 // the contract's, decoded, never computed here.
 //
 // Two kinds of preview, labelled so they can never be confused:
-//   LIVE        eth_call against real state. Today that is PAUSED for
-//               everyone, because the policy is in fact paused with a
-//               locked balance of 0 until the organizer lock lands.
+//   LIVE        eth_call against real state. On this panel that is
+//               PAUSED for everyone, because the contract read here is
+//               the earlier QuotaPolicy, the predecessor and fallback,
+//               paused with a locked balance of 0 by design. The entry
+//               stands on FairShare instead: funded by the organizer
+//               with 45 PROS locked at a 2 gwei cap, 44.999204033 PROS
+//               remaining locked after sponsor fees in the recorded
+//               proof, unpaused, campaign 2 in epoch 2, and 15 of 15
+//               evidence steps verified. fairshare.html reads it live.
 //   SIMULATION  the same eth_call with a state override that clears
 //               the pause slot (slot 1, pending owner plus the packed
 //               pause flag) inside that single call only. Chain state
@@ -213,7 +219,10 @@
       root.appendChild(el("p", "judge-honest",
         "Honest state first: this is the earlier QuotaPolicy, predecessor and fallback, wired " +
         "to SponsorRegistry with its cap set and paused with a locked balance of " +
-        native(vault[0]) + ". The entry stands on FairShare, read live on fairshare.html. " +
+        native(vault[0]) + " by design. The entry stands on FairShare, read live on " +
+        "fairshare.html: funded by the organizer with 45 PROS locked at a 2 gwei cap, " +
+        "44.999204033 PROS remaining locked after sponsor fees in the recorded proof, " +
+        "unpaused, campaign 2 in epoch 2, and 15 of 15 evidence steps verified. " +
         "No sponsored transaction has run through this earlier policy. The LIVE column below " +
         "is the contract saying exactly that; the SIMULATION column clears the pause slot inside " +
         "a single eth_call so the rules behind it can be judged today. Chain state never changes."));
@@ -278,10 +287,12 @@
       "wei more included, is 26 asserted checks in scripts/preview-live.py."));
     root.appendChild(bounds);
     root.dataset.state = "ready";
+    root.setAttribute("aria-busy", "false");
   }
 
   async function start() {
     root.dataset.state = "loading";
+    root.setAttribute("aria-busy", "true");
     root.innerHTML = "";
     root.appendChild(el("p", "judge-note", "Reading the policy from Atlantic, one batched read-only request..."));
     try {
@@ -299,6 +310,7 @@
       retry.addEventListener("click", start);
       root.appendChild(retry);
       root.dataset.state = "error";
+      root.setAttribute("aria-busy", "false");
     }
   }
 

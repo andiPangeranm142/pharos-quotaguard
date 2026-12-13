@@ -3,9 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
 <title>QuotaGuard FairShare: nobody starves</title>
 <style>
   :root { color-scheme: light dark; --line: #8884; --muted: #767676; --fair: #137333; --pool: #b3261e; }
+  @media (prefers-color-scheme: dark) {
+    :root { --muted: #b8b8b8; --fair: #a8dab5; --pool: #f2b8b5; }
+  }
+  * { box-sizing: border-box; }
   body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; line-height: 1.55; }
   h1 { line-height: 1.15; }
   .lede { font-size: 1.12rem; }
@@ -26,15 +31,25 @@
   #fairshare-live { border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; margin: 1.2rem 0; }
   .judge-head { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; }
   .judge-block { color: var(--muted); font-size: 0.9rem; flex: 1; }
-  .judge-refresh { padding: 0.35rem 0.8rem; font-size: 0.9rem; }
+  .judge-refresh { padding: 0.35rem 0.8rem; font-size: 0.9rem; min-height: 44px; }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
   .judge-note { color: var(--muted); font-size: 0.9rem; }
   .judge-error { color: var(--pool); }
   .mono { font-family: ui-monospace, monospace; font-size: 0.9em; }
-  .fs-verdict { font-weight: 700; font-size: 0.88rem; padding: 0.12rem 0.5rem; border: 1px solid currentColor; border-radius: 999px; white-space: nowrap; }
+  .fs-verdict { font-weight: 700; font-size: 0.88rem; padding: 0.12rem 0.5rem; border: 1px solid currentColor; border-radius: 999px; white-space: nowrap; max-width: 100%; overflow-wrap: anywhere; }
   .fs-verdict.allow { color: var(--fair); }
   .fs-verdict.deny { color: var(--pool); }
   p { overflow-wrap: anywhere; }
-  @media (max-width: 640px) { body { margin: 1rem auto; } .controls { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) {
+    body { margin: 0.75rem auto; padding: 0 0.9rem; }
+    h1 { font-size: 1.9rem; margin: 0.4rem 0 0.6rem; }
+    h2 { font-size: 1.25rem; margin: 1rem 0 0.5rem; }
+    .lede { font-size: 1.05rem; margin: 0 0 0.8rem; }
+    #fairshare-live, .card { padding: 0.9rem; margin: 0.8rem 0; }
+    .controls { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.8rem; }
+    label { min-width: 0; }
+    .bar-label { flex-wrap: wrap; gap: 0.2rem 1rem; }
+  }
 </style>
 </head>
 <body>
@@ -42,6 +57,21 @@
 <p class="lede">One backend signature gives a user a guaranteed share of a
 campaign gas budget on Pharos: no on-chain onboarding transaction, no fresh
 voucher per transaction, and no other user can spend that user's floor.</p>
+<h2>The deployed contract, read live, no wallet</h2>
+<div id="fairshare-live" data-state="loading" role="status" aria-live="polite" aria-busy="true" aria-label="FairShare live panel"><p class="judge-note">Reading FairShare from Atlantic...</p></div>
+<p>FairSharePolicy is on Pharos Atlantic at
+<a href="https://atlantic.pharosscan.xyz/address/0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD">0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD</a>,
+source verified on the explorer, funded by the organizer with 45 PROS
+locked at a 2 gwei registry cap, 44.999204033 PROS remaining locked after
+sponsor fees in the recorded proof, unpaused, campaign 2 in epoch 2, and
+proven through its own sponsor in 15 of 15 evidence steps, predictions
+written first. The panel above reads it when the page loads, in one batched
+read-only request: pause flag, vault, both campaigns and their commitments,
+the standing of A, B, and C, and the contract's own preview() for B's
+fresh-epoch standing voucher. LIVE is real state. SIMULATION clears the
+pause slot inside a single eth_call only; chain state never changes and no
+receipt is claimed for a simulation. The receipts themselves are in
+SUBMISSION_PROOF.md.</p>
 <p>A shared gas pool with per-user caps is first-come first-served. The fast
 users and the bots arrive first, and the people the campaign was meant to
 reach find an empty sponsor. FairShare splits the same budget into a floor
@@ -49,26 +79,12 @@ that is promised per enrolled sender and a scarce surplus for whoever
 actually shows up, and it refuses to create a campaign where one sender
 could take more than half a surplus bucket.</p>
 
-<h2>The deployed contract, read live, no wallet</h2>
-<p>FairSharePolicy is on Pharos Atlantic at
-<a href="https://atlantic.pharosscan.xyz/address/0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD">0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD</a>,
-source verified on the explorer, funded by the organizer with 45 PROS
-locked at a 2 gwei registry cap, unpaused, and proven through its own
-sponsor in fifteen verified steps, predictions written first. This panel
-reads it when the page loads, in one batched read-only request: pause flag,
-vault, both campaigns and their commitments, the standing of A, B, and C,
-and the contract's own preview() for B's fresh-epoch standing voucher.
-LIVE is real state. SIMULATION clears the pause slot inside a single
-eth_call only; chain state never changes and no receipt is claimed for a
-simulation. The receipts themselves are in SUBMISSION_PROOF.md.</p>
-<div id="fairshare-live" data-state="loading"><p class="judge-note">Reading FairShare from Atlantic...</p></div>
-
 <div class="card">
   <h2>Play the epoch that breaks a shared pool</h2>
   <p class="muted">Simulation, labelled as one: the same arithmetic as the
   contract, counted in whole actions, so the shape of the guarantee can be
   played with sliders; the panel above is the deployed contract itself, and
-  the test suite proves the wei-level version. The quiet
+  the test suite proves the wei-level arithmetic. The quiet
   user plays once on Friday, every grinder then takes everything the rules
   allow, and she comes back on Sunday night. Each user may draw at most five
   shared actions.</p>

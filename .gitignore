@@ -9,6 +9,7 @@ broadcast/
 *.env
 # Node dependencies (reproducible with `npm install`)
 guard/node_modules/
+signer/node_modules/
 sdk/node_modules/
 sdk/dist/
 # Local monitor log (evidence is copied into evidence/ when it matters)

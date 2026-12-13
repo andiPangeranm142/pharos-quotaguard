@@ -1036,8 +1036,8 @@ def preflight_problems(state, for_broadcast):
         usage = a["usage"]
         if usage["enrolled"] or usage["floorSpentWei"] or usage["surplusSpentWei"] \
                 or usage["transactions"]:
-            p.append(f"{label} already has usage in epoch 1; the "
-                     "exact-boundary arithmetic in this plan no longer holds")
+            p.append(f"{label} already has usage in epoch {camp['epoch']}; "
+                     "the exact-boundary arithmetic in this plan no longer holds")
         if usage["surplusBucketRemainingWei"] != EVIDENCE_CAMPAIGN["surplusPerBucketWei"]:
             p.append("the surplus bucket is not whole at the start")
             break

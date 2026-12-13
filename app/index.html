@@ -3,22 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
 <title>QuotaGuard: Minimal Gasless App</title>
 <style>
   :root { color-scheme: light dark; --line: #8884; --muted: #767676; --allow: #137333; --deny: #b3261e; }
+  @media (prefers-color-scheme: dark) {
+    :root { --muted: #b8b8b8; --allow: #a8dab5; --deny: #f2b8b5; }
+  }
+  * { box-sizing: border-box; }
   body { font-family: system-ui, sans-serif; max-width: 880px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
-  button { padding: 0.6rem 1.2rem; font-size: 1rem; }
+  button { padding: 0.6rem 1.2rem; font-size: 1rem; min-height: 44px; }
+  button:focus-visible, a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  pre { overflow-x: auto; max-width: 100%; }
   .status { background: #8881; padding: 1rem; white-space: pre-wrap; word-break: break-all; }
   .mono { font-family: ui-monospace, monospace; font-size: 0.9em; }
   #judge { border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; margin: 1.2rem 0 2rem; }
   .judge-head { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; }
   .judge-block { color: var(--muted); font-size: 0.9rem; flex: 1; }
-  .judge-refresh { padding: 0.35rem 0.8rem; font-size: 0.9rem; }
+  .judge-refresh { padding: 0.35rem 0.8rem; font-size: 0.9rem; min-height: 44px; }
   .judge-honest { margin: 0.8rem 0 0; }
   .judge-note { color: var(--muted); font-size: 0.88rem; }
   .judge-error { color: var(--deny); }
   .verdict { font-weight: 700; font-size: 0.88rem; letter-spacing: 0.02em; padding: 0.12rem 0.5rem;
-             border: 1px solid currentColor; border-radius: 999px; white-space: nowrap; }
+             border: 1px solid currentColor; border-radius: 999px; white-space: nowrap; max-width: 100%; overflow-wrap: anywhere; }
   .verdict.allow { color: var(--allow); }
   .verdict.deny { color: var(--deny); }
   .fact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -34,8 +41,12 @@
   .judge-bounds { margin: 0.9rem 0 0; }
   p { overflow-wrap: anywhere; }
   @media (max-width: 640px) {
-    body { margin: 1rem auto; }
-    .fact-grid { grid-template-columns: 1fr 1fr; gap: 0.7rem 0.9rem; }
+    body { margin: 0.75rem auto; padding: 0 0.9rem; }
+    h1 { font-size: 1.7rem; line-height: 1.2; margin: 0.4rem 0 0.6rem; }
+    h2 { font-size: 1.25rem; margin: 1rem 0 0.5rem; }
+    #judge { padding: 0.9rem; margin: 0.8rem 0 1.2rem; }
+    .fact-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.7rem 0.9rem; }
+    .fact { min-width: 0; }
     .judge-table { min-width: 0; }
     .judge-table thead { display: none; }
     .judge-table tr { display: block; border-top: 1px solid var(--line); padding: 0.6rem 0; }
@@ -47,25 +58,13 @@
 </head>
 <body>
 <h1>QuotaGuard: Minimal Gasless App</h1>
-<p>One sponsored action on Pharos Atlantic Testnet (chain ID 688689): a
-sponsored ping to the Counter contract, judged by the on-chain
-QuotaPolicy at 0x8384f2dCf2FE98a589869c5216DF1AF660b9ac05. The page
-connects, reads the live policy state and your quota, and asks the
-contract's own preview() whether the ping would be sponsored. It never
-signs and never asks for a key: a browser wallet cannot sign a raw 0x53
-digest through the standard provider API.</p>
-<p>Honest current state: this earlier policy is wired to SponsorRegistry
-with its 20 gwei cap set, paused with a locked balance of 0. The funding
-entry stands on FairShare at a 2 gwei cap, funded with 45 PROS locked and
-proven through its own sponsor; this contract stays as the fallback the
-organizer has already read, paused, answering PAUSED, and this page shows
-exactly that instead of pretending a send is possible through it.</p>
-
 <p><strong>FairShare is the contract this entry stands on:</strong>
 <a href="./fairshare.html">nobody starves</a>, deployed on Atlantic at
-0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD, source verified, funded with
-45 PROS locked at a 2 gwei registry cap, two campaigns configured, fifteen
-evidence steps verified. One backend
+0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD, source verified, funded by the
+organizer with 45 PROS locked at a 2 gwei registry cap, 44.999204033 PROS
+remaining locked after sponsor fees in the recorded proof, unpaused,
+campaign 2 in epoch 2, two campaigns configured, and 15 of 15 evidence
+steps verified. One backend
 signature gives a user a guaranteed floor of a scarce campaign gas budget,
 with a shared surplus on top. That page reads the deployed contract live,
 no wallet, beside a labelled slider simulation. The contract read live
@@ -73,16 +72,25 @@ below is the earlier QuotaPolicy, kept deployed and paused as the
 predecessor and fallback. No sponsored transaction has run through this
 earlier policy.</p>
 
-<h2>Judge view: the whole policy, no wallet</h2>
+<h2>Judge view: the earlier policy, read live, no wallet</h2>
+<div id="judge" data-state="loading" role="status" aria-live="polite" aria-busy="true" aria-label="QuotaPolicy live panel"><p class="judge-note">Reading the policy from Atlantic...</p></div>
+<p>One sponsored action on Pharos Atlantic Testnet (chain ID 688689): a
+sponsored ping to the Counter contract, judged by the on-chain
+QuotaPolicy at 0x8384f2dCf2FE98a589869c5216DF1AF660b9ac05. The page
+connects, reads the live policy state and your quota, and asks the
+contract's own preview() whether the ping would be sponsored. It never
+signs and never asks for a key: a browser wallet cannot sign a raw 0x53
+digest through the standard provider API.</p>
 <p>Read from Atlantic when this page loads, in one batched read-only
 request: pause flag, epoch, caps, registry vault, target and selectors,
 the rule and usage of senders A, B, and C, and the deployed contract's
 own preview() answers. No rule is reimplemented in JavaScript, so a
-verdict here cannot drift from the contract. LIVE is real state.
-SIMULATION clears the pause slot inside a single eth_call only, so the
-rules behind the pause can be judged today; chain state never changes
-and no receipt is claimed.</p>
-<div id="judge" data-state="loading"><p class="judge-note">Reading the policy from Atlantic...</p></div>
+verdict here cannot drift from the contract. LIVE is real state: this
+earlier QuotaPolicy is paused with a locked balance of 0 by design, as
+the predecessor and fallback, while FairShare above is the funded and
+unpaused entry. SIMULATION clears the pause slot inside a single
+eth_call only, so the rules behind the pause can be judged today; chain
+state never changes and no receipt is claimed.</p>
 
 <h2>Your own account</h2>
 <p>

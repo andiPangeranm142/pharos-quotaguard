@@ -1,6 +1,6 @@
 {
   "sponsor": {
-    "name": "ChallengeSponsor, the organizer sponsor. None of these receipts ran through QuotaGuard, which did not exist yet and is still paused with 0 locked.",
+    "name": "ChallengeSponsor, the organizer sponsor. None of these receipts ran through QuotaGuard. The earlier QuotaPolicy predecessor is paused with 0 locked; FairShare was funded with 45 PROS, is unpaused, and finished its fifteen-step evidence run at epoch 2 with 44.999204033 PROS locked and Counter at 7.",
     "address": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
     "quotaReservedTopic": "0x4efe7c07b1c032b2c32c584cfba83ea44201aebdfc312825258a9961cceba599",
     "note": "The topic is ChallengeSponsor's QuotaReserved event, read from the E4 and E6 receipts. QuotaPolicy emits its own QuotaReserved with a different signature, so the two can never be confused in a receipt."

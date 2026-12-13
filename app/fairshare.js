@@ -1,7 +1,7 @@
 // FairShare judge page logic. The same arithmetic as the contract and the
 // SDK, in plain numbers a browser can show: budgets are counted in whole
 // actions here because that is the unit a campaign is planned in, and the
-// contract tests prove the wei-level version. This is a labelled
+// contract tests prove the wei-level arithmetic. This is a labelled
 // simulation with sliders; the deployed contract itself is read live by
 // fairshare-live.js in the panel above it, and the two never pretend to
 // be each other.

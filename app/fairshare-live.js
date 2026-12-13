@@ -182,9 +182,10 @@
         ? "Honest state first: the policy is paused with " + native(vault[0]) +
           " locked. LIVE below is the contract saying exactly that; SIMULATION clears " +
           "the pause slot inside a single eth_call. Chain state never changes."
-        : "Funded by the organizer with 45 PROS locked at a 2 gwei cap and proven " +
-          "through its own sponsor in fifteen verified steps, predictions written " +
-          "first; the locked balance above is what remains after exactly " +
+        : "Funded by the organizer with 45 PROS locked at a 2 gwei cap, unpaused, " +
+          "campaign 2 in epoch 2 in the recorded proof, and proven through its own " +
+          "sponsor in 15 of 15 evidence steps, predictions written first; the locked " +
+          "balance above is what remains after exactly " +
           "795,967,000,000,000 wei of sponsor fees. LIVE below is the contract " +
           "answering from current state; SIMULATION clears the pause slot inside " +
           "a single eth_call only. The receipts are in SUBMISSION_PROOF.md."));
@@ -215,10 +216,11 @@
     }
     root.appendChild(line);
     root.dataset.state = "ready";
+    root.setAttribute("aria-busy", "false");
   }
 
   async function start() {
-    root.dataset.state = "loading"; root.innerHTML = "";
+    root.dataset.state = "loading"; root.setAttribute("aria-busy", "true"); root.innerHTML = "";
     root.appendChild(el("p", "judge-note", "Reading FairShare from Atlantic, one batched read-only request..."));
     try { render(await load()); } catch (err) {
       root.innerHTML = "";
@@ -228,7 +230,7 @@
         "to show until it answers."));
       var retry = el("button", "judge-refresh", "Try again");
       retry.addEventListener("click", start); root.appendChild(retry);
-      root.dataset.state = "error";
+      root.dataset.state = "error"; root.setAttribute("aria-busy", "false");
     }
   }
   start();

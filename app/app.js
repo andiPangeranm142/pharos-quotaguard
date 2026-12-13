@@ -9,13 +9,16 @@
 //      standard provider API (eth_sendTransaction only supports
 //      standard transaction types); the 0x53 envelope must be signed
 //      offline with a key, which this page will never ask for.
-//   2. QuotaPolicy is wired to SponsorRegistry with its 20 gwei cap
-//      already set, but it deploys paused and stays paused until the
-//      organizer locks the Track 1 funds (locked balance is 0 right
-//      now). Until then preview() answers PAUSED and the page shows
-//      exactly that. No sponsored transaction has run through this
-//      policy yet; the receipts in evidence/ are the earlier
-//      ChallengeSponsor kata run, labelled as such in the README.
+//   2. This page reads the earlier QuotaPolicy, the predecessor and
+//      fallback. It is wired to SponsorRegistry with a 20 gwei cap and
+//      stays paused with a locked balance of 0 by design, so preview()
+//      answers PAUSED here and the page shows exactly that. No
+//      sponsored transaction has run through this earlier policy. The
+//      entry itself stands on FairShare: funded by the organizer with
+//      45 PROS locked at a 2 gwei cap, 44.999204033 PROS remaining
+//      locked after sponsor fees in the recorded proof, unpaused,
+//      campaign 2 in epoch 2, and 15 of 15 evidence steps verified.
+//      fairshare.html reads that contract live.
 (function () {
   "use strict";
 
@@ -144,7 +147,7 @@
         sendBtn.disabled = true;
         setStatus("Connected. Contract preview: DENY (" + ethers.decodeBytes32String(decision.result[1]) + "). " +
           (paused
-            ? "The policy stays paused until the organizer locks the Track 1 funds in SponsorRegistry; the state above is read live from the contract."
+            ? "This earlier QuotaPolicy stays paused with a locked balance of 0 by design; it is the predecessor and fallback, and the state above is read live from it. The funded entry is FairShare on fairshare.html: 45 PROS locked at a 2 gwei cap, 44.999204033 PROS remaining locked after sponsor fees in the recorded proof, unpaused, campaign 2 in epoch 2, 15 of 15 evidence steps verified."
             : "No sponsored ping can be built for this account right now."));
       }
     } catch (err) {

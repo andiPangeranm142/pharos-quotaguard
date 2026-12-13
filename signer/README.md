@@ -34,15 +34,17 @@ back field for field with the sender recovered from the signature, prints
 a JSON report, and sends nothing. Signed raw bytes appear only with
 `--show-raw`, because a signed transaction is a bearer object.
 
-That is FairSharePolicy, the contract this entry stands on, live and
-funded with 45 PROS locked at a 2 gwei registry cap, so the answer depends
-on the voucher and the epoch exactly as the fifteen evidence receipts show:
-inside its floor in the current epoch it answers ALLOW with the split
-named, and a revoked or stale voucher is refused by name rather than
-dressed up as a send. The earlier QuotaPolicy at
-`0x8384f2dCf2FE98a589869c5216DF1AF660b9ac05` takes the same command without
-`--payer-data`, 200,000 gas, and a rule for your account instead of a
-voucher; it is paused with 0 locked too, kept as predecessor and fallback.
+That is FairSharePolicy, the contract this entry stands on. It was funded
+with 45 PROS at a 2 gwei registry cap, is unpaused, and finished its
+fifteen-step evidence run at epoch 2 with 44.999204033 PROS locked and
+Counter at 7, so the answer depends on the voucher and the epoch exactly
+as the fifteen evidence receipts show: inside its floor in the current
+epoch it answers ALLOW with the split named, and a revoked or stale
+voucher is refused by name rather than dressed up as a send. The earlier
+QuotaPolicy at `0x8384f2dCf2FE98a589869c5216DF1AF660b9ac05` takes the same
+command without `--payer-data`, 200,000 gas, and a rule for your account
+instead of a voucher; that predecessor alone is paused with 0 locked, kept
+as predecessor and fallback.
 The tool reads which policy answered from the shape of the preview itself,
 ten words or six, and refuses a shape it does not know.
 `--allow-decline` records decline evidence on purpose and tells you that
@@ -53,9 +55,9 @@ prints the node hash, and waits for the receipt.
 
 ## Your own policy, funded by you
 
-You do not have to wait for our lock to judge the whole path. Deploy your
-own policy with `docs/DEPLOY_YOUR_OWN.md`, read `docs/CAP_AND_WATER_LEVEL.md`
-before choosing a cap (the short version: the registry water level is 20
+You do not need our deployment to judge the whole path on a payer of your
+own. Deploy your own policy with `docs/DEPLOY_YOUR_OWN.md`, read
+`docs/CAP_AND_WATER_LEVEL.md` before choosing a cap (the short version: the registry water level is 20
 PROS per gwei of cap, the live base fee is 1 gwei, so a 2 gwei cap and a
 41 PROS lock is the credible team-funded shape, not the 20 gwei and 410
 PROS the earlier policy's evidence plan uses, and FairShare itself is
@@ -64,6 +66,17 @@ a sender rule, lock, unpause, and point `--payer` at your contract. The
 sender account must already exist on chain, so fund it once from the
 faucet even though the sponsor pays the gas; a declined transaction is
 charged to the sender, which is another reason it needs a balance.
+
+Three trust boundaries sit behind a FairShare voucher, stated plainly.
+The campaign signer can advance its campaign epoch without the owner, so
+a campaign commitment bounds reservations per epoch, not a lifetime total
+across epochs, and a signer key deserves the same care as that power
+implies. Locked funds are custodial with the owner: exit and sweep are
+owner calls, and claim proceeds go to the owner even when another account
+funded the payer through `lockFor`. The floor is accounting, not a
+solvency proof: `willPay` does not read the locked balance, so the
+operator must sum commitments across every campaign and every epoch that
+may run and keep that total inside the lock.
 
 ## Arguments
 
