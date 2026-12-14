@@ -12,7 +12,7 @@ their own environment.
 
 **The contract this entry asks to have judged, and it is funded, is
 FairSharePolicy at `0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD`**, deployed and configured on Atlantic, source verified
-on the explorer, funded by the organizer with 45 PROS locked through `lockFor` at a 2 gwei registry cap, unpaused, and proven through its own sponsor in the fifteen-step evidence run below, predictions written before the first transaction and every receipt checked before the next. Final read-back at block 34,504,974: not paused, locked 44.999204033 PROS, evidence campaign in epoch 2 with B enrolled on half a fresh floor, Counter count 7. The earlier QuotaPolicy at `0x8384f2dCf2FE98a589869c5216DF1AF660b9ac05`
+on the explorer, funded by the organizer with 45 PROS locked through `lockFor` at a 2 gwei registry cap, unpaused, and proven through its own sponsor in the fifteen-step evidence run below, predictions written before the first transaction and every receipt checked before the next. Final read-back at block 34,504,974: not paused, locked 44.999204033 PROS, evidence campaign in epoch 2 with B enrolled on half a fresh floor, Counter count 7 at the end of that run and 8 after the TargetedSponsor proof below. The earlier QuotaPolicy at `0x8384f2dCf2FE98a589869c5216DF1AF660b9ac05`
 stays deployed and paused as the predecessor and fallback, with its own
 record, rules, and scripted run. One entry, one contract in front, and no
 claim below mixes the two.
@@ -66,6 +66,7 @@ boundary verification, independent reproducibility.
 | Counter (target) | [`0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d`](https://atlantic.pharosscan.xyz/address/0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d) |
 | SponsorRegistry | [`0x6971878d08a820dcd2ac83a879752788ade4f6c5`](https://atlantic.pharosscan.xyz/address/0x6971878d08a820dcd2ac83a879752788ade4f6c5) |
 | ChallengeSponsor (organizer sponsor, kata evidence only) | [`0xfa219F1493D5ee63cEbC266327E40F0A299D431B`](https://atlantic.pharosscan.xyz/address/0xfa219F1493D5ee63cEbC266327E40F0A299D431B) |
+| TargetedSponsor (organizer per-target sponsor, allowlist proof below) | [`0x78e4F60a08118F57b63f063bAC296cC38a4adA66`](https://atlantic.pharosscan.xyz/address/0x78e4F60a08118F57b63f063bAC296cC38a4adA66) |
 
 FairSharePolicy deployed paused in [`0xc2ddd7b6652776fad9377a468cb60177bbccd55dee62ba2d04e402f690eccc37`](https://atlantic.pharosscan.xyz/tx/0xc2ddd7b6652776fad9377a468cb60177bbccd55dee62ba2d04e402f690eccc37) (block
 34433899, 3,234,283 gas, runtime 14,278
@@ -166,6 +167,52 @@ The organizer locked it in [`0x3d828efc82c135e14e3ee8a6a9ea00a328b6071aec3ad9e24
 
 Final read-back at block 34504974: not paused, epoch 2, locked balance 44.999204033 PROS, Counter count 1 to 7, so the locked balance fell by exactly 795,967,000,000,000 wei, the sponsor fees and nothing else. A sender delta of exactly 0 wei on an approval is the sponsor bearing the fee; a negative delta on a decline is the included rejection charging its sender, which is the protocol rule, not a defect.
 
+## TargetedSponsor allowlist proof: per-target sponsorship, said exactly
+
+The organizer allowlisted our Counter on TargetedSponsor at
+`0x78e4F60a08118F57b63f063bAC296cC38a4adA66` in [`0x5d99a363dbf77d1d9f92ad6984288b6a21fd4a7c3fffd622308f8f4568c66504`](https://atlantic.pharosscan.xyz/tx/0x5d99a363dbf77d1d9f92ad6984288b6a21fd4a7c3fffd622308f8f4568c66504) (block
+34,602,543). Read back before either transaction below:
+`sponsoredTarget(Counter)` returned the Counter itself,
+`sponsoredTarget(B)` returned the zero address, `sponsoring()` was true,
+the registry held 999.997914789 PROS
+locked for TargetedSponsor at a 20 gwei cap with no pending withdrawal, and
+the Counter stood at 7. Predictions for both steps, signed hashes included
+from the dry runs, were written to `evidence/targeted-sponsor.json` before the first
+broadcast, and the first receipt was checked in full before the second
+transaction was sent. Both are native type 0x53 transactions from sender C
+with TargetedSponsor as payer, empty `payerData`, value 0, `ping()`
+calldata, 67,308 gas, and a 10 gwei maximum fee under the 20 gwei cap.
+
+| Step | Case | Block | Status | Gas | Sender delta (wei) | Transaction |
+| --- | --- | --- | --- | --- | --- | --- |
+| T1 | Sponsored success to the allowlisted Counter | 34,602,638 | `0x1` | 43,015 | 0 | [`0x7114102613a0c8f17d4e1f00950f5aac78b269e9132cb90b8c41f31bf876cf11`](https://atlantic.pharosscan.xyz/tx/0x7114102613a0c8f17d4e1f00950f5aac78b269e9132cb90b8c41f31bf876cf11) |
+| T2 | Declined target outside the allowlist, account B used as the target only | 34,602,674 | `0x0` | 33,194 | -33194000000000 | [`0x10a87c8410720ea18a25bbb08fe25c1bd87a384bb9789fe457080d1199f44f15`](https://atlantic.pharosscan.xyz/tx/0x10a87c8410720ea18a25bbb08fe25c1bd87a384bb9789fe457080d1199f44f15) |
+
+T1 settled at the 1 gwei base fee: the sponsor bore
+43015000000000 wei, its locked balance falling by exactly that amount to
+999.997871774 PROS, sender C's balance delta
+was exactly 0 wei, the `Pinged` log names C with count 8, and the Counter
+rose from 7 to 8. T2 named account B as the target only, outside the
+allowlist: status `0x0`, no logs, the Counter stayed at 8, B's balance did
+not move, TargetedSponsor's locked balance did not move, and C bore the
+included decline fee of 33194000000000 wei, inside the signed upper bound
+of 67308000000000 wei. Final read-back at block
+34,602,702: Counter count 8, FairShare
+locked 44.999204033 PROS and its epoch unchanged,
+because neither transaction drew on FairShare.
+
+The scope of this proof is stated narrowly on purpose. TargetedSponsor's
+`willPay` gates only on its sponsoring flag, the sender match, and
+`calls[0].to` being on its allowlist. Selector, value, and `payerData` are
+ignored by that contract, so this section claims per-target sponsorship
+only, never selector or value protection. That narrower gate is exactly
+the contrast FairShare exists against: FairShare binds target, selector,
+value shape, sender, epoch, and budget in one voucher and one decision.
+The machine-readable manifest, predictions, fetched transactions, and
+receipts are `evidence/targeted-sponsor.json`, and
+`python3 scripts/verify-claims.py` refetches both receipts and asserts
+`sponsoredTarget(Counter)` and `sponsoring()` against Atlantic.
+
 ## Reproduce it with fresh accounts
 
 ```sh
@@ -202,7 +249,7 @@ team can actually fund.
 
 ## Known limits, said plainly
 
-- The own-sponsor receipts cover the evidence campaign, sized so every boundary is reachable exactly. Campaign 1, the product-sized campaign beside it, is configured and read back to the wei but no sponsored transaction has drawn on it yet, and the Counter allowlist for the separate TargetedSponsor path is still the organizer's Batch #2 call. Neither is claimed as done.
+- The own-sponsor receipts cover the evidence campaign, sized so every boundary is reachable exactly. Campaign 1, the product-sized campaign beside it, is configured and read back to the wei but no sponsored transaction has drawn on it yet. That draw is not claimed as done.
 - The guarantee covers enrolled senders. Floor slots are first-come among
   voucher holders, and the backend controls issuance, so it can reserve
   slots by never issuing beyond the campaign's sender bound. One voucher

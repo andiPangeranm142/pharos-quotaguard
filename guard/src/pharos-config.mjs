@@ -29,7 +29,9 @@ export const config = {
   //   SponsorRegistry 0x6971878d08a820dcd2ac83a879752788ade4f6c5
   // FairShare was funded with 45 PROS at a 2 gwei cap, is unpaused, and
   // stands at 44.999204033 PROS locked after its fifteen-step evidence
-  // run, epoch 2, Counter 7. The earlier QuotaPolicy this guard reads
+  // run, epoch 2, Counter 7 at the end of that run and 8 after the
+  // TargetedSponsor allowlist proof (evidence/targeted-sponsor.json).
+  // The earlier QuotaPolicy this guard reads
   // stays paused with 0 locked, so a
   // live check against it answers PAUSED.
   // That is the contract telling the truth, not a guard error.

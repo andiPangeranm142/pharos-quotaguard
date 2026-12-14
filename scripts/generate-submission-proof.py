@@ -218,6 +218,90 @@ honest content of this section is these paragraphs.
     return "\n".join(lines)
 
 
+
+def targeted_section(args):
+    path = Path(args.targeted_json)
+    if not path.is_absolute():
+        path = ROOT / path
+    if not path.exists():
+        return ""
+    data = json.loads(path.read_text())
+    if data["contracts"]["targetedSponsor"] != args.targeted_sponsor:
+        raise SystemExit("targeted evidence and --targeted-sponsor disagree; refusing")
+    preds = {p["id"]: p for p in data["predictionsWrittenBeforeBroadcast"]}
+    rows = []
+    for entry in data["receipts"]:
+        pred = preds[entry["id"]]
+        receipt, tx = entry["receipt"], entry["transaction"]
+        checks = [
+            entry["hash"] == pred["signedHashFromDryRun"],
+            receipt["status"] == pred["predictedStatus"],
+            receipt["type"] == "0x53" and tx["type"] == "0x53",
+            tx["from"].lower() == pred["sender"].lower(),
+            tx["to"].lower() == pred["to"].lower(),
+            tx["payer"].lower() == pred["payer"].lower(),
+            int(tx["nonce"], 16) == pred["nonce"],
+            int(tx["gas"], 16) == pred["gasLimit"],
+            tx["input"] == pred["data"] and tx["value"] == "0x0",
+            tx["payerData"] == pred["payerData"],
+        ]
+        if not all(checks):
+            raise SystemExit(f"targeted step {entry['id']} disagrees with its prediction; refusing")
+        outcome = data["verifiedOutcome"][entry["id"]]
+        rows.append(
+            f"| {entry['id']} | {pred['case']} | {outcome['blockNumber']:,} | "
+            f"`{receipt['status']}` | {outcome['gasUsed']:,} | "
+            f"{outcome['senderBalanceDeltaWei']} | {tx_link(entry['hash'])} |")
+    allow = data["allowlistTransaction"]
+    final = data["verifiedOutcome"]["finalReadBack"]
+    t1, t2 = data["verifiedOutcome"]["T1"], data["verifiedOutcome"]["T2"]
+    return f"""## TargetedSponsor allowlist proof: per-target sponsorship, said exactly
+
+The organizer allowlisted our Counter on TargetedSponsor at
+`{args.targeted_sponsor}` in {tx_link(allow['hash'])} (block
+{allow['blockNumber']:,}). Read back before either transaction below:
+`sponsoredTarget(Counter)` returned the Counter itself,
+`sponsoredTarget(B)` returned the zero address, `sponsoring()` was true,
+the registry held {pros(data['preflight']['targetedSponsorLockedWei'])} PROS
+locked for TargetedSponsor at a 20 gwei cap with no pending withdrawal, and
+the Counter stood at 7. Predictions for both steps, signed hashes included
+from the dry runs, were written to `{args.targeted_json}` before the first
+broadcast, and the first receipt was checked in full before the second
+transaction was sent. Both are native type 0x53 transactions from sender C
+with TargetedSponsor as payer, empty `payerData`, value 0, `ping()`
+calldata, 67,308 gas, and a 10 gwei maximum fee under the 20 gwei cap.
+
+| Step | Case | Block | Status | Gas | Sender delta (wei) | Transaction |
+| --- | --- | --- | --- | --- | --- | --- |
+{chr(10).join(rows)}
+
+T1 settled at the 1 gwei base fee: the sponsor bore
+{t1['feeWei']} wei, its locked balance falling by exactly that amount to
+{pros(t1['targetedSponsorLockedAfterWei'])} PROS, sender C's balance delta
+was exactly 0 wei, the `Pinged` log names C with count 8, and the Counter
+rose from 7 to 8. T2 named account B as the target only, outside the
+allowlist: status `0x0`, no logs, the Counter stayed at 8, B's balance did
+not move, TargetedSponsor's locked balance did not move, and C bore the
+included decline fee of {t2['feeWei']} wei, inside the signed upper bound
+of {t2['senderFeeUpperBoundWei']} wei. Final read-back at block
+{final['blockNumber']:,}: Counter count {final['counterCount']}, FairShare
+locked {pros(final['fairShareLockedWei'])} PROS and its epoch unchanged,
+because neither transaction drew on FairShare.
+
+The scope of this proof is stated narrowly on purpose. TargetedSponsor's
+`willPay` gates only on its sponsoring flag, the sender match, and
+`calls[0].to` being on its allowlist. Selector, value, and `payerData` are
+ignored by that contract, so this section claims per-target sponsorship
+only, never selector or value protection. That narrower gate is exactly
+the contrast FairShare exists against: FairShare binds target, selector,
+value shape, sender, epoch, and budget in one voucher and one decision.
+The machine-readable manifest, predictions, fetched transactions, and
+receipts are `{args.targeted_json}`, and
+`python3 scripts/verify-claims.py` refetches both receipts and asserts
+`sponsoredTarget(Counter)` and `sponsoring()` against Atlantic.
+
+"""
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--policy", default="0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD")
@@ -226,6 +310,10 @@ def main():
     parser.add_argument("--registry", default="0x6971878d08a820dcd2ac83a879752788ade4f6c5")
     parser.add_argument("--challenge-sponsor", default="0xfa219F1493D5ee63cEbC266327E40F0A299D431B")
     parser.add_argument("--live-json", default="live-evidence/fairshare-evidence-live.json")
+    parser.add_argument("--targeted-sponsor",
+                        default="0x78e4F60a08118F57b63f063bAC296cC38a4adA66")
+    parser.add_argument("--targeted-json",
+                        default="evidence/targeted-sponsor.json")
     parser.add_argument("--out", default=str(ROOT / "SUBMISSION_PROOF.md"))
     args = parser.parse_args()
 
@@ -255,7 +343,8 @@ def main():
             f"before the next. Final read-back at block {after['blockNumber']:,}: "
             f"not paused, locked {pros(after['registryLockedWei'])} PROS, "
             "evidence campaign in epoch 2 with B enrolled on half a fresh "
-            "floor, Counter count 7.")
+            "floor, Counter count 7 at the end of that run and 8 after the "
+            "TargetedSponsor proof below.")
         boundary_tail = (
             "Simulation, labelled as one in its own output; the same twelve "
             "cases then ran on chain through this policy as payer, in the "
@@ -276,10 +365,8 @@ def main():
             "- The own-sponsor receipts cover the evidence campaign, sized "
             "so every boundary is reachable exactly. Campaign 1, the "
             "product-sized campaign beside it, is configured and read back "
-            "to the wei but no sponsored transaction has drawn on it yet, "
-            "and the Counter allowlist for the separate TargetedSponsor "
-            "path is still the organizer's Batch #2 call. Neither is "
-            "claimed as done.")
+            "to the wei but no sponsored transaction has drawn on it yet. "
+            "That draw is not claimed as done.")
         frame_tail = (
             "the node's own 0x53 frame gas for a signature-checking "
             "`willPay` is now measured in the receipts below, 56,303 to "
@@ -385,6 +472,7 @@ boundary verification, independent reproducibility.
 | Counter (target) | [`{args.counter}`]({EXPLORER}/address/{args.counter}) |
 | SponsorRegistry | [`{args.registry}`]({EXPLORER}/address/{args.registry}) |
 | ChallengeSponsor (organizer sponsor, kata evidence only) | [`{args.challenge_sponsor}`]({EXPLORER}/address/{args.challenge_sponsor}) |
+| TargetedSponsor (organizer per-target sponsor, allowlist proof below) | [`{args.targeted_sponsor}`]({EXPLORER}/address/{args.targeted_sponsor}) |
 
 FairSharePolicy deployed paused in {tx_link(fs['deployTx'])} (block
 {fs['deployBlock']}, {fs['deployGasUsed']:,} gas, runtime {fs['runtimeBytes']:,}
@@ -453,7 +541,7 @@ node scripts/verify-evidence.mjs --manifest evidence/cases.json --out /tmp/quota
 ```
 
 {live_section(args, record)}
-## Reproduce it with fresh accounts
+{targeted_section(args)}## Reproduce it with fresh accounts
 
 ```sh
 bash scripts/local-verify.sh                 # offline half, one command

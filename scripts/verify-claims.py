@@ -270,6 +270,28 @@ def main():
         c.check(f"QuotaPolicy configuration receipt ok: {step['step'][:44]}",
                 [r["status"], as_int(r["blockNumber"])], ["0x1", step["block"]])
 
+    # --- TargetedSponsor allowlist proof, organizer per-target sponsor --
+    targeted = json.load(open(os.path.join(
+        ROOT, "evidence", "targeted-sponsor.json")))
+    ts = targeted["contracts"]["targetedSponsor"]
+    c.check("TargetedSponsor sponsoredTarget(Counter) is the Counter",
+            address_of(view(rpc, ts, "sponsoredTarget(address)",
+                            addr_word(COUNTER))), COUNTER.lower())
+    c.check("TargetedSponsor sponsoring() is true",
+            bool(ints(view(rpc, ts, "sponsoring()"))[0]), True)
+    for entry in targeted["receipts"]:
+        r = rpc.call("eth_getTransactionReceipt", [entry["hash"]])
+        want = entry["receipt"]
+        c.check(f"TargetedSponsor {entry['id']} receipt refetched exact",
+                [r["status"], r["type"], as_int(r["blockNumber"]),
+                 as_int(r["gasUsed"]), (r.get("payer") or "").lower(),
+                 (r.get("to") or "").lower()],
+                [want["status"], want["type"], as_int(want["blockNumber"]),
+                 as_int(want["gasUsed"]), ts.lower(),
+                 entry["transaction"]["to"].lower()])
+    c.check("Counter count reached 8 through TargetedSponsor",
+            count >= 8, True)
+
     tests = 0
     invariants = 0
     for name in sorted(os.listdir(os.path.join(ROOT, "test"))):

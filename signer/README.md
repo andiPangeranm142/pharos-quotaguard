@@ -37,7 +37,8 @@ a JSON report, and sends nothing. Signed raw bytes appear only with
 That is FairSharePolicy, the contract this entry stands on. It was funded
 with 45 PROS at a 2 gwei registry cap, is unpaused, and finished its
 fifteen-step evidence run at epoch 2 with 44.999204033 PROS locked and
-Counter at 7, so the answer depends on the voucher and the epoch exactly
+Counter at 7 at the end of that run and 8 after the TargetedSponsor
+proof below, so the answer depends on the voucher and the epoch exactly
 as the fifteen evidence receipts show: inside its floor in the current
 epoch it answers ALLOW with the split named, and a revoked or stale
 voucher is refused by name rather than dressed up as a send. The earlier
@@ -126,8 +127,33 @@ unknown shape refuses instead of being guessed at. The same envelope
 without its voucher declines as VOUCHER_MALFORMED.
 
 Proven on Atlantic by the evidence run, not by this tool alone: fifteen
-steps through FairShare as payer, predictions first. Not proven here: an
-admissible Atlantic broadcast from this CLI. Anvil does not
+steps through FairShare as payer, predictions first. Also proven on
+Atlantic from this CLI itself, against the organizer's TargetedSponsor,
+which has no QuotaGuard-shaped `preview()` and therefore takes
+`--no-preview` on purpose, judged first from `sponsoredTarget(Counter)`,
+`sponsoring()`, the registry lock and cap, and a `willPay` simulation:
+
+```sh
+PHAROS_SENDER_PRIVATE_KEY=0x... node signer/send-sponsored.mjs \
+  --no-preview \
+  --payer 0x78e4F60a08118F57b63f063bAC296cC38a4adA66 \
+  --to 0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d \
+  --data 0x5c36b186 --gas-limit 67308 --max-fee-gwei 10
+```
+
+That dry run signed hash
+`0x7114102613a0c8f17d4e1f00950f5aac78b269e9132cb90b8c41f31bf876cf11`,
+and broadcasting the identical envelope landed status `0x1` at
+block 34,602,638, 43,015 gas at the 1 gwei base fee, sender delta exactly
+0 wei, Counter 7 to 8. The same envelope aimed at a target outside that
+allowlist landed status `0x0` in
+`0x10a87c8410720ea18a25bbb08fe25c1bd87a384bb9789fe457080d1199f44f15`,
+the sender bearing the included decline fee. Predictions,
+fetched receipts, and the honest scope of that contract, per-target
+sponsorship only because selector, value, and `payerData` are ignored by
+it, are in `evidence/targeted-sponsor.json`. Not proven here: an
+admissible Atlantic broadcast from this CLI through FairShare itself,
+whose fifteen receipts came from the scripted evidence runner. Anvil does not
 implement the Pharos 0x53 type, so the broadcast test asserts the node
 rejection is surfaced exactly and no receipt is claimed. Admission on
 Atlantic also depends on the node-side water level, which no contract
