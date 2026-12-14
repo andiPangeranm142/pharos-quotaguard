@@ -40,6 +40,13 @@
   .fs-verdict.allow { color: var(--fair); }
   .fs-verdict.deny { color: var(--pool); }
   p { overflow-wrap: anywhere; }
+  .try-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 0.7rem; margin: 1rem 0; }
+  .try-grid button { text-align: left; padding: 0.7rem 0.85rem; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+  .try-grid button:hover:not(:disabled) { border-color: currentColor; }
+  .try-grid button:disabled { opacity: 0.55; cursor: wait; }
+  .try-grid button strong { display: block; }
+  .try-grid button span { color: var(--muted); font-size: 0.88rem; }
+  #try-result { border-top: 1px solid var(--line); padding-top: 0.4rem; }
   @media (max-width: 640px) {
     body { margin: 0.75rem auto; padding: 0 0.9rem; }
     h1 { font-size: 1.9rem; margin: 0.4rem 0 0.6rem; }
@@ -62,16 +69,41 @@ voucher per transaction, and no other user can spend that user's floor.</p>
 <p>FairSharePolicy is on Pharos Atlantic at
 <a href="https://atlantic.pharosscan.xyz/address/0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD">0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD</a>,
 source verified on the explorer, funded by the organizer with 45 PROS
-locked at a 2 gwei registry cap, 44.999204033 PROS remaining locked after
-sponsor fees in the recorded proof, unpaused, campaign 2 in epoch 2, and
-proven through its own sponsor in 15 of 15 evidence steps, predictions
-written first. The panel above reads it when the page loads, in one batched
+locked at a 2 gwei registry cap, 44.995096516 PROS remaining locked after
+sponsor fees in the recorded proof, unpaused, campaign 1 enrolled 5 of
+100 in epoch 1 and campaign 2 in epoch 2, and proven through its own
+sponsor in 15 of 15 evidence steps and a forty-six-step campaign 1 draw
+by five disclosed team test wallets, predictions written first. The panel above reads it when the page loads, in one batched
 read-only request: pause flag, vault, both campaigns and their commitments,
 the standing of A, B, and C, and the contract's own preview() for B's
 fresh-epoch standing voucher. LIVE is real state. SIMULATION clears the
 pause slot inside a single eth_call only; chain state never changes and no
 receipt is claimed for a simulation. The receipts themselves are in
 SUBMISSION_PROOF.md.</p>
+<div class="card" id="fairshare-try" aria-busy="false">
+  <h2>Try the voucher yourself, one click, no wallet</h2>
+  <p>Each button sends exactly one read-only <code>eth_call</code> to
+  <code>preview()</code> on the deployed bytecode, the same decision
+  <code>willPay</code> makes, and prints the answer the contract returns:
+  ALLOW, or the decline reason, with the amounts it computed. Every case is
+  B's real standing voucher in the same context with one named change, and
+  the label names the change, never the expected answer, because the answer
+  is live state. Nothing is signed, no transaction exists, and chain state
+  cannot change from a click here. The full boundary set, exact remainder
+  included, is <code>python3 scripts/preview-fairshare-live.py</code>.</p>
+  <div class="try-grid">
+    <button type="button" data-try="standing" data-label="The standing voucher, as issued"><strong>The standing voucher, as issued</strong><span>B calls Counter.ping(), 250,000 gas at 1.2 gwei</span></button>
+    <button type="button" data-try="ceilings" data-label="Both ceilings, exactly"><strong>Both ceilings, exactly</strong><span>300,000 gas at 2 gwei, the voucher and policy maxima</span></button>
+    <button type="button" data-try="fee" data-label="One wei above the fee ceiling"><strong>One wei above the fee ceiling</strong><span>250,000 gas at 2 gwei plus 1 wei</span></button>
+    <button type="button" data-try="gas" data-label="One gas above the cap"><strong>One gas above the cap</strong><span>300,001 gas at 1.2 gwei</span></button>
+    <button type="button" data-try="borrowed" data-label="A borrowed voucher"><strong>A borrowed voucher</strong><span>C presents B's voucher, unchanged</span></button>
+    <button type="button" data-try="target" data-label="The wrong target"><strong>The wrong target</strong><span>B's voucher, call aimed at the policy itself</span></button>
+    <button type="button" data-try="forged" data-label="One signature byte flipped"><strong>One signature byte flipped</strong><span>B's voucher, last byte of r inverted by one bit</span></button>
+    <button type="button" data-try="empty" data-label="No voucher at all"><strong>No voucher at all</strong><span>Empty payerData</span></button>
+  </div>
+  <div id="try-result" role="status" aria-live="polite"><p class="judge-note">No case run yet. Pick one; the answer comes from Atlantic, not from this page.</p></div>
+</div>
+
 <p>A shared gas pool with per-user caps is first-come first-served. The fast
 users and the bots arrive first, and the people the campaign was meant to
 reach find an empty sponsor. FairShare splits the same budget into a floor
@@ -154,6 +186,7 @@ could take more than half a surplus bucket.</p>
 </div>
 <p class="muted"><a href="./index.html">The earlier QuotaPolicy, predecessor and fallback, read live from Atlantic</a></p>
 <script src="./fairshare-live.js"></script>
+<script src="./fairshare-try.js"></script>
 <script src="./fairshare.js"></script>
 </body>
 </html>

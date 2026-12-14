@@ -6,7 +6,12 @@ the deployed FairSharePolicy at
 `0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD`, funded by the organizer with
 45 PROS locked at a 2 gwei cap, predictions published before the first
 transaction, fifteen steps complete and verified, final locked balance
-44.999204033 PROS. Start there.
+44.999204033 PROS at the end of that run. Campaign 1 carries its own
+forty-six-step draw beside it, five disclosed team test wallets,
+predictions in `evidence/campaign1-predictions.json`, receipts in
+`evidence/campaign1-draw.json`, runner in `signer/campaign1-draw.mjs`,
+ending locked 44.995096516 PROS, enrolled 5 of 100 in epoch 1, Counter
+49. Start there.
 
 This file is the earlier QuotaPolicy's runbook, kept whole because the
 fallback is a real path: one ordered run that proves that contract through

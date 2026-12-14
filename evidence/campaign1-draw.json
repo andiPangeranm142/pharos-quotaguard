@@ -1,0 +1,1566 @@
+{
+  "predictionsKeccak": "0x38cb1d34e039df296198ae6e6dfc59b62eb440a300399c3f3b27966e20b84932",
+  "baseline": {
+    "block": 34616690,
+    "baseFeeWei": "1000000000",
+    "paused": false,
+    "campaign1": {
+      "signer": "0xaaDe1EAcdb084e5EF2884f8334Fc76FaA93F7b7c",
+      "active": true,
+      "epoch": "1",
+      "generation": "1",
+      "floorWei": "1500000000000000",
+      "surplusPerBucketWei": "4800000000000000",
+      "surplusPerSenderWei": "1500000000000000",
+      "maxSenders": "100",
+      "enrolled": "0",
+      "maxTransactionsPerSender": "20",
+      "bucketCount": "13"
+    },
+    "campaign2": {
+      "epoch": "2",
+      "enrolled": "1"
+    },
+    "lockedWei": "44999204033000000000",
+    "registryCapWei": "2000000000",
+    "counter": 8
+  },
+  "final": {
+    "block": 34617734,
+    "baseFeeWei": "1000000000",
+    "paused": false,
+    "campaign1": {
+      "signer": "0xaaDe1EAcdb084e5EF2884f8334Fc76FaA93F7b7c",
+      "active": true,
+      "epoch": "1",
+      "generation": "1",
+      "floorWei": "1500000000000000",
+      "surplusPerBucketWei": "4800000000000000",
+      "surplusPerSenderWei": "1500000000000000",
+      "maxSenders": "100",
+      "enrolled": "5",
+      "maxTransactionsPerSender": "20",
+      "bucketCount": "13"
+    },
+    "campaign2": {
+      "epoch": "2",
+      "enrolled": "1"
+    },
+    "lockedWei": "44995096516000000000",
+    "registryCapWei": "2000000000",
+    "counter": 49
+  },
+  "usage": {
+    "G1": {
+      "epoch": "1",
+      "enrolled": true,
+      "floorSpentWei": "1500000000000000",
+      "floorRemainingWei": "0",
+      "surplusSpentWei": "1500000000000000",
+      "transactions": "10",
+      "bucket": "9",
+      "surplusBucketRemainingWei": "0"
+    },
+    "G2": {
+      "epoch": "1",
+      "enrolled": true,
+      "floorSpentWei": "1500000000000000",
+      "floorRemainingWei": "0",
+      "surplusSpentWei": "1500000000000000",
+      "transactions": "10",
+      "bucket": "9",
+      "surplusBucketRemainingWei": "0"
+    },
+    "G3": {
+      "epoch": "1",
+      "enrolled": true,
+      "floorSpentWei": "1500000000000000",
+      "floorRemainingWei": "0",
+      "surplusSpentWei": "1500000000000000",
+      "transactions": "10",
+      "bucket": "9",
+      "surplusBucketRemainingWei": "0"
+    },
+    "G4": {
+      "epoch": "1",
+      "enrolled": true,
+      "floorSpentWei": "1500000000000000",
+      "floorRemainingWei": "0",
+      "surplusSpentWei": "300000000000000",
+      "transactions": "6",
+      "bucket": "9",
+      "surplusBucketRemainingWei": "0"
+    },
+    "CALM": {
+      "epoch": "1",
+      "enrolled": true,
+      "floorSpentWei": "1500000000000000",
+      "floorRemainingWei": "0",
+      "surplusSpentWei": "0",
+      "transactions": "5",
+      "bucket": "9",
+      "surplusBucketRemainingWei": "0"
+    }
+  },
+  "sponsorFeesWei": "4107517000000000",
+  "lockedDeltaWei": "4107517000000000",
+  "finalChecks": {
+    "counter": true,
+    "campaign1Enrolled5": true,
+    "campaign1Epoch1": true,
+    "campaign2Untouched": true,
+    "bucketEmpty": true,
+    "calmFullFloor": true,
+    "lockedDeltaEqualsSponsorFees": true,
+    "unpaused": true
+  },
+  "funding": {
+    "G1": {
+      "hash": "0x4a17876524470165988d4ad2246d222676ec9ec8939a3f89f46b8dbb5f804c45",
+      "nonce": 9,
+      "to": "0x0089416d25234c898d39Ff8CeF7BA5ADFf024f01",
+      "valueWei": "500000000000000",
+      "receipt": {
+        "status": 1,
+        "block": 34616722,
+        "gasUsed": "21000",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "21000000000000"
+      }
+    },
+    "G2": {
+      "hash": "0xcec53e7970183ff3b62fe9ac631a3dbb4fda7b1ffcdbbea6da0b47af5ed74ff9",
+      "nonce": 10,
+      "to": "0x2701fC95B76339df34693A2909faA85681A8b1E1",
+      "valueWei": "500000000000000",
+      "receipt": {
+        "status": 1,
+        "block": 34616727,
+        "gasUsed": "21000",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "21000000000000"
+      }
+    },
+    "G3": {
+      "hash": "0x0e70f70df54c9662564d9395de3f46e1dde666d7d6457568f0157c6e7ffe57f6",
+      "nonce": 11,
+      "to": "0xB34ab0628DCf9f9080cA9ba5863B19F205d27e1d",
+      "valueWei": "500000000000000",
+      "receipt": {
+        "status": 1,
+        "block": 34616732,
+        "gasUsed": "21000",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "21000000000000"
+      }
+    },
+    "G4": {
+      "hash": "0xae02043abdbbdd6c30c36d638786f4d62aaf5ad39afda22f0ba7a403a4305bb1",
+      "nonce": 12,
+      "to": "0x02d77f66BB790058533aC36C383270b82cbA296c",
+      "valueWei": "500000000000000",
+      "receipt": {
+        "status": 1,
+        "block": 34616738,
+        "gasUsed": "21000",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "21000000000000"
+      }
+    },
+    "CALM": {
+      "hash": "0x253bec8c04ecfbde653e652787c2abf09ba4d236382ed1d57c5781307eae3e63",
+      "nonce": 13,
+      "to": "0x79B996Eaca348b380ef638083691458527b3e12b",
+      "valueWei": "500000000000000",
+      "receipt": {
+        "status": 1,
+        "block": 34616743,
+        "gasUsed": "21000",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "21000000000000"
+      }
+    }
+  },
+  "steps": {
+    "S1": {
+      "hash": "0x39c1bc0d8c7f7044c92c3d31141117c662a9d0cc2ff61d738065c9cfb54b1fe5",
+      "sender": "G1",
+      "nonce": 0,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 8,
+      "senderAddress": "0x0089416d25234c898d39Ff8CeF7BA5ADFf024f01",
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34616751,
+        "gasUsed": "132125",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "132125000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 9,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S2": {
+      "hash": "0x87302e66ba93776cf861b6c769c1e9b779ade4ec924df7779ab8920cc49aa2e1",
+      "sender": "G1",
+      "senderAddress": "0x0089416d25234c898d39Ff8CeF7BA5ADFf024f01",
+      "nonce": 1,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 9,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34616815,
+        "gasUsed": "92254",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "92254000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 10,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S3": {
+      "hash": "0x74ddab239bddb19a2aa6ae27889bf4a821282ce11e07607c1364ddc242cebf1a",
+      "sender": "G1",
+      "senderAddress": "0x0089416d25234c898d39Ff8CeF7BA5ADFf024f01",
+      "nonce": 2,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 10,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34616825,
+        "gasUsed": "92254",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "92254000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 11,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S4": {
+      "hash": "0xfab0266ac865c66c2346ea13cddd29a1a78ab16000545adf0cf377fcd3c94c41",
+      "sender": "G1",
+      "senderAddress": "0x0089416d25234c898d39Ff8CeF7BA5ADFf024f01",
+      "nonce": 3,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 11,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34616833,
+        "gasUsed": "92254",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "92254000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 12,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S5": {
+      "hash": "0xc240429db423c3b1f13b334cfc9b1efcdce29fea0694c39ba9e9473efa2c1703",
+      "sender": "G1",
+      "senderAddress": "0x0089416d25234c898d39Ff8CeF7BA5ADFf024f01",
+      "nonce": 4,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 12,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34616846,
+        "gasUsed": "92264",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "92264000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 13,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S6": {
+      "hash": "0x97ecb4ab3ecbde918fe957b13a2c0aab0aea52dd03b71a384e8513d5e5eaee73",
+      "sender": "G1",
+      "senderAddress": "0x0089416d25234c898d39Ff8CeF7BA5ADFf024f01",
+      "nonce": 5,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 13,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34616859,
+        "gasUsed": "133467",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "133467000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 14,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S7": {
+      "hash": "0x44f80121d023e8eecb6b207f2f7c57e2859941a4ecc7d680e9af3cccf2bec3a4",
+      "sender": "G1",
+      "senderAddress": "0x0089416d25234c898d39Ff8CeF7BA5ADFf024f01",
+      "nonce": 6,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 14,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34616871,
+        "gasUsed": "99127",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "99127000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 15,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S8": {
+      "hash": "0xe381762af240e3a74e96cc3dd1ee9a96ccceff56a8bbb0303aef653786e63b91",
+      "sender": "G1",
+      "senderAddress": "0x0089416d25234c898d39Ff8CeF7BA5ADFf024f01",
+      "nonce": 7,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 15,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34616882,
+        "gasUsed": "99127",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "99127000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 16,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S9": {
+      "hash": "0xfce0ec8037faf0054c72946818ce5a47bc73459834aec51b1926fe2fc5a6ca86",
+      "sender": "G1",
+      "senderAddress": "0x0089416d25234c898d39Ff8CeF7BA5ADFf024f01",
+      "nonce": 8,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 16,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34616893,
+        "gasUsed": "99127",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "99127000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 17,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S10": {
+      "hash": "0x2ae8ff0e3226da6704ec0f3e09965a5c118b7008304390d48ef19ae935f029ba",
+      "sender": "G1",
+      "senderAddress": "0x0089416d25234c898d39Ff8CeF7BA5ADFf024f01",
+      "nonce": 9,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 17,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34616906,
+        "gasUsed": "99127",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "99127000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 18,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S11": {
+      "hash": "0xc6fbed955f737b29e880b1a7120ae7539bba85b48af56c835acb9fafc212b976",
+      "sender": "G1",
+      "senderAddress": "0x0089416d25234c898d39Ff8CeF7BA5ADFf024f01",
+      "nonce": 10,
+      "previewReason": "SURPLUS_SENDER_CAP",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 18,
+      "receipt": {
+        "status": 0,
+        "type": "0x53",
+        "block": 34616934,
+        "gasUsed": "76361",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "76361000000000",
+        "balanceAfterWei": "423639000000000",
+        "counterAfter": 18,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S12": {
+      "hash": "0x2bf2d446fe70d3c19b00e38e17770bcba59806c2f9ff3ccbe1b7083dbdb9379d",
+      "sender": "G2",
+      "senderAddress": "0x2701fC95B76339df34693A2909faA85681A8b1E1",
+      "nonce": 0,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 18,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34616945,
+        "gasUsed": "114968",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "114968000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 19,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S13": {
+      "hash": "0xc88090106237aa024988312928d01bd6f1a503e5da5fbea0736527e7743598bf",
+      "sender": "G2",
+      "senderAddress": "0x2701fC95B76339df34693A2909faA85681A8b1E1",
+      "nonce": 1,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 19,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34616959,
+        "gasUsed": "92197",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "92197000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 20,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S14": {
+      "hash": "0x4f021fae864cb21621327ecf41f08bc47938a2e68911ee68c974127811c38a70",
+      "sender": "G2",
+      "senderAddress": "0x2701fC95B76339df34693A2909faA85681A8b1E1",
+      "nonce": 2,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 20,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34616970,
+        "gasUsed": "92197",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "92197000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 21,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S15": {
+      "hash": "0x365e1cbeecccd8867fbc929a56b7648a7621442f2a5c144cf1fe54669ee79dec",
+      "sender": "G2",
+      "senderAddress": "0x2701fC95B76339df34693A2909faA85681A8b1E1",
+      "nonce": 3,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 21,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34616985,
+        "gasUsed": "92197",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "92197000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 22,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S16": {
+      "hash": "0x0ea634d50e8210222c94bd862a68a82a4a798759bb181674814e3052869522d0",
+      "sender": "G2",
+      "senderAddress": "0x2701fC95B76339df34693A2909faA85681A8b1E1",
+      "nonce": 4,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 22,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34616996,
+        "gasUsed": "92207",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "92207000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 23,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S17": {
+      "hash": "0x0296e2c3e5ffbed87dcd57723119b8f533791c0a1e025e8ac930033016c172ba",
+      "sender": "G2",
+      "senderAddress": "0x2701fC95B76339df34693A2909faA85681A8b1E1",
+      "nonce": 5,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 23,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34617004,
+        "gasUsed": "116239",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "116239000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 24,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S18": {
+      "hash": "0xf1a07866e2becf861651d9df9e3cbb2d22e16540ce1a792074ce9b82fef012f2",
+      "sender": "G2",
+      "senderAddress": "0x2701fC95B76339df34693A2909faA85681A8b1E1",
+      "nonce": 6,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 24,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34617014,
+        "gasUsed": "99139",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "99139000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 25,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S19": {
+      "hash": "0x854c80e83f222fb3d05f6b2ae77a79fb4c4deab4abfe84ae845f622a880b2351",
+      "sender": "G2",
+      "senderAddress": "0x2701fC95B76339df34693A2909faA85681A8b1E1",
+      "nonce": 7,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 25,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34617024,
+        "gasUsed": "99139",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "99139000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 26,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S20": {
+      "hash": "0xfabfc050b66860a337788e84f415a9b8ff38dd2332b53e56c5d2fc607dab15ae",
+      "sender": "G2",
+      "senderAddress": "0x2701fC95B76339df34693A2909faA85681A8b1E1",
+      "nonce": 8,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 26,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34617032,
+        "gasUsed": "99139",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "99139000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 27,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S21": {
+      "hash": "0xc45ad5e9904de9c681a5476d73b7f70ad28740c72483b825b115f8078030c9df",
+      "sender": "G2",
+      "senderAddress": "0x2701fC95B76339df34693A2909faA85681A8b1E1",
+      "nonce": 9,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 27,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34617041,
+        "gasUsed": "99139",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "99139000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 28,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S22": {
+      "hash": "0x5922ea1b1cf123d4cd59c3bd3f2641c1c7273a3bacfdf1de6662883619e7bcce",
+      "sender": "G2",
+      "senderAddress": "0x2701fC95B76339df34693A2909faA85681A8b1E1",
+      "nonce": 10,
+      "previewReason": "SURPLUS_SENDER_CAP",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 28,
+      "receipt": {
+        "status": 0,
+        "type": "0x53",
+        "block": 34617049,
+        "gasUsed": "76373",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "76373000000000",
+        "balanceAfterWei": "423627000000000",
+        "counterAfter": 28,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S23": {
+      "hash": "0x334fcb4f3b00694e438f7a2f2f73471fef663b31e7e7c7a90b142334cffd7d3c",
+      "sender": "G3",
+      "senderAddress": "0xB34ab0628DCf9f9080cA9ba5863B19F205d27e1d",
+      "nonce": 0,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 28,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34617058,
+        "gasUsed": "114956",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "114956000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 29,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S24": {
+      "hash": "0xf37deab4fe758034d474b65da3aecfd2cff8be0b2604d3101234f477f717d6f4",
+      "sender": "G3",
+      "senderAddress": "0xB34ab0628DCf9f9080cA9ba5863B19F205d27e1d",
+      "nonce": 1,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 29,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34617068,
+        "gasUsed": "92185",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "92185000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 30,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S25": {
+      "hash": "0xbb8c683fcc2b9d935247945d99befec7077e9bdf8bd451b37580d57970ffaaa7",
+      "sender": "G3",
+      "senderAddress": "0xB34ab0628DCf9f9080cA9ba5863B19F205d27e1d",
+      "nonce": 2,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 30,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34617077,
+        "gasUsed": "92185",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "92185000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 31,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S26": {
+      "hash": "0x021e40cbfe01f12b3dbd6e148f71c81802a88b33df117730f421416c15cfa70c",
+      "sender": "G3",
+      "senderAddress": "0xB34ab0628DCf9f9080cA9ba5863B19F205d27e1d",
+      "nonce": 3,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 31,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34617088,
+        "gasUsed": "92185",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "92185000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 32,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S27": {
+      "hash": "0xf39524d716fabc44081ad0513ea01e10df030938369573aa6b5fc71ec43565ac",
+      "sender": "G3",
+      "senderAddress": "0xB34ab0628DCf9f9080cA9ba5863B19F205d27e1d",
+      "nonce": 4,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 32,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34617101,
+        "gasUsed": "92195",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "92195000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 33,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S28": {
+      "hash": "0x6dcb932c4e1166443f8c92e6c45c6d8e8191e316212e504c6c2de4c81c5962ff",
+      "sender": "G3",
+      "senderAddress": "0xB34ab0628DCf9f9080cA9ba5863B19F205d27e1d",
+      "nonce": 5,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 33,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34617112,
+        "gasUsed": "116227",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "116227000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 34,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S29": {
+      "hash": "0x22e2245c22a72667089cf93a84b51ef7d3102e5f4beb904ec286d1590fbf0b98",
+      "sender": "G3",
+      "senderAddress": "0xB34ab0628DCf9f9080cA9ba5863B19F205d27e1d",
+      "nonce": 6,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 34,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34617174,
+        "gasUsed": "99127",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "99127000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 35,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S30": {
+      "hash": "0x8ac44b5453bab19741e478e445bc12e397e765b6aa10a63a0852f5096d74cb79",
+      "sender": "G3",
+      "senderAddress": "0xB34ab0628DCf9f9080cA9ba5863B19F205d27e1d",
+      "nonce": 7,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 35,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34617180,
+        "gasUsed": "99127",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "99127000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 36,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S31": {
+      "hash": "0x5517d27d18bebc5bc7d5f691795e494e07f00b3b5a041f5bd668b843366fcb62",
+      "sender": "G3",
+      "senderAddress": "0xB34ab0628DCf9f9080cA9ba5863B19F205d27e1d",
+      "nonce": 8,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 36,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34617192,
+        "gasUsed": "99127",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "99127000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 37,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S32": {
+      "hash": "0x2100534a9eb53bc4c4a650e9da6cf5278c608d232089477060f8cfda094c7a7f",
+      "sender": "G3",
+      "senderAddress": "0xB34ab0628DCf9f9080cA9ba5863B19F205d27e1d",
+      "nonce": 9,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 37,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34617209,
+        "gasUsed": "99127",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "99127000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 38,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S33": {
+      "hash": "0x0598902856df6591fc5f4b1b59d5bf5c62d04877f6ee6b76ce5f6339e3997e1a",
+      "sender": "G3",
+      "senderAddress": "0xB34ab0628DCf9f9080cA9ba5863B19F205d27e1d",
+      "nonce": 10,
+      "previewReason": "SURPLUS_SENDER_CAP",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 38,
+      "receipt": {
+        "status": 0,
+        "type": "0x53",
+        "block": 34617229,
+        "gasUsed": "76361",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "76361000000000",
+        "balanceAfterWei": "423639000000000",
+        "counterAfter": 38,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S34": {
+      "hash": "0x96657006349051f230ea29f6430932c1f2d104f45bec5308b1a86122e0ec61ce",
+      "sender": "G4",
+      "senderAddress": "0x02d77f66BB790058533aC36C383270b82cbA296c",
+      "nonce": 0,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 38,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34617248,
+        "gasUsed": "114956",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "114956000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 39,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S35": {
+      "hash": "0xc61b9beb55bd8cf554793cc92b4e48892d21a9c27ba4c12bccc2135a28c82961",
+      "sender": "G4",
+      "senderAddress": "0x02d77f66BB790058533aC36C383270b82cbA296c",
+      "nonce": 1,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 39,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34617270,
+        "gasUsed": "92185",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "92185000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 40,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S36": {
+      "hash": "0xe75ab9e0373188e9eb27f8452802700915ce9cf87bb549506ec40b8b1d83cc29",
+      "sender": "G4",
+      "senderAddress": "0x02d77f66BB790058533aC36C383270b82cbA296c",
+      "nonce": 2,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 40,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34617285,
+        "gasUsed": "92185",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "92185000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 41,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S37": {
+      "hash": "0xdd04873797e1bc4a3e6ac9eb60f081e75253e79791ea84853b60ae5acaabc660",
+      "sender": "G4",
+      "senderAddress": "0x02d77f66BB790058533aC36C383270b82cbA296c",
+      "nonce": 3,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 41,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34617299,
+        "gasUsed": "92185",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "92185000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 42,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S38": {
+      "hash": "0xb0eccdb8b941d481d621318cec979fe68c20add9ae81eec52e40849684e83e0c",
+      "sender": "G4",
+      "senderAddress": "0x02d77f66BB790058533aC36C383270b82cbA296c",
+      "nonce": 4,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 42,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34617313,
+        "gasUsed": "92195",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "92195000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 43,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S39": {
+      "hash": "0x1bb621d06620c9c155529ee873ba54855cf41cc05b8881b4260070555461e055",
+      "sender": "G4",
+      "senderAddress": "0x02d77f66BB790058533aC36C383270b82cbA296c",
+      "nonce": 5,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 43,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34617330,
+        "gasUsed": "116227",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "116227000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 44,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S40": {
+      "hash": "0xc594b7d2d9683f6c95fd7b8a76ae46a8196cf211b73da327a9268b25dea43dbb",
+      "sender": "G4",
+      "senderAddress": "0x02d77f66BB790058533aC36C383270b82cbA296c",
+      "nonce": 6,
+      "previewReason": "SURPLUS_BUCKET_EMPTY",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 44,
+      "receipt": {
+        "status": 0,
+        "type": "0x53",
+        "block": 34617352,
+        "gasUsed": "76405",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "76405000000000",
+        "balanceAfterWei": "423595000000000",
+        "counterAfter": 44,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S41": {
+      "hash": "0x49de0e361ca23b1304e06427122c1a890378bae421a38284f4e2b3b0b3c37c4a",
+      "sender": "CALM",
+      "senderAddress": "0x79B996Eaca348b380ef638083691458527b3e12b",
+      "nonce": 0,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 44,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34617368,
+        "gasUsed": "114906",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "114906000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 45,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S42": {
+      "hash": "0x02f71938cdaf9b758de4934c10f86838ae79da93cbb25d6a518ffc5b956d84fc",
+      "sender": "CALM",
+      "senderAddress": "0x79B996Eaca348b380ef638083691458527b3e12b",
+      "nonce": 1,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 45,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34617395,
+        "gasUsed": "92135",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "92135000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 46,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S43": {
+      "hash": "0xc67e1a230c1f575770ec9a1e44d900f0091845e2b200f83fbbc0fbf0868e63d2",
+      "sender": "CALM",
+      "senderAddress": "0x79B996Eaca348b380ef638083691458527b3e12b",
+      "nonce": 2,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 46,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34617420,
+        "gasUsed": "92135",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "92135000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 47,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S44": {
+      "hash": "0x13edc2c191e49a2f74d4b82c7e132b5fdd2c77a041e024e0233826ba9aed2407",
+      "sender": "CALM",
+      "senderAddress": "0x79B996Eaca348b380ef638083691458527b3e12b",
+      "nonce": 3,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 47,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34617432,
+        "gasUsed": "92135",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "92135000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 48,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S45": {
+      "hash": "0xdb553c74083879c651fdc62ebf8772915aec4a29d5d9a32f0a662422df80379c",
+      "sender": "CALM",
+      "senderAddress": "0x79B996Eaca348b380ef638083691458527b3e12b",
+      "nonce": 4,
+      "previewReason": "ALLOW",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 48,
+      "receipt": {
+        "status": 1,
+        "type": "0x53",
+        "block": 34617621,
+        "gasUsed": "92145",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "92145000000000",
+        "balanceAfterWei": "500000000000000",
+        "counterAfter": 49,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    },
+    "S46": {
+      "hash": "0xac68d08417bb9fbbebeea40b09d04f9d7e8543d1e804112d0d5523d368526aa0",
+      "sender": "CALM",
+      "senderAddress": "0x79B996Eaca348b380ef638083691458527b3e12b",
+      "nonce": 5,
+      "previewReason": "SURPLUS_BUCKET_EMPTY",
+      "balanceBeforeWei": "500000000000000",
+      "counterBefore": 49,
+      "receipt": {
+        "status": 0,
+        "type": "0x53",
+        "block": 34617689,
+        "gasUsed": "76417",
+        "effectiveGasPriceWei": "1000000000",
+        "feeWei": "76417000000000",
+        "balanceAfterWei": "423583000000000",
+        "counterAfter": 49,
+        "checks": {
+          "status": true,
+          "type53": true,
+          "from": true,
+          "to": true,
+          "payer": true,
+          "counter": true,
+          "senderDelta": true,
+          "reserved": true,
+          "pinged": true
+        }
+      }
+    }
+  }
+}

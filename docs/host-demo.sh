@@ -41,7 +41,7 @@ rm -rf "$DIST"
 mkdir -p "$DIST"
 cp "$ROOT/app/index.html" "$ROOT/app/judge.js" "$ROOT/app/app.js" \
    "$ROOT/app/fairshare.html" "$ROOT/app/fairshare.js" \
-   "$ROOT/app/fairshare-live.js" "$DIST/"
+   "$ROOT/app/fairshare-live.js" "$ROOT/app/fairshare-try.js" "$DIST/"
 cp "$BUNDLE" "$DIST/ethers.umd.min.js"
 
 python3 - "$DIST" <<'PY'
@@ -72,11 +72,12 @@ for name in ("index.html", "fairshare.html"):
             raise SystemExit(f"FAIL: {name} names ./{target}, missing from demo-dist")
 if loading:
     raise SystemExit(f"FAIL: external assets still loaded: {loading}")
-for name in ("index.html", "judge.js", "app.js", "fairshare.html", "fairshare.js", "fairshare-live.js", "ethers.umd.min.js"):
+for name in ("index.html", "judge.js", "app.js", "fairshare.html", "fairshare.js", "fairshare-live.js", "fairshare-try.js", "ethers.umd.min.js"):
     if not (dist / name).stat().st_size:
         raise SystemExit(f"FAIL: {name} is empty")
 print("demo-dist is self-contained: index.html, fairshare.html, judge.js, "
-      "app.js, fairshare.js, fairshare-live.js, ethers.umd.min.js, zero external assets")
+      "app.js, fairshare.js, fairshare-live.js, fairshare-try.js, "
+      "ethers.umd.min.js, zero external assets")
 PY
 
 if [ "${1:-}" = "--build-only" ]; then

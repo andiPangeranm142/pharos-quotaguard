@@ -12,7 +12,7 @@ their own environment.
 
 **The contract this entry asks to have judged, and it is funded, is
 FairSharePolicy at `0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD`**, deployed and configured on Atlantic, source verified
-on the explorer, funded by the organizer with 45 PROS locked through `lockFor` at a 2 gwei registry cap, unpaused, and proven through its own sponsor in the fifteen-step evidence run below, predictions written before the first transaction and every receipt checked before the next. Final read-back at block 34,504,974: not paused, locked 44.999204033 PROS, evidence campaign in epoch 2 with B enrolled on half a fresh floor, Counter count 7 at the end of that run and 8 after the TargetedSponsor proof below. The earlier QuotaPolicy at `0x8384f2dCf2FE98a589869c5216DF1AF660b9ac05`
+on the explorer, funded by the organizer with 45 PROS locked through `lockFor` at a 2 gwei registry cap, unpaused, and proven through its own sponsor in the fifteen-step evidence run below, predictions written before the first transaction and every receipt checked before the next. Final read-back at block 34,504,974: not paused, locked 44.999204033 PROS, evidence campaign in epoch 2 with B enrolled on half a fresh floor, Counter count 7 at the end of that run and 8 after the TargetedSponsor proof below. Campaign 1, the product-sized campaign, carries its own forty-six-step sponsored draw below: locked 44.995096516 PROS, Counter 49, campaign 1 enrolled 5 of 100 in epoch 1, the evidence campaign untouched in epoch 2. The earlier QuotaPolicy at `0x8384f2dCf2FE98a589869c5216DF1AF660b9ac05`
 stays deployed and paused as the predecessor and fallback, with its own
 record, rules, and scripted run. One entry, one contract in front, and no
 claim below mixes the two.
@@ -54,7 +54,7 @@ boundary verification, independent reproducibility.
 | Boundaries of FairShare itself, deployed bytecode | `python3 scripts/preview-fairshare-live.py`: 17 asserted checks against the contract at its real address. The live preview agrees with the pause flag, then the twelve sponsored evidence cases in labelled state-override simulation, each asserted field by field to the wei: voucher success, clean control, floor and surplus straddle, the smallest expressible step above the exact remaining surplus declined whole before the exact remainder passes, exhausted decline, the floor nobody else could spend, a genuine voucher to a full campaign, the revert shape, revoked voucher, stale epoch, fresh epoch, plus empty `payerData`, a flipped signature byte, and another sender presenting A's voucher. Simulation, labelled as one in its own output; the same twelve cases then ran on chain through this policy as payer, in the own-sponsor section below. `python3 scripts/preview-live.py` is the same discipline for the earlier policy, 26 checks |
 | Boundaries in the suite, local and labelled local | `forge test`: 71 tests across both policies. FairShare carries 36 unit, boundary, attack, and fuzz tests plus a stateful invariant campaign (64 runs of 48 calls, 3,072 calls, six senders competing for four slots) asserting after every step that an enrolled sender's remaining floor equals the floor minus only that sender's own spend, reservations stay inside the published commitment, and preview equals willPay. Exact edges include the last bucket wei, a floor and surplus straddle, the last enrollment slot, forged, stale, revoked, and malleable-twin vouchers, and hostile payerData that declines instead of reverting. `python3 scripts/check-determinism-fairshare.py` proves no clock or block opcode in the runtime and exactly one ecrecover precompile call in the decision, at a fixed gas allowance |
 | One successful control from B | E4 below: B sponsored, status `0x1`, sender balance delta exactly 0 wei, the sponsor bore the fee. E3 is an extra target control, B paying its own gas to our Counter in a plain type-2 transaction, and is not presented as the required control |
-| Source, this file, evidence files | This repository; `evidence/cases.json` and `evidence/receipts.json`; `deployments/` with every configuration hash and read-back for both policies; `live-evidence/` with both scripted own-sponsor runs, the FairShare deployment record and its five public standing vouchers, the prediction file written before the run, the fifteen verified receipts, and the dry-run report |
+| Source, this file, evidence files | This repository; `evidence/cases.json` and `evidence/receipts.json`; `deployments/` with every configuration hash and read-back for both policies; `live-evidence/` with both scripted own-sponsor runs, the FairShare deployment record and its five public standing vouchers, the prediction file written before the run, the fifteen verified receipts, the campaign 1 prediction and draw records, the TargetedSponsor revert record, and the dry-run report |
 | No private keys | None. Testnet accounts are named by address only, the campaign backend signer is named by address only and its key is outside this repository, the signer takes a key only from the caller's environment, and the runners take no key argument at all |
 
 ## Contracts
@@ -213,11 +213,144 @@ receipts are `evidence/targeted-sponsor.json`, and
 `python3 scripts/verify-claims.py` refetches both receipts and asserts
 `sponsoredTarget(Counter)` and `sponsoring()` against Atlantic.
 
+## Campaign 1 draw: the product campaign under grinder pressure
+
+Campaign 1, the product-sized campaign beside the evidence campaign, now
+carries its own sponsored draw on Atlantic. Five fresh test wallets were
+created for the run and selected to share one surplus bucket, the worst
+case for a late sender, and that selection is stated plainly: they are
+team test wallets, funded with dust by account B so they exist on chain,
+not outside users, and no outside-user claim is made. Predictions for all
+forty-six sponsored steps were written before the first transaction
+(`evidence/campaign1-predictions.json`, keccak `0x38cb1d34e039df296198ae6e6dfc59b62eb440a300399c3f3b27966e20b84932`), the
+live preview before each send had to equal the prediction, and every
+receipt was checked in full before the next step. Four grinder-shaped
+senders took everything they could reach, ten actions each for the first
+three and six for the fourth, until the shared surplus bucket stood at
+exactly 0 wei and the next grinder action was declined
+`SURPLUS_BUCKET_EMPTY`. A fifth calm sender arrived only after that and
+still received her full guaranteed floor, five of five actions sponsored
+with sender delta exactly 0 wei and no surplus spent, and her sixth
+action was declined `SURPLUS_BUCKET_EMPTY` because the floor was spent
+and the shared part was gone. Approvals settled at the 1 gwei base fee,
+the locked balance fell from 44.999204033 to
+44.995096516 PROS by exactly the sponsor fees
+(4,107,517,000,000,000 wei), the Counter rose from
+8 to 49, and campaign 1 stands at epoch 1
+with 5 of 100 slots enrolled. The evidence campaign and its fifteen
+receipts are untouched, still in epoch 2. The runner that produced this
+is `signer/campaign1-draw.mjs`; the machine-readable record is
+`evidence/campaign1-draw.json`.
+
+| Sender | Address | Voucher | Dust funding from B |
+| --- | --- | ---: | --- |
+| G1 | `0x0089416d25234c898d39Ff8CeF7BA5ADFf024f01` | 101 | [`0x4a17876524470165988d4ad2246d222676ec9ec8939a3f89f46b8dbb5f804c45`](https://atlantic.pharosscan.xyz/tx/0x4a17876524470165988d4ad2246d222676ec9ec8939a3f89f46b8dbb5f804c45) |
+| G2 | `0x2701fC95B76339df34693A2909faA85681A8b1E1` | 102 | [`0xcec53e7970183ff3b62fe9ac631a3dbb4fda7b1ffcdbbea6da0b47af5ed74ff9`](https://atlantic.pharosscan.xyz/tx/0xcec53e7970183ff3b62fe9ac631a3dbb4fda7b1ffcdbbea6da0b47af5ed74ff9) |
+| G3 | `0xB34ab0628DCf9f9080cA9ba5863B19F205d27e1d` | 103 | [`0x0e70f70df54c9662564d9395de3f46e1dde666d7d6457568f0157c6e7ffe57f6`](https://atlantic.pharosscan.xyz/tx/0x0e70f70df54c9662564d9395de3f46e1dde666d7d6457568f0157c6e7ffe57f6) |
+| G4 | `0x02d77f66BB790058533aC36C383270b82cbA296c` | 104 | [`0xae02043abdbbdd6c30c36d638786f4d62aaf5ad39afda22f0ba7a403a4305bb1`](https://atlantic.pharosscan.xyz/tx/0xae02043abdbbdd6c30c36d638786f4d62aaf5ad39afda22f0ba7a403a4305bb1) |
+| CALM | `0x79B996Eaca348b380ef638083691458527b3e12b` | 105 | [`0x253bec8c04ecfbde653e652787c2abf09ba4d236382ed1d57c5781307eae3e63`](https://atlantic.pharosscan.xyz/tx/0x253bec8c04ecfbde653e652787c2abf09ba4d236382ed1d57c5781307eae3e63) |
+
+| Step | Sender | Reason | Status | Block | Gas | Counter | Transaction |
+| --- | --- | --- | --- | ---: | ---: | ---: | --- |
+| S1 | G1 | ALLOW | `0x1` | 34,616,751 | 132,125 | 9 | [`0x39c1bc0d8c7f7044c92c3d31141117c662a9d0cc2ff61d738065c9cfb54b1fe5`](https://atlantic.pharosscan.xyz/tx/0x39c1bc0d8c7f7044c92c3d31141117c662a9d0cc2ff61d738065c9cfb54b1fe5) |
+| S2 | G1 | ALLOW | `0x1` | 34,616,815 | 92,254 | 10 | [`0x87302e66ba93776cf861b6c769c1e9b779ade4ec924df7779ab8920cc49aa2e1`](https://atlantic.pharosscan.xyz/tx/0x87302e66ba93776cf861b6c769c1e9b779ade4ec924df7779ab8920cc49aa2e1) |
+| S3 | G1 | ALLOW | `0x1` | 34,616,825 | 92,254 | 11 | [`0x74ddab239bddb19a2aa6ae27889bf4a821282ce11e07607c1364ddc242cebf1a`](https://atlantic.pharosscan.xyz/tx/0x74ddab239bddb19a2aa6ae27889bf4a821282ce11e07607c1364ddc242cebf1a) |
+| S4 | G1 | ALLOW | `0x1` | 34,616,833 | 92,254 | 12 | [`0xfab0266ac865c66c2346ea13cddd29a1a78ab16000545adf0cf377fcd3c94c41`](https://atlantic.pharosscan.xyz/tx/0xfab0266ac865c66c2346ea13cddd29a1a78ab16000545adf0cf377fcd3c94c41) |
+| S5 | G1 | ALLOW | `0x1` | 34,616,846 | 92,264 | 13 | [`0xc240429db423c3b1f13b334cfc9b1efcdce29fea0694c39ba9e9473efa2c1703`](https://atlantic.pharosscan.xyz/tx/0xc240429db423c3b1f13b334cfc9b1efcdce29fea0694c39ba9e9473efa2c1703) |
+| S6 | G1 | ALLOW | `0x1` | 34,616,859 | 133,467 | 14 | [`0x97ecb4ab3ecbde918fe957b13a2c0aab0aea52dd03b71a384e8513d5e5eaee73`](https://atlantic.pharosscan.xyz/tx/0x97ecb4ab3ecbde918fe957b13a2c0aab0aea52dd03b71a384e8513d5e5eaee73) |
+| S7 | G1 | ALLOW | `0x1` | 34,616,871 | 99,127 | 15 | [`0x44f80121d023e8eecb6b207f2f7c57e2859941a4ecc7d680e9af3cccf2bec3a4`](https://atlantic.pharosscan.xyz/tx/0x44f80121d023e8eecb6b207f2f7c57e2859941a4ecc7d680e9af3cccf2bec3a4) |
+| S8 | G1 | ALLOW | `0x1` | 34,616,882 | 99,127 | 16 | [`0xe381762af240e3a74e96cc3dd1ee9a96ccceff56a8bbb0303aef653786e63b91`](https://atlantic.pharosscan.xyz/tx/0xe381762af240e3a74e96cc3dd1ee9a96ccceff56a8bbb0303aef653786e63b91) |
+| S9 | G1 | ALLOW | `0x1` | 34,616,893 | 99,127 | 17 | [`0xfce0ec8037faf0054c72946818ce5a47bc73459834aec51b1926fe2fc5a6ca86`](https://atlantic.pharosscan.xyz/tx/0xfce0ec8037faf0054c72946818ce5a47bc73459834aec51b1926fe2fc5a6ca86) |
+| S10 | G1 | ALLOW | `0x1` | 34,616,906 | 99,127 | 18 | [`0x2ae8ff0e3226da6704ec0f3e09965a5c118b7008304390d48ef19ae935f029ba`](https://atlantic.pharosscan.xyz/tx/0x2ae8ff0e3226da6704ec0f3e09965a5c118b7008304390d48ef19ae935f029ba) |
+| S11 | G1 | SURPLUS_SENDER_CAP | `0x0` | 34,616,934 | 76,361 | 18 | [`0xc6fbed955f737b29e880b1a7120ae7539bba85b48af56c835acb9fafc212b976`](https://atlantic.pharosscan.xyz/tx/0xc6fbed955f737b29e880b1a7120ae7539bba85b48af56c835acb9fafc212b976) |
+| S12 | G2 | ALLOW | `0x1` | 34,616,945 | 114,968 | 19 | [`0x2bf2d446fe70d3c19b00e38e17770bcba59806c2f9ff3ccbe1b7083dbdb9379d`](https://atlantic.pharosscan.xyz/tx/0x2bf2d446fe70d3c19b00e38e17770bcba59806c2f9ff3ccbe1b7083dbdb9379d) |
+| S13 | G2 | ALLOW | `0x1` | 34,616,959 | 92,197 | 20 | [`0xc88090106237aa024988312928d01bd6f1a503e5da5fbea0736527e7743598bf`](https://atlantic.pharosscan.xyz/tx/0xc88090106237aa024988312928d01bd6f1a503e5da5fbea0736527e7743598bf) |
+| S14 | G2 | ALLOW | `0x1` | 34,616,970 | 92,197 | 21 | [`0x4f021fae864cb21621327ecf41f08bc47938a2e68911ee68c974127811c38a70`](https://atlantic.pharosscan.xyz/tx/0x4f021fae864cb21621327ecf41f08bc47938a2e68911ee68c974127811c38a70) |
+| S15 | G2 | ALLOW | `0x1` | 34,616,985 | 92,197 | 22 | [`0x365e1cbeecccd8867fbc929a56b7648a7621442f2a5c144cf1fe54669ee79dec`](https://atlantic.pharosscan.xyz/tx/0x365e1cbeecccd8867fbc929a56b7648a7621442f2a5c144cf1fe54669ee79dec) |
+| S16 | G2 | ALLOW | `0x1` | 34,616,996 | 92,207 | 23 | [`0x0ea634d50e8210222c94bd862a68a82a4a798759bb181674814e3052869522d0`](https://atlantic.pharosscan.xyz/tx/0x0ea634d50e8210222c94bd862a68a82a4a798759bb181674814e3052869522d0) |
+| S17 | G2 | ALLOW | `0x1` | 34,617,004 | 116,239 | 24 | [`0x0296e2c3e5ffbed87dcd57723119b8f533791c0a1e025e8ac930033016c172ba`](https://atlantic.pharosscan.xyz/tx/0x0296e2c3e5ffbed87dcd57723119b8f533791c0a1e025e8ac930033016c172ba) |
+| S18 | G2 | ALLOW | `0x1` | 34,617,014 | 99,139 | 25 | [`0xf1a07866e2becf861651d9df9e3cbb2d22e16540ce1a792074ce9b82fef012f2`](https://atlantic.pharosscan.xyz/tx/0xf1a07866e2becf861651d9df9e3cbb2d22e16540ce1a792074ce9b82fef012f2) |
+| S19 | G2 | ALLOW | `0x1` | 34,617,024 | 99,139 | 26 | [`0x854c80e83f222fb3d05f6b2ae77a79fb4c4deab4abfe84ae845f622a880b2351`](https://atlantic.pharosscan.xyz/tx/0x854c80e83f222fb3d05f6b2ae77a79fb4c4deab4abfe84ae845f622a880b2351) |
+| S20 | G2 | ALLOW | `0x1` | 34,617,032 | 99,139 | 27 | [`0xfabfc050b66860a337788e84f415a9b8ff38dd2332b53e56c5d2fc607dab15ae`](https://atlantic.pharosscan.xyz/tx/0xfabfc050b66860a337788e84f415a9b8ff38dd2332b53e56c5d2fc607dab15ae) |
+| S21 | G2 | ALLOW | `0x1` | 34,617,041 | 99,139 | 28 | [`0xc45ad5e9904de9c681a5476d73b7f70ad28740c72483b825b115f8078030c9df`](https://atlantic.pharosscan.xyz/tx/0xc45ad5e9904de9c681a5476d73b7f70ad28740c72483b825b115f8078030c9df) |
+| S22 | G2 | SURPLUS_SENDER_CAP | `0x0` | 34,617,049 | 76,373 | 28 | [`0x5922ea1b1cf123d4cd59c3bd3f2641c1c7273a3bacfdf1de6662883619e7bcce`](https://atlantic.pharosscan.xyz/tx/0x5922ea1b1cf123d4cd59c3bd3f2641c1c7273a3bacfdf1de6662883619e7bcce) |
+| S23 | G3 | ALLOW | `0x1` | 34,617,058 | 114,956 | 29 | [`0x334fcb4f3b00694e438f7a2f2f73471fef663b31e7e7c7a90b142334cffd7d3c`](https://atlantic.pharosscan.xyz/tx/0x334fcb4f3b00694e438f7a2f2f73471fef663b31e7e7c7a90b142334cffd7d3c) |
+| S24 | G3 | ALLOW | `0x1` | 34,617,068 | 92,185 | 30 | [`0xf37deab4fe758034d474b65da3aecfd2cff8be0b2604d3101234f477f717d6f4`](https://atlantic.pharosscan.xyz/tx/0xf37deab4fe758034d474b65da3aecfd2cff8be0b2604d3101234f477f717d6f4) |
+| S25 | G3 | ALLOW | `0x1` | 34,617,077 | 92,185 | 31 | [`0xbb8c683fcc2b9d935247945d99befec7077e9bdf8bd451b37580d57970ffaaa7`](https://atlantic.pharosscan.xyz/tx/0xbb8c683fcc2b9d935247945d99befec7077e9bdf8bd451b37580d57970ffaaa7) |
+| S26 | G3 | ALLOW | `0x1` | 34,617,088 | 92,185 | 32 | [`0x021e40cbfe01f12b3dbd6e148f71c81802a88b33df117730f421416c15cfa70c`](https://atlantic.pharosscan.xyz/tx/0x021e40cbfe01f12b3dbd6e148f71c81802a88b33df117730f421416c15cfa70c) |
+| S27 | G3 | ALLOW | `0x1` | 34,617,101 | 92,195 | 33 | [`0xf39524d716fabc44081ad0513ea01e10df030938369573aa6b5fc71ec43565ac`](https://atlantic.pharosscan.xyz/tx/0xf39524d716fabc44081ad0513ea01e10df030938369573aa6b5fc71ec43565ac) |
+| S28 | G3 | ALLOW | `0x1` | 34,617,112 | 116,227 | 34 | [`0x6dcb932c4e1166443f8c92e6c45c6d8e8191e316212e504c6c2de4c81c5962ff`](https://atlantic.pharosscan.xyz/tx/0x6dcb932c4e1166443f8c92e6c45c6d8e8191e316212e504c6c2de4c81c5962ff) |
+| S29 | G3 | ALLOW | `0x1` | 34,617,174 | 99,127 | 35 | [`0x22e2245c22a72667089cf93a84b51ef7d3102e5f4beb904ec286d1590fbf0b98`](https://atlantic.pharosscan.xyz/tx/0x22e2245c22a72667089cf93a84b51ef7d3102e5f4beb904ec286d1590fbf0b98) |
+| S30 | G3 | ALLOW | `0x1` | 34,617,180 | 99,127 | 36 | [`0x8ac44b5453bab19741e478e445bc12e397e765b6aa10a63a0852f5096d74cb79`](https://atlantic.pharosscan.xyz/tx/0x8ac44b5453bab19741e478e445bc12e397e765b6aa10a63a0852f5096d74cb79) |
+| S31 | G3 | ALLOW | `0x1` | 34,617,192 | 99,127 | 37 | [`0x5517d27d18bebc5bc7d5f691795e494e07f00b3b5a041f5bd668b843366fcb62`](https://atlantic.pharosscan.xyz/tx/0x5517d27d18bebc5bc7d5f691795e494e07f00b3b5a041f5bd668b843366fcb62) |
+| S32 | G3 | ALLOW | `0x1` | 34,617,209 | 99,127 | 38 | [`0x2100534a9eb53bc4c4a650e9da6cf5278c608d232089477060f8cfda094c7a7f`](https://atlantic.pharosscan.xyz/tx/0x2100534a9eb53bc4c4a650e9da6cf5278c608d232089477060f8cfda094c7a7f) |
+| S33 | G3 | SURPLUS_SENDER_CAP | `0x0` | 34,617,229 | 76,361 | 38 | [`0x0598902856df6591fc5f4b1b59d5bf5c62d04877f6ee6b76ce5f6339e3997e1a`](https://atlantic.pharosscan.xyz/tx/0x0598902856df6591fc5f4b1b59d5bf5c62d04877f6ee6b76ce5f6339e3997e1a) |
+| S34 | G4 | ALLOW | `0x1` | 34,617,248 | 114,956 | 39 | [`0x96657006349051f230ea29f6430932c1f2d104f45bec5308b1a86122e0ec61ce`](https://atlantic.pharosscan.xyz/tx/0x96657006349051f230ea29f6430932c1f2d104f45bec5308b1a86122e0ec61ce) |
+| S35 | G4 | ALLOW | `0x1` | 34,617,270 | 92,185 | 40 | [`0xc61b9beb55bd8cf554793cc92b4e48892d21a9c27ba4c12bccc2135a28c82961`](https://atlantic.pharosscan.xyz/tx/0xc61b9beb55bd8cf554793cc92b4e48892d21a9c27ba4c12bccc2135a28c82961) |
+| S36 | G4 | ALLOW | `0x1` | 34,617,285 | 92,185 | 41 | [`0xe75ab9e0373188e9eb27f8452802700915ce9cf87bb549506ec40b8b1d83cc29`](https://atlantic.pharosscan.xyz/tx/0xe75ab9e0373188e9eb27f8452802700915ce9cf87bb549506ec40b8b1d83cc29) |
+| S37 | G4 | ALLOW | `0x1` | 34,617,299 | 92,185 | 42 | [`0xdd04873797e1bc4a3e6ac9eb60f081e75253e79791ea84853b60ae5acaabc660`](https://atlantic.pharosscan.xyz/tx/0xdd04873797e1bc4a3e6ac9eb60f081e75253e79791ea84853b60ae5acaabc660) |
+| S38 | G4 | ALLOW | `0x1` | 34,617,313 | 92,195 | 43 | [`0xb0eccdb8b941d481d621318cec979fe68c20add9ae81eec52e40849684e83e0c`](https://atlantic.pharosscan.xyz/tx/0xb0eccdb8b941d481d621318cec979fe68c20add9ae81eec52e40849684e83e0c) |
+| S39 | G4 | ALLOW | `0x1` | 34,617,330 | 116,227 | 44 | [`0x1bb621d06620c9c155529ee873ba54855cf41cc05b8881b4260070555461e055`](https://atlantic.pharosscan.xyz/tx/0x1bb621d06620c9c155529ee873ba54855cf41cc05b8881b4260070555461e055) |
+| S40 | G4 | SURPLUS_BUCKET_EMPTY | `0x0` | 34,617,352 | 76,405 | 44 | [`0xc594b7d2d9683f6c95fd7b8a76ae46a8196cf211b73da327a9268b25dea43dbb`](https://atlantic.pharosscan.xyz/tx/0xc594b7d2d9683f6c95fd7b8a76ae46a8196cf211b73da327a9268b25dea43dbb) |
+| S41 | CALM | ALLOW | `0x1` | 34,617,368 | 114,906 | 45 | [`0x49de0e361ca23b1304e06427122c1a890378bae421a38284f4e2b3b0b3c37c4a`](https://atlantic.pharosscan.xyz/tx/0x49de0e361ca23b1304e06427122c1a890378bae421a38284f4e2b3b0b3c37c4a) |
+| S42 | CALM | ALLOW | `0x1` | 34,617,395 | 92,135 | 46 | [`0x02f71938cdaf9b758de4934c10f86838ae79da93cbb25d6a518ffc5b956d84fc`](https://atlantic.pharosscan.xyz/tx/0x02f71938cdaf9b758de4934c10f86838ae79da93cbb25d6a518ffc5b956d84fc) |
+| S43 | CALM | ALLOW | `0x1` | 34,617,420 | 92,135 | 47 | [`0xc67e1a230c1f575770ec9a1e44d900f0091845e2b200f83fbbc0fbf0868e63d2`](https://atlantic.pharosscan.xyz/tx/0xc67e1a230c1f575770ec9a1e44d900f0091845e2b200f83fbbc0fbf0868e63d2) |
+| S44 | CALM | ALLOW | `0x1` | 34,617,432 | 92,135 | 48 | [`0x13edc2c191e49a2f74d4b82c7e132b5fdd2c77a041e024e0233826ba9aed2407`](https://atlantic.pharosscan.xyz/tx/0x13edc2c191e49a2f74d4b82c7e132b5fdd2c77a041e024e0233826ba9aed2407) |
+| S45 | CALM | ALLOW | `0x1` | 34,617,621 | 92,145 | 49 | [`0xdb553c74083879c651fdc62ebf8772915aec4a29d5d9a32f0a662422df80379c`](https://atlantic.pharosscan.xyz/tx/0xdb553c74083879c651fdc62ebf8772915aec4a29d5d9a32f0a662422df80379c) |
+| S46 | CALM | SURPLUS_BUCKET_EMPTY | `0x0` | 34,617,689 | 76,417 | 49 | [`0xac68d08417bb9fbbebeea40b09d04f9d7e8543d1e804112d0d5523d368526aa0`](https://atlantic.pharosscan.xyz/tx/0xac68d08417bb9fbbebeea40b09d04f9d7e8543d1e804112d0d5523d368526aa0) |
+
+## Official sponsor audit: TargetedSponsor pays for reverts it never inspected
+
+We audited the four official Atlantic sponsors against the starter kit's
+own policy rules. One finding is not ours and we credit it plainly:
+pharos-lanes proved that the official FaucetSponsor reads `TIMESTAMP`
+inside `willPay`, against the kit's determinism rule; we verified the
+opcode is present in its implementation bytecode and claim nothing more.
+
+Our own finding is about TargetedSponsor
+(`0x78e4F60a08118F57b63f063bAC296cC38a4adA66`), the per-target sponsor that allowlisted our
+Counter. Its `willPay` gates only on the sponsoring flag, the sender
+match, and the first call target being allowlisted. Read-only previews
+approve a context carrying 1 PROS of value, an unknown selector, 64 bytes
+of arbitrary `payerData`, a 20,000,000 gas limit, or a 1,000 gwei fee
+cap; only a non-allowlisted target or a sender mismatch is declined. The
+kit notes TargetedSponsor has no per-sender quota and advises putting
+limits in the app, but an app cannot veto sponsorship: `willPay` runs
+first, and an application revert still charges the payer. App-side limits
+can only turn a sponsored call into a sponsored revert.
+
+We proved the combined case with one transaction against our own
+allowlisted Counter, predicted in writing before broadcast:
+[`0xc52a3ab2db5c37afa9784f2f1c15afdc96b9f72834288938c0dd68454c95f782`](https://atlantic.pharosscan.xyz/tx/0xc52a3ab2db5c37afa9784f2f1c15afdc96b9f72834288938c0dd68454c95f782) (block 34,616,670). A type `0x53` transaction from
+our pack account C called `pingOrRevert(true)` with 1,000 wei of value
+and 32 bytes of arbitrary `payerData`, at a sender-chosen 1 gwei tip over
+the 1 gwei base fee. The target reverted (status `0x0`), the Counter
+stayed at 8 at that point, the sender's balance delta was exactly 0 wei,
+sender C's nonce moved from 9 to 10, and TargetedSponsor's locked
+balance fell from 999.997871774 to
+999.997798118 PROS, by exactly the fee: 36,828 gas
+at an effective 2 gwei, 0.000073656 PROS. The sender chose
+the tip; the sponsor paid it, for a call that was guaranteed to fail, and
+no quota anywhere recorded the spend. Prediction, fetched transaction,
+and receipt are `evidence/targeted-sponsor-revert.json`, and
+`python3 scripts/verify-claims.py` refetches the receipt and asserts it
+field by field.
+
+This is not value theft (the sender still pays `value`) and not
+privilege escalation (`msg.sender` stays the real sender). It is
+unbounded-by-policy sponsored waste: selector, value, fee, and
+repetition are all unchecked on the sponsor side. FairShare closes
+exactly these four gaps: the voucher in `payerData` binds one target and
+one selector, non-zero value is declined, gas limit and fee cap have
+voucher ceilings, and every approval reserves `gasLimit * maxFeePerGas`
+against a per-sender budget before the target runs.
+
 ## Reproduce it with fresh accounts
 
 ```sh
 bash scripts/local-verify.sh                 # offline half, one command
 bash scripts/deploy-fairshare-local.sh       # your own FairShare on a disposable local chain, to ALLOW and reason-coded DENYs, full exit cycle
+bash scripts/second-team-local.sh            # a second team with its own numbers from the environment, each stage timed
 bash scripts/deploy-your-own-local.sh        # the earlier policy the same way
 python3 scripts/verify-claims.py             # both deployments asserted against Atlantic, no key
 python3 scripts/preview-fairshare-live.py    # FairShare boundaries against the deployed bytecode, labelled simulation
@@ -249,7 +382,7 @@ team can actually fund.
 
 ## Known limits, said plainly
 
-- The own-sponsor receipts cover the evidence campaign, sized so every boundary is reachable exactly. Campaign 1, the product-sized campaign beside it, is configured and read back to the wei but no sponsored transaction has drawn on it yet. That draw is not claimed as done.
+- No outside user has drawn on either campaign. The evidence campaign receipts are the pack accounts, and the campaign 1 draw is five fresh team test wallets, disclosed as such in the section above and in its prediction file. Adoption and organic use are not claimed.
 - The guarantee covers enrolled senders. Floor slots are first-come among
   voucher holders, and the backend controls issuance, so it can reserve
   slots by never issuing beyond the campaign's sender bound. One voucher
@@ -263,7 +396,7 @@ team can actually fund.
   deployment one signer serves both campaigns, so a leaked key reaches
   both. It cannot resize a campaign, pause the contract, or move locked
   funds directly. The two commitments total 0.2145 PROS per epoch against
-  44.999204033 PROS locked, so draining the lock at full commitment every
+  44.995096516 PROS locked, so draining the lock at full commitment every
   epoch would take about 210 epochs, every advance and reservation visible
   on chain. That is a detection window, not a hard total cap. The owner is
   fully custodial over organizer funds: exit and sweep are owner-only, and

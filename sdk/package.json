@@ -23,6 +23,7 @@
     "test": "npm run build && node test/sdk.test.mjs",
     "example": "npm run build && node examples/quest-rewards.mjs",
     "example:fairshare": "npm run build && node examples/fairshare-quest.mjs",
+    "example:second-team": "npm run build && node examples/second-team.mjs",
     "test:fairshare": "npm run build && node test/fairshare.test.mjs"
   },
   "dependencies": {

@@ -40,7 +40,10 @@ locked balance of 0, so a live check against the default address returns
 `DENY` with reason `PAUSED`. That is that contract telling the truth, not
 the state of FairShare. FairShare, the contract this entry stands on, was
 funded with 45 PROS, is unpaused, and finished its fifteen-step evidence
-run at epoch 2 with 44.999204033 PROS locked and Counter at 7; it is read
+run at epoch 2 with 44.999204033 PROS locked and Counter at 7, and its
+campaign 1 draw of forty-six steps by five disclosed team test wallets
+ended locked 44.995096516 PROS, enrolled 5 of 100 in epoch 1, Counter
+49; it is read
 through its own voucher path, not through this allowlist guard.
 `scripts/local-verify.sh` shows the ALLOW and decline paths end to end on
 a local chain.

@@ -13,7 +13,14 @@ simulation. Predictions were written to `fairshare-predictions.json` before
 F0, fifteen steps ran one at a time with every receipt checked before the
 next, and the final read-back at block 34,504,974 is not paused, locked
 44.999204033 PROS, epoch 2, B enrolled on half a fresh floor, Counter 7.
-The record is `fairshare-evidence-live.json`. This file remains the runbook
+The record is `fairshare-evidence-live.json`. Campaign 1 carries its
+own forty-six-step sponsored draw beside this run, five disclosed team
+test wallets sharing one bucket, predictions written before the first
+transaction in `evidence/campaign1-predictions.json`, receipts checked
+step by step in `evidence/campaign1-draw.json`, runner
+`signer/campaign1-draw.mjs`, ending locked 44.995096516 PROS, campaign
+1 enrolled 5 of 100 in epoch 1, Counter 49, this evidence campaign
+untouched in epoch 2. This file remains the runbook
 the run followed, and the recovery list below is the one that stood behind
 it. Passages written as gates for that run, such as the paused start, the
 epoch 1 start, and the lock floor, describe the starting point the runner
@@ -377,7 +384,9 @@ those to one step with everything saved. The receipts are in
 - Node behaviour around 0x53 admission for this policy at these fees is
   no longer an open question for the completed run: all 15 of 15 steps
   finished through FairShare as payer, ending unpaused at epoch 2 with
-  44.999204033 PROS locked and Counter at 7. A different fee, cap, or
+  44.999204033 PROS locked and Counter at 7, and the forty-six campaign
+  1 steps finished through the same payer ending locked 44.995096516
+  PROS with Counter at 49. A different fee, cap, or
   lock size is a different admission question and needs its own reading.
 - A sender delta of exactly zero assumes nobody else touches these wallets
   or the Counter mid-run. Keep the run exclusive; an unrelated transfer

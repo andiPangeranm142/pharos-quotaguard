@@ -61,6 +61,45 @@ class Rpc:
                 time.sleep(2 * (attempt + 1))
         raise RuntimeError(f"RPC transport failed after retries: {last}")
 
+    def call_batch(self, calls):
+        """Many read-only calls in one request; results in call order.
+
+        The public RPC answers a JSON-RPC batch array, which keeps a
+        fifty-receipt refetch to a handful of requests instead of fifty
+        round trips against a rate limited endpoint. Same whitelist,
+        same retry discipline, and any per-call error stays visible.
+        """
+        for method, _params in calls:
+            if method not in READ_ONLY_METHODS:
+                raise RuntimeError(f"RPC method not permitted here: {method}")
+        body = json.dumps([
+            {"jsonrpc": "2.0", "id": i + 1, "method": method,
+             "params": params or []}
+            for i, (method, params) in enumerate(calls)
+        ]).encode()
+        last = None
+        for attempt in range(6):
+            try:
+                req = urllib.request.Request(
+                    self.url, data=body,
+                    headers={"Content-Type": "application/json"})
+                with urllib.request.urlopen(req, timeout=60) as resp:
+                    data = json.load(resp)
+                by_id = {entry["id"]: entry for entry in data}
+                results = []
+                for i, (method, _params) in enumerate(calls):
+                    entry = by_id[i + 1]
+                    if "error" in entry:
+                        raise RuntimeError(f"{method} error: {entry['error']}")
+                    results.append(entry["result"])
+                return results
+            except RuntimeError:
+                raise
+            except Exception as exc:  # transport only; RPC errors stay visible
+                last = exc
+                time.sleep(2 * (attempt + 1))
+        raise RuntimeError(f"RPC transport failed after retries: {last}")
+
 
 # --- Keccak-256 (the EVM hash, not NIST SHA3) in pure Python -------------
 

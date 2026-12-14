@@ -1,0 +1,1000 @@
+{
+  "title": "Campaign 1 first sponsored draw: four fresh grinder test wallets drain the shared surplus bucket to zero, then a fresh calm test sender still receives her full guaranteed floor",
+  "honestScope": "All five senders are fresh test wallets created for this run by the team and funded with dust by account B so they exist on chain. They are not outside users and no outside-user claim is made. The five were deliberately selected to share one surplus bucket, the worst case for the calm sender. Campaign 2 and the fifteen-step evidence run are untouched.",
+  "writtenAtWib": "2026-12-14 16:20:01 WIB",
+  "policy": "0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD",
+  "counter": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+  "campaignId": 1,
+  "bucket": 9,
+  "walletsGeneratedToSelectFiveSharingOneBucket": 23,
+  "senders": {
+    "G1": {
+      "address": "0x0089416d25234c898d39Ff8CeF7BA5ADFf024f01",
+      "voucherId": 101,
+      "payerData": "0x00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000089416d25234c898d39ff8cef7ba5adff024f010000000000000000000000003744bbab9ca9c3aa6d365468f3b9e6e64901ba5d5c36b18600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000065000000000000000000000000000000000000000000000000000000000003d0900000000000000000000000000000000000000000000000000000000047868c008245b3e43a8d2a264827b271d5a4c0441c7b94f2d6d57b29b4e6bf696f3ceaf42c94e4d22e0d488ade7678b154992478ebe2eae4f422092dd6591c2b6e2de1e8000000000000000000000000000000000000000000000000000000000000001c"
+    },
+    "G2": {
+      "address": "0x2701fC95B76339df34693A2909faA85681A8b1E1",
+      "voucherId": 102,
+      "payerData": "0x00000000000000000000000000000000000000000000000000000000000000010000000000000000000000002701fc95b76339df34693a2909faa85681a8b1e10000000000000000000000003744bbab9ca9c3aa6d365468f3b9e6e64901ba5d5c36b18600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000066000000000000000000000000000000000000000000000000000000000003d0900000000000000000000000000000000000000000000000000000000047868c0003147a35945530ec310a9baf028fae0330415a0e26e57a76112556fdee8445bb305e6cbc16b44e90c5bde62b46af45011d4353af7883d85d0ba18738bc7ab1b4000000000000000000000000000000000000000000000000000000000000001c"
+    },
+    "G3": {
+      "address": "0xB34ab0628DCf9f9080cA9ba5863B19F205d27e1d",
+      "voucherId": 103,
+      "payerData": "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000b34ab0628dcf9f9080ca9ba5863b19f205d27e1d0000000000000000000000003744bbab9ca9c3aa6d365468f3b9e6e64901ba5d5c36b18600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000067000000000000000000000000000000000000000000000000000000000003d0900000000000000000000000000000000000000000000000000000000047868c00321bfa77614158c3fe3c85582f275105270a47ab73eaa39da5c26d1fcccaeaa93ea4a9fa7a84004ce297266173eb7d2db595900eb1f8d7cc09a13babc4ad5c06000000000000000000000000000000000000000000000000000000000000001c"
+    },
+    "G4": {
+      "address": "0x02d77f66BB790058533aC36C383270b82cbA296c",
+      "voucherId": 104,
+      "payerData": "0x000000000000000000000000000000000000000000000000000000000000000100000000000000000000000002d77f66bb790058533ac36c383270b82cba296c0000000000000000000000003744bbab9ca9c3aa6d365468f3b9e6e64901ba5d5c36b18600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000068000000000000000000000000000000000000000000000000000000000003d0900000000000000000000000000000000000000000000000000000000047868c004337416c226b8677877d01d1cd1eb8f5c2511150ca16777858d53c532c3d4274599fa1afd30901d2dadf7b544db30e4e0d95fd899c06dc53e9220e7b83fce33f000000000000000000000000000000000000000000000000000000000000001c"
+    },
+    "CALM": {
+      "address": "0x79B996Eaca348b380ef638083691458527b3e12b",
+      "voucherId": 105,
+      "payerData": "0x000000000000000000000000000000000000000000000000000000000000000100000000000000000000000079b996eaca348b380ef638083691458527b3e12b0000000000000000000000003744bbab9ca9c3aa6d365468f3b9e6e64901ba5d5c36b18600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000069000000000000000000000000000000000000000000000000000000000003d0900000000000000000000000000000000000000000000000000000000047868c00e7a058b182ff6a7aa1414e201b7e9f9beace9a6c7b0949e6d956bee3cf4a27da3e223df6cd5e5f11f92942af2814c1ced39a100ed58912a292c39b6eaf2d5a64000000000000000000000000000000000000000000000000000000000000001c"
+    }
+  },
+  "envelope": {
+    "gasLimit": "250000",
+    "maxFeePerGasWei": "1200000000",
+    "upfrontWei": "300000000000000",
+    "target": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+    "selector": "0x5c36b186",
+    "payer": "0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD"
+  },
+  "funding": {
+    "from": "0xF1C34f4df48bB3AB8042c82EB1Da99878790CeBa",
+    "eachWei": "500000000000000",
+    "kind": "type 2 transfer, maxFee 2 gwei, tip 0, gas 21000"
+  },
+  "baseline": {
+    "block": 34616690,
+    "baseFeeWei": "1000000000",
+    "paused": false,
+    "campaign1": {
+      "signer": "0xaaDe1EAcdb084e5EF2884f8334Fc76FaA93F7b7c",
+      "active": true,
+      "epoch": "1",
+      "generation": "1",
+      "floorWei": "1500000000000000",
+      "surplusPerBucketWei": "4800000000000000",
+      "surplusPerSenderWei": "1500000000000000",
+      "maxSenders": "100",
+      "enrolled": "0",
+      "maxTransactionsPerSender": "20",
+      "bucketCount": "13"
+    },
+    "campaign2": {
+      "epoch": "2",
+      "enrolled": "1"
+    },
+    "lockedWei": "44999204033000000000",
+    "registryCapWei": "2000000000",
+    "counter": 8
+  },
+  "dryRunFirstStepPerSender": {
+    "G1": {
+      "previewAllowed": true,
+      "previewReason": "ALLOW",
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "bucket": 9
+    },
+    "G2": {
+      "previewAllowed": true,
+      "previewReason": "ALLOW",
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "bucket": 9
+    },
+    "G3": {
+      "previewAllowed": true,
+      "previewReason": "ALLOW",
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "bucket": 9
+    },
+    "G4": {
+      "previewAllowed": true,
+      "previewReason": "ALLOW",
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "bucket": 9
+    },
+    "CALM": {
+      "previewAllowed": true,
+      "previewReason": "ALLOW",
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "bucket": 9
+    }
+  },
+  "steps": [
+    {
+      "id": "S1",
+      "kind": "sponsored",
+      "sender": "G1",
+      "note": "grinder G1 action 1 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 9,
+      "bucketSpentAfterWei": "0",
+      "usageAfter": {
+        "floorSpentWei": "300000000000000",
+        "surplusSpentWei": "0",
+        "transactions": 1
+      }
+    },
+    {
+      "id": "S2",
+      "kind": "sponsored",
+      "sender": "G1",
+      "note": "grinder G1 action 2 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 10,
+      "bucketSpentAfterWei": "0",
+      "usageAfter": {
+        "floorSpentWei": "600000000000000",
+        "surplusSpentWei": "0",
+        "transactions": 2
+      }
+    },
+    {
+      "id": "S3",
+      "kind": "sponsored",
+      "sender": "G1",
+      "note": "grinder G1 action 3 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 11,
+      "bucketSpentAfterWei": "0",
+      "usageAfter": {
+        "floorSpentWei": "900000000000000",
+        "surplusSpentWei": "0",
+        "transactions": 3
+      }
+    },
+    {
+      "id": "S4",
+      "kind": "sponsored",
+      "sender": "G1",
+      "note": "grinder G1 action 4 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 12,
+      "bucketSpentAfterWei": "0",
+      "usageAfter": {
+        "floorSpentWei": "1200000000000000",
+        "surplusSpentWei": "0",
+        "transactions": 4
+      }
+    },
+    {
+      "id": "S5",
+      "kind": "sponsored",
+      "sender": "G1",
+      "note": "grinder G1 action 5 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 13,
+      "bucketSpentAfterWei": "0",
+      "usageAfter": {
+        "floorSpentWei": "1500000000000000",
+        "surplusSpentWei": "0",
+        "transactions": 5
+      }
+    },
+    {
+      "id": "S6",
+      "kind": "sponsored",
+      "sender": "G1",
+      "note": "grinder G1 action 6 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "0",
+      "fromSurplusWei": "300000000000000",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 14,
+      "bucketSpentAfterWei": "300000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1500000000000000",
+        "surplusSpentWei": "300000000000000",
+        "transactions": 6
+      }
+    },
+    {
+      "id": "S7",
+      "kind": "sponsored",
+      "sender": "G1",
+      "note": "grinder G1 action 7 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "0",
+      "fromSurplusWei": "300000000000000",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 15,
+      "bucketSpentAfterWei": "600000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1500000000000000",
+        "surplusSpentWei": "600000000000000",
+        "transactions": 7
+      }
+    },
+    {
+      "id": "S8",
+      "kind": "sponsored",
+      "sender": "G1",
+      "note": "grinder G1 action 8 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "0",
+      "fromSurplusWei": "300000000000000",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 16,
+      "bucketSpentAfterWei": "900000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1500000000000000",
+        "surplusSpentWei": "900000000000000",
+        "transactions": 8
+      }
+    },
+    {
+      "id": "S9",
+      "kind": "sponsored",
+      "sender": "G1",
+      "note": "grinder G1 action 9 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "0",
+      "fromSurplusWei": "300000000000000",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 17,
+      "bucketSpentAfterWei": "1200000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1500000000000000",
+        "surplusSpentWei": "1200000000000000",
+        "transactions": 9
+      }
+    },
+    {
+      "id": "S10",
+      "kind": "sponsored",
+      "sender": "G1",
+      "note": "grinder G1 action 10 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "0",
+      "fromSurplusWei": "300000000000000",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 18,
+      "bucketSpentAfterWei": "1500000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1500000000000000",
+        "surplusSpentWei": "1500000000000000",
+        "transactions": 10
+      }
+    },
+    {
+      "id": "S11",
+      "kind": "sponsored",
+      "sender": "G1",
+      "note": "grinder G1 action 11, everything reachable taken",
+      "expectedReason": "SURPLUS_SENDER_CAP",
+      "expectedStatus": 0,
+      "fromFloorWei": "0",
+      "fromSurplusWei": "0",
+      "feePayer": "sender",
+      "senderDelta": "negative decline fee",
+      "counterAfter": 18,
+      "bucketSpentAfterWei": "1500000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1500000000000000",
+        "surplusSpentWei": "1500000000000000",
+        "transactions": 10
+      }
+    },
+    {
+      "id": "S12",
+      "kind": "sponsored",
+      "sender": "G2",
+      "note": "grinder G2 action 1 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 19,
+      "bucketSpentAfterWei": "1500000000000000",
+      "usageAfter": {
+        "floorSpentWei": "300000000000000",
+        "surplusSpentWei": "0",
+        "transactions": 1
+      }
+    },
+    {
+      "id": "S13",
+      "kind": "sponsored",
+      "sender": "G2",
+      "note": "grinder G2 action 2 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 20,
+      "bucketSpentAfterWei": "1500000000000000",
+      "usageAfter": {
+        "floorSpentWei": "600000000000000",
+        "surplusSpentWei": "0",
+        "transactions": 2
+      }
+    },
+    {
+      "id": "S14",
+      "kind": "sponsored",
+      "sender": "G2",
+      "note": "grinder G2 action 3 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 21,
+      "bucketSpentAfterWei": "1500000000000000",
+      "usageAfter": {
+        "floorSpentWei": "900000000000000",
+        "surplusSpentWei": "0",
+        "transactions": 3
+      }
+    },
+    {
+      "id": "S15",
+      "kind": "sponsored",
+      "sender": "G2",
+      "note": "grinder G2 action 4 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 22,
+      "bucketSpentAfterWei": "1500000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1200000000000000",
+        "surplusSpentWei": "0",
+        "transactions": 4
+      }
+    },
+    {
+      "id": "S16",
+      "kind": "sponsored",
+      "sender": "G2",
+      "note": "grinder G2 action 5 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 23,
+      "bucketSpentAfterWei": "1500000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1500000000000000",
+        "surplusSpentWei": "0",
+        "transactions": 5
+      }
+    },
+    {
+      "id": "S17",
+      "kind": "sponsored",
+      "sender": "G2",
+      "note": "grinder G2 action 6 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "0",
+      "fromSurplusWei": "300000000000000",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 24,
+      "bucketSpentAfterWei": "1800000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1500000000000000",
+        "surplusSpentWei": "300000000000000",
+        "transactions": 6
+      }
+    },
+    {
+      "id": "S18",
+      "kind": "sponsored",
+      "sender": "G2",
+      "note": "grinder G2 action 7 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "0",
+      "fromSurplusWei": "300000000000000",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 25,
+      "bucketSpentAfterWei": "2100000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1500000000000000",
+        "surplusSpentWei": "600000000000000",
+        "transactions": 7
+      }
+    },
+    {
+      "id": "S19",
+      "kind": "sponsored",
+      "sender": "G2",
+      "note": "grinder G2 action 8 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "0",
+      "fromSurplusWei": "300000000000000",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 26,
+      "bucketSpentAfterWei": "2400000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1500000000000000",
+        "surplusSpentWei": "900000000000000",
+        "transactions": 8
+      }
+    },
+    {
+      "id": "S20",
+      "kind": "sponsored",
+      "sender": "G2",
+      "note": "grinder G2 action 9 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "0",
+      "fromSurplusWei": "300000000000000",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 27,
+      "bucketSpentAfterWei": "2700000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1500000000000000",
+        "surplusSpentWei": "1200000000000000",
+        "transactions": 9
+      }
+    },
+    {
+      "id": "S21",
+      "kind": "sponsored",
+      "sender": "G2",
+      "note": "grinder G2 action 10 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "0",
+      "fromSurplusWei": "300000000000000",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 28,
+      "bucketSpentAfterWei": "3000000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1500000000000000",
+        "surplusSpentWei": "1500000000000000",
+        "transactions": 10
+      }
+    },
+    {
+      "id": "S22",
+      "kind": "sponsored",
+      "sender": "G2",
+      "note": "grinder G2 action 11, everything reachable taken",
+      "expectedReason": "SURPLUS_SENDER_CAP",
+      "expectedStatus": 0,
+      "fromFloorWei": "0",
+      "fromSurplusWei": "0",
+      "feePayer": "sender",
+      "senderDelta": "negative decline fee",
+      "counterAfter": 28,
+      "bucketSpentAfterWei": "3000000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1500000000000000",
+        "surplusSpentWei": "1500000000000000",
+        "transactions": 10
+      }
+    },
+    {
+      "id": "S23",
+      "kind": "sponsored",
+      "sender": "G3",
+      "note": "grinder G3 action 1 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 29,
+      "bucketSpentAfterWei": "3000000000000000",
+      "usageAfter": {
+        "floorSpentWei": "300000000000000",
+        "surplusSpentWei": "0",
+        "transactions": 1
+      }
+    },
+    {
+      "id": "S24",
+      "kind": "sponsored",
+      "sender": "G3",
+      "note": "grinder G3 action 2 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 30,
+      "bucketSpentAfterWei": "3000000000000000",
+      "usageAfter": {
+        "floorSpentWei": "600000000000000",
+        "surplusSpentWei": "0",
+        "transactions": 2
+      }
+    },
+    {
+      "id": "S25",
+      "kind": "sponsored",
+      "sender": "G3",
+      "note": "grinder G3 action 3 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 31,
+      "bucketSpentAfterWei": "3000000000000000",
+      "usageAfter": {
+        "floorSpentWei": "900000000000000",
+        "surplusSpentWei": "0",
+        "transactions": 3
+      }
+    },
+    {
+      "id": "S26",
+      "kind": "sponsored",
+      "sender": "G3",
+      "note": "grinder G3 action 4 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 32,
+      "bucketSpentAfterWei": "3000000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1200000000000000",
+        "surplusSpentWei": "0",
+        "transactions": 4
+      }
+    },
+    {
+      "id": "S27",
+      "kind": "sponsored",
+      "sender": "G3",
+      "note": "grinder G3 action 5 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 33,
+      "bucketSpentAfterWei": "3000000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1500000000000000",
+        "surplusSpentWei": "0",
+        "transactions": 5
+      }
+    },
+    {
+      "id": "S28",
+      "kind": "sponsored",
+      "sender": "G3",
+      "note": "grinder G3 action 6 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "0",
+      "fromSurplusWei": "300000000000000",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 34,
+      "bucketSpentAfterWei": "3300000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1500000000000000",
+        "surplusSpentWei": "300000000000000",
+        "transactions": 6
+      }
+    },
+    {
+      "id": "S29",
+      "kind": "sponsored",
+      "sender": "G3",
+      "note": "grinder G3 action 7 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "0",
+      "fromSurplusWei": "300000000000000",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 35,
+      "bucketSpentAfterWei": "3600000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1500000000000000",
+        "surplusSpentWei": "600000000000000",
+        "transactions": 7
+      }
+    },
+    {
+      "id": "S30",
+      "kind": "sponsored",
+      "sender": "G3",
+      "note": "grinder G3 action 8 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "0",
+      "fromSurplusWei": "300000000000000",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 36,
+      "bucketSpentAfterWei": "3900000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1500000000000000",
+        "surplusSpentWei": "900000000000000",
+        "transactions": 8
+      }
+    },
+    {
+      "id": "S31",
+      "kind": "sponsored",
+      "sender": "G3",
+      "note": "grinder G3 action 9 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "0",
+      "fromSurplusWei": "300000000000000",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 37,
+      "bucketSpentAfterWei": "4200000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1500000000000000",
+        "surplusSpentWei": "1200000000000000",
+        "transactions": 9
+      }
+    },
+    {
+      "id": "S32",
+      "kind": "sponsored",
+      "sender": "G3",
+      "note": "grinder G3 action 10 of 10 reachable",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "0",
+      "fromSurplusWei": "300000000000000",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 38,
+      "bucketSpentAfterWei": "4500000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1500000000000000",
+        "surplusSpentWei": "1500000000000000",
+        "transactions": 10
+      }
+    },
+    {
+      "id": "S33",
+      "kind": "sponsored",
+      "sender": "G3",
+      "note": "grinder G3 action 11, everything reachable taken",
+      "expectedReason": "SURPLUS_SENDER_CAP",
+      "expectedStatus": 0,
+      "fromFloorWei": "0",
+      "fromSurplusWei": "0",
+      "feePayer": "sender",
+      "senderDelta": "negative decline fee",
+      "counterAfter": 38,
+      "bucketSpentAfterWei": "4500000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1500000000000000",
+        "surplusSpentWei": "1500000000000000",
+        "transactions": 10
+      }
+    },
+    {
+      "id": "S34",
+      "kind": "sponsored",
+      "sender": "G4",
+      "note": "grinder G4 action 1, bucket runs dry inside this sender",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 39,
+      "bucketSpentAfterWei": "4500000000000000",
+      "usageAfter": {
+        "floorSpentWei": "300000000000000",
+        "surplusSpentWei": "0",
+        "transactions": 1
+      }
+    },
+    {
+      "id": "S35",
+      "kind": "sponsored",
+      "sender": "G4",
+      "note": "grinder G4 action 2, bucket runs dry inside this sender",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 40,
+      "bucketSpentAfterWei": "4500000000000000",
+      "usageAfter": {
+        "floorSpentWei": "600000000000000",
+        "surplusSpentWei": "0",
+        "transactions": 2
+      }
+    },
+    {
+      "id": "S36",
+      "kind": "sponsored",
+      "sender": "G4",
+      "note": "grinder G4 action 3, bucket runs dry inside this sender",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 41,
+      "bucketSpentAfterWei": "4500000000000000",
+      "usageAfter": {
+        "floorSpentWei": "900000000000000",
+        "surplusSpentWei": "0",
+        "transactions": 3
+      }
+    },
+    {
+      "id": "S37",
+      "kind": "sponsored",
+      "sender": "G4",
+      "note": "grinder G4 action 4, bucket runs dry inside this sender",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 42,
+      "bucketSpentAfterWei": "4500000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1200000000000000",
+        "surplusSpentWei": "0",
+        "transactions": 4
+      }
+    },
+    {
+      "id": "S38",
+      "kind": "sponsored",
+      "sender": "G4",
+      "note": "grinder G4 action 5, bucket runs dry inside this sender",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 43,
+      "bucketSpentAfterWei": "4500000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1500000000000000",
+        "surplusSpentWei": "0",
+        "transactions": 5
+      }
+    },
+    {
+      "id": "S39",
+      "kind": "sponsored",
+      "sender": "G4",
+      "note": "grinder G4 action 6, bucket runs dry inside this sender",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "0",
+      "fromSurplusWei": "300000000000000",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 44,
+      "bucketSpentAfterWei": "4800000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1500000000000000",
+        "surplusSpentWei": "300000000000000",
+        "transactions": 6
+      }
+    },
+    {
+      "id": "S40",
+      "kind": "sponsored",
+      "sender": "G4",
+      "note": "grinder G4 next action, shared bucket empty",
+      "expectedReason": "SURPLUS_BUCKET_EMPTY",
+      "expectedStatus": 0,
+      "fromFloorWei": "0",
+      "fromSurplusWei": "0",
+      "feePayer": "sender",
+      "senderDelta": "negative decline fee",
+      "counterAfter": 44,
+      "bucketSpentAfterWei": "4800000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1500000000000000",
+        "surplusSpentWei": "300000000000000",
+        "transactions": 6
+      }
+    },
+    {
+      "id": "S41",
+      "kind": "sponsored",
+      "sender": "CALM",
+      "note": "calm sender floor action 1 of 5, after the bucket was drained",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 45,
+      "bucketSpentAfterWei": "4800000000000000",
+      "usageAfter": {
+        "floorSpentWei": "300000000000000",
+        "surplusSpentWei": "0",
+        "transactions": 1
+      }
+    },
+    {
+      "id": "S42",
+      "kind": "sponsored",
+      "sender": "CALM",
+      "note": "calm sender floor action 2 of 5, after the bucket was drained",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 46,
+      "bucketSpentAfterWei": "4800000000000000",
+      "usageAfter": {
+        "floorSpentWei": "600000000000000",
+        "surplusSpentWei": "0",
+        "transactions": 2
+      }
+    },
+    {
+      "id": "S43",
+      "kind": "sponsored",
+      "sender": "CALM",
+      "note": "calm sender floor action 3 of 5, after the bucket was drained",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 47,
+      "bucketSpentAfterWei": "4800000000000000",
+      "usageAfter": {
+        "floorSpentWei": "900000000000000",
+        "surplusSpentWei": "0",
+        "transactions": 3
+      }
+    },
+    {
+      "id": "S44",
+      "kind": "sponsored",
+      "sender": "CALM",
+      "note": "calm sender floor action 4 of 5, after the bucket was drained",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 48,
+      "bucketSpentAfterWei": "4800000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1200000000000000",
+        "surplusSpentWei": "0",
+        "transactions": 4
+      }
+    },
+    {
+      "id": "S45",
+      "kind": "sponsored",
+      "sender": "CALM",
+      "note": "calm sender floor action 5 of 5, after the bucket was drained",
+      "expectedReason": "ALLOW",
+      "expectedStatus": 1,
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "feePayer": "sponsor",
+      "senderDelta": "exactly 0",
+      "counterAfter": 49,
+      "bucketSpentAfterWei": "4800000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1500000000000000",
+        "surplusSpentWei": "0",
+        "transactions": 5
+      }
+    },
+    {
+      "id": "S46",
+      "kind": "sponsored",
+      "sender": "CALM",
+      "note": "calm sender action 6, floor spent and shared bucket empty",
+      "expectedReason": "SURPLUS_BUCKET_EMPTY",
+      "expectedStatus": 0,
+      "fromFloorWei": "0",
+      "fromSurplusWei": "0",
+      "feePayer": "sender",
+      "senderDelta": "negative decline fee",
+      "counterAfter": 49,
+      "bucketSpentAfterWei": "4800000000000000",
+      "usageAfter": {
+        "floorSpentWei": "1500000000000000",
+        "surplusSpentWei": "0",
+        "transactions": 5
+      }
+    }
+  ],
+  "finalExpectation": {
+    "counter": 49,
+    "bucketSpentWei": "4800000000000000",
+    "bucketRemainingWei": "0",
+    "campaign1Enrolled": 5,
+    "campaign1Epoch": 1,
+    "campaign2Epoch": 2,
+    "campaign2Enrolled": 1,
+    "calmFloorSpentWei": "1500000000000000",
+    "calmSurplusSpentWei": "0",
+    "lockedFallsByExactlySponsorFees": true
+  }
+}

@@ -10,6 +10,12 @@ what it is waiting for. There is no mode in which this script invents a
 hash, a block, or a balance: a value that is not in an evidence file or
 given as an explicit argument does not appear.
 
+The campaign 1 draw section is built from
+evidence/campaign1-predictions.json and evidence/campaign1-draw.json and
+refuses to write around a step whose receipt disagrees with its
+prediction. The official sponsor audit section is built from
+evidence/targeted-sponsor-revert.json the same way.
+
 Deployment facts come from deployments/atlantic-2026-12-12.json, the
 FairShare record with every receipt and the dated read-back, so this file
 cannot carry an address or an amount the record does not. The own-sponsor
@@ -302,6 +308,161 @@ receipts are `{args.targeted_json}`, and
 
 """
 
+
+def campaign1_section(args):
+    pred_path = Path(args.campaign1_predictions)
+    ev_path = Path(args.campaign1_json)
+    if not pred_path.is_absolute():
+        pred_path = ROOT / pred_path
+    if not ev_path.is_absolute():
+        ev_path = ROOT / ev_path
+    if not pred_path.exists() or not ev_path.exists():
+        return ""
+    pred = json.loads(pred_path.read_text())
+    ev = json.loads(ev_path.read_text())
+    if "not outside users" not in pred.get("honestScope", ""):
+        raise SystemExit("campaign 1 predictions lost their honest scope; refusing")
+    steps = pred["steps"]
+    if len(steps) != 46 or len(ev["steps"]) != 46:
+        raise SystemExit("campaign 1 draw is not forty-six steps; refusing")
+    if not all(ev["finalChecks"].values()):
+        raise SystemExit("campaign 1 final checks did not all pass; refusing")
+    base, final = ev["baseline"], ev["final"]
+    if int(base["lockedWei"]) - int(final["lockedWei"]) != int(ev["sponsorFeesWei"]):
+        raise SystemExit("campaign 1 locked delta is not the sponsor fees; refusing")
+    if (final["counter"] != 49 or final["campaign1"]["enrolled"] != "5"
+            or final["campaign1"]["epoch"] != "1"
+            or final["campaign2"] != {"epoch": "2", "enrolled": "1"}):
+        raise SystemExit("campaign 1 final state disagrees with the claim; refusing")
+    calm = ev["usage"]["CALM"]
+    if calm["surplusSpentWei"] != "0" or calm["floorRemainingWei"] != "0":
+        raise SystemExit("calm sender floor claim disagrees with usage; refusing")
+    rows = []
+    for step in steps:
+        got = ev["steps"][step["id"]]
+        receipt = got["receipt"]
+        if (got["sender"] != step["sender"]
+                or got["previewReason"] != step["expectedReason"]
+                or receipt["status"] != step["expectedStatus"]
+                or receipt["counterAfter"] != step["counterAfter"]
+                or receipt["type"] != "0x53"
+                or not all(receipt["checks"].values())):
+            raise SystemExit(f"campaign 1 step {step['id']} disagrees with its prediction; refusing")
+        rows.append(
+            f"| {step['id']} | {step['sender']} | {step['expectedReason']} | "
+            f"`0x{receipt['status']}` | {receipt['block']:,} | "
+            f"{int(receipt['gasUsed']):,} | {receipt['counterAfter']} | "
+            f"{tx_link(got['hash'])} |")
+    senders = pred["senders"]
+    sender_rows = "\n".join(
+        f"| {label} | `{senders[label]['address']}` | {senders[label]['voucherId']} | "
+        f"{tx_link(ev['funding'][label]['hash'])} |"
+        for label in ("G1", "G2", "G3", "G4", "CALM"))
+    return f"""## Campaign 1 draw: the product campaign under grinder pressure
+
+Campaign 1, the product-sized campaign beside the evidence campaign, now
+carries its own sponsored draw on Atlantic. Five fresh test wallets were
+created for the run and selected to share one surplus bucket, the worst
+case for a late sender, and that selection is stated plainly: they are
+team test wallets, funded with dust by account B so they exist on chain,
+not outside users, and no outside-user claim is made. Predictions for all
+forty-six sponsored steps were written before the first transaction
+(`{args.campaign1_predictions}`, keccak `{ev['predictionsKeccak']}`), the
+live preview before each send had to equal the prediction, and every
+receipt was checked in full before the next step. Four grinder-shaped
+senders took everything they could reach, ten actions each for the first
+three and six for the fourth, until the shared surplus bucket stood at
+exactly 0 wei and the next grinder action was declined
+`SURPLUS_BUCKET_EMPTY`. A fifth calm sender arrived only after that and
+still received her full guaranteed floor, five of five actions sponsored
+with sender delta exactly 0 wei and no surplus spent, and her sixth
+action was declined `SURPLUS_BUCKET_EMPTY` because the floor was spent
+and the shared part was gone. Approvals settled at the 1 gwei base fee,
+the locked balance fell from {pros(base['lockedWei'])} to
+{pros(final['lockedWei'])} PROS by exactly the sponsor fees
+({int(ev['sponsorFeesWei']):,} wei), the Counter rose from
+{base['counter']} to {final['counter']}, and campaign 1 stands at epoch 1
+with 5 of 100 slots enrolled. The evidence campaign and its fifteen
+receipts are untouched, still in epoch 2. The runner that produced this
+is `signer/campaign1-draw.mjs`; the machine-readable record is
+`{args.campaign1_json}`.
+
+| Sender | Address | Voucher | Dust funding from B |
+| --- | --- | ---: | --- |
+{sender_rows}
+
+| Step | Sender | Reason | Status | Block | Gas | Counter | Transaction |
+| --- | --- | --- | --- | ---: | ---: | ---: | --- |
+{chr(10).join(rows)}
+
+"""
+
+
+def sponsor_audit_section(args):
+    path = Path(args.revert_json)
+    if not path.is_absolute():
+        path = ROOT / path
+    if not path.exists():
+        return ""
+    data = json.loads(path.read_text())
+    pred, tx, receipt = data["prediction"], data["transaction"], data["receipt"]
+    checks, post = data["checks"], data["post"]
+    block = int(receipt["blockNumber"], 16)
+    gas = int(receipt["gasUsed"], 16)
+    if (tx["hash"] != pred["tx"]["signedHash"] or receipt["status"] != "0x0"
+            or receipt["type"] != "0x53" or checks["senderDeltaWei"] != "0"
+            or int(checks["feeWei"]) != gas * 2_000_000_000
+            or post["counterCount"] != "8" or post["senderNonce"] != 10):
+        raise SystemExit("TargetedSponsor revert evidence disagrees with its prediction; refusing")
+    return f"""## Official sponsor audit: TargetedSponsor pays for reverts it never inspected
+
+We audited the four official Atlantic sponsors against the starter kit's
+own policy rules. One finding is not ours and we credit it plainly:
+pharos-lanes proved that the official FaucetSponsor reads `TIMESTAMP`
+inside `willPay`, against the kit's determinism rule; we verified the
+opcode is present in its implementation bytecode and claim nothing more.
+
+Our own finding is about TargetedSponsor
+(`{args.targeted_sponsor}`), the per-target sponsor that allowlisted our
+Counter. Its `willPay` gates only on the sponsoring flag, the sender
+match, and the first call target being allowlisted. Read-only previews
+approve a context carrying 1 PROS of value, an unknown selector, 64 bytes
+of arbitrary `payerData`, a 20,000,000 gas limit, or a 1,000 gwei fee
+cap; only a non-allowlisted target or a sender mismatch is declined. The
+kit notes TargetedSponsor has no per-sender quota and advises putting
+limits in the app, but an app cannot veto sponsorship: `willPay` runs
+first, and an application revert still charges the payer. App-side limits
+can only turn a sponsored call into a sponsored revert.
+
+We proved the combined case with one transaction against our own
+allowlisted Counter, predicted in writing before broadcast:
+{tx_link(tx['hash'])} (block {block:,}). A type `0x53` transaction from
+our pack account C called `pingOrRevert(true)` with 1,000 wei of value
+and 32 bytes of arbitrary `payerData`, at a sender-chosen 1 gwei tip over
+the 1 gwei base fee. The target reverted (status `0x0`), the Counter
+stayed at 8 at that point, the sender's balance delta was exactly 0 wei,
+sender C's nonce moved from 9 to 10, and TargetedSponsor's locked
+balance fell from {pros(pred['preflight']['targetedLockedWei'])} to
+{pros(post['targetedLockedWei'])} PROS, by exactly the fee: {gas:,} gas
+at an effective 2 gwei, {pros(checks['feeWei'])} PROS. The sender chose
+the tip; the sponsor paid it, for a call that was guaranteed to fail, and
+no quota anywhere recorded the spend. Prediction, fetched transaction,
+and receipt are `{args.revert_json}`, and
+`python3 scripts/verify-claims.py` refetches the receipt and asserts it
+field by field.
+
+This is not value theft (the sender still pays `value`) and not
+privilege escalation (`msg.sender` stays the real sender). It is
+unbounded-by-policy sponsored waste: selector, value, fee, and
+repetition are all unchecked on the sponsor side. FairShare closes
+exactly these four gaps: the voucher in `payerData` binds one target and
+one selector, non-zero value is declined, gas limit and fee cap have
+voucher ceilings, and every approval reserves `gasLimit * maxFeePerGas`
+against a per-sender budget before the target runs.
+
+"""
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--policy", default="0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD")
@@ -314,6 +475,12 @@ def main():
                         default="0x78e4F60a08118F57b63f063bAC296cC38a4adA66")
     parser.add_argument("--targeted-json",
                         default="evidence/targeted-sponsor.json")
+    parser.add_argument("--campaign1-predictions",
+                        default="evidence/campaign1-predictions.json")
+    parser.add_argument("--campaign1-json",
+                        default="evidence/campaign1-draw.json")
+    parser.add_argument("--revert-json",
+                        default="evidence/targeted-sponsor-revert.json")
     parser.add_argument("--out", default=str(ROOT / "SUBMISSION_PROOF.md"))
     args = parser.parse_args()
 
@@ -344,7 +511,11 @@ def main():
             f"not paused, locked {pros(after['registryLockedWei'])} PROS, "
             "evidence campaign in epoch 2 with B enrolled on half a fresh "
             "floor, Counter count 7 at the end of that run and 8 after the "
-            "TargetedSponsor proof below.")
+            "TargetedSponsor proof below. Campaign 1, the product-sized "
+            "campaign, carries its own forty-six-step sponsored draw "
+            "below: locked 44.995096516 PROS, Counter 49, campaign 1 "
+            "enrolled 5 of 100 in epoch 1, the evidence campaign "
+            "untouched in epoch 2.")
         boundary_tail = (
             "Simulation, labelled as one in its own output; the same twelve "
             "cases then ran on chain through this policy as payer, in the "
@@ -352,7 +523,9 @@ def main():
         source_tail = (
             "the FairShare deployment record and its five public standing "
             "vouchers, the prediction file written before the run, the "
-            "fifteen verified receipts, and the dry-run report")
+            "fifteen verified receipts, the campaign 1 prediction and "
+            "draw records, the TargetedSponsor revert record, and the "
+            "dry-run report")
         signer_tail = (
             "Dry by default: it reads the chain, asks the contract's own "
             "`preview()`, signs locally, decodes the envelope back, and "
@@ -362,11 +535,11 @@ def main():
             "ALLOW, a revoked or stale one is refused by name, and the tool "
             "refuses to dress a decline up as a send.")
         limits_first = (
-            "- The own-sponsor receipts cover the evidence campaign, sized "
-            "so every boundary is reachable exactly. Campaign 1, the "
-            "product-sized campaign beside it, is configured and read back "
-            "to the wei but no sponsored transaction has drawn on it yet. "
-            "That draw is not claimed as done.")
+            "- No outside user has drawn on either campaign. The evidence "
+            "campaign receipts are the pack accounts, and the campaign 1 "
+            "draw is five fresh team test wallets, disclosed as such in "
+            "the section above and in its prediction file. Adoption and "
+            "organic use are not claimed.")
         frame_tail = (
             "the node's own 0x53 frame gas for a signature-checking "
             "`willPay` is now measured in the receipts below, 56,303 to "
@@ -541,11 +714,12 @@ node scripts/verify-evidence.mjs --manifest evidence/cases.json --out /tmp/quota
 ```
 
 {live_section(args, record)}
-{targeted_section(args)}## Reproduce it with fresh accounts
+{targeted_section(args)}{campaign1_section(args)}{sponsor_audit_section(args)}## Reproduce it with fresh accounts
 
 ```sh
 bash scripts/local-verify.sh                 # offline half, one command
 bash scripts/deploy-fairshare-local.sh       # your own FairShare on a disposable local chain, to ALLOW and reason-coded DENYs, full exit cycle
+bash scripts/second-team-local.sh            # a second team with its own numbers from the environment, each stage timed
 bash scripts/deploy-your-own-local.sh        # the earlier policy the same way
 python3 scripts/verify-claims.py             # both deployments asserted against Atlantic, no key
 python3 scripts/preview-fairshare-live.py    # FairShare boundaries against the deployed bytecode, labelled simulation
@@ -591,7 +765,7 @@ team can actually fund.
   deployment one signer serves both campaigns, so a leaked key reaches
   both. It cannot resize a campaign, pause the contract, or move locked
   funds directly. The two commitments total 0.2145 PROS per epoch against
-  44.999204033 PROS locked, so draining the lock at full commitment every
+  44.995096516 PROS locked, so draining the lock at full commitment every
   epoch would take about 210 epochs, every advance and reservation visible
   on chain. That is a detection window, not a hard total cap. The owner is
   fully custodial over organizer funds: exit and sweep are owner-only, and

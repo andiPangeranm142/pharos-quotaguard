@@ -292,6 +292,102 @@ def main():
     c.check("Counter count reached 8 through TargetedSponsor",
             count >= 8, True)
 
+    # --- TargetedSponsor sponsored-revert audit transaction -------------
+    revert = json.load(open(os.path.join(
+        ROOT, "evidence", "targeted-sponsor-revert.json")))
+    rtx, rreceipt = revert["transaction"], revert["receipt"]
+    r = rpc.call("eth_getTransactionReceipt", [rtx["hash"]])
+    c.check("TargetedSponsor revert receipt refetched exact",
+            [r["status"], r["type"], as_int(r["blockNumber"]),
+             as_int(r["gasUsed"]), (r.get("payer") or "").lower(),
+             (r.get("from") or "").lower(), (r.get("to") or "").lower()],
+            [rreceipt["status"], rreceipt["type"],
+             as_int(rreceipt["blockNumber"]), as_int(rreceipt["gasUsed"]),
+             ts.lower(), ACCOUNTS["C"].lower(), COUNTER.lower()])
+    c.check("TargetedSponsor revert prediction and fee agree",
+            [rtx["hash"] == revert["prediction"]["tx"]["signedHash"],
+             revert["checks"]["senderDeltaWei"],
+             int(revert["checks"]["feeWei"]),
+             revert["post"]["senderNonce"], revert["post"]["counterCount"]],
+            [True, "0", as_int(rreceipt["gasUsed"]) * 2 * GWEI, 10, "8"])
+    c.check("sender C nonce has reached 10",
+            as_int(rpc.call("eth_getTransactionCount",
+                            [ACCOUNTS["C"], "latest"])) >= 10, True)
+    ts_locked = ints(view(rpc, REGISTRY, "lockedBalanceOf(address)",
+                          addr_word(ts)))[0]
+    print(f"      TargetedSponsor locked live: {ts_locked} wei "
+          f"({revert['post']['targetedLockedWei']} after the audit "
+          "transaction)")
+    c.check("TargetedSponsor locked only fell from the audit read-back",
+            ts_locked <= int(revert["post"]["targetedLockedWei"]), True)
+
+    # --- Campaign 1 draw: five disclosed team test wallets --------------
+    draw = json.load(open(os.path.join(
+        ROOT, "evidence", "campaign1-draw.json")))
+    draw_pred = json.load(open(os.path.join(
+        ROOT, "evidence", "campaign1-predictions.json")))
+    c.check("campaign 1 predictions disclose team test wallets",
+            "not outside users" in draw_pred.get("honestScope", ""), True)
+    c.check("campaign 1 final checks all passed",
+            all(draw["finalChecks"].values()), True)
+    c.check("campaign 1 locked delta is exactly the sponsor fees",
+            int(draw["baseline"]["lockedWei"]) - int(draw["final"]["lockedWei"]),
+            int(draw["sponsorFeesWei"]))
+    c.check("Counter count reached 49 through the campaign 1 draw",
+            count >= 49, True)
+    c.check("FairShare locked only fell from the campaign 1 read-back",
+            locked <= int(draw["final"]["lockedWei"]), True)
+    hashes = [draw["funding"][label]["hash"]
+              for label in ("G1", "G2", "G3", "G4", "CALM")]
+    hashes += [draw["steps"][f"S{i}"]["hash"] for i in range(1, 47)]
+    receipts = []
+    for start in range(0, len(hashes), 17):
+        receipts += rpc.call_batch([
+            ("eth_getTransactionReceipt", [h])
+            for h in hashes[start:start + 17]])
+    for label, receipt in zip(("G1", "G2", "G3", "G4", "CALM"),
+                              receipts[:5]):
+        want = draw["funding"][label]["receipt"]
+        c.check(f"campaign 1 dust funding {label} refetched exact",
+                [receipt["status"], as_int(receipt["blockNumber"]),
+                 as_int(receipt["gasUsed"]),
+                 (receipt.get("from") or "").lower(),
+                 (receipt.get("to") or "").lower()],
+                [f"0x{want['status']}", want["block"],
+                 int(want["gasUsed"]), ACCOUNTS["B"].lower(),
+                 draw["funding"][label]["to"].lower()])
+    for i, receipt in enumerate(receipts[5:], start=1):
+        step = draw["steps"][f"S{i}"]
+        want = step["receipt"]
+        c.check(f"campaign 1 step S{i} receipt refetched exact",
+                [receipt["status"], receipt["type"],
+                 as_int(receipt["blockNumber"]), as_int(receipt["gasUsed"]),
+                 (receipt.get("payer") or "").lower(),
+                 (receipt.get("from") or "").lower(),
+                 (receipt.get("to") or "").lower()],
+                [f"0x{want['status']}", want["type"], want["block"],
+                 int(want["gasUsed"]), FAIRSHARE.lower(),
+                 step["senderAddress"].lower(), COUNTER.lower()])
+    # Exact usage while campaign 1 stands in epoch 1 with the five test
+    # senders enrolled; a later epoch or sender is printed, not pinned.
+    c1 = words_of(view(rpc, FAIRSHARE, "campaigns(uint256)", word(1)))
+    c1n = [int(w, 16) for w in c1]
+    print(f"      campaign 1 live state: epoch {c1n[2]}, enrolled {c1n[8]} "
+          f"of {c1n[7]} (draw read-back: epoch 1, enrolled 5)")
+    if c1n[2] == 1 and c1n[8] == 5:
+        for label in ("G1", "G2", "G3", "G4", "CALM"):
+            address = draw_pred["senders"][label]["address"]
+            u = ints(view(rpc, FAIRSHARE, "usageOf(uint256,address)",
+                          word(1) + addr_word(address)))
+            want = draw["usage"][label]
+            c.check(f"campaign 1 {label} usage exact, bucket empty",
+                    u,
+                    [int(want["epoch"]), 1, int(want["floorSpentWei"]),
+                     int(want["floorRemainingWei"]),
+                     int(want["surplusSpentWei"]),
+                     int(want["transactions"]), int(want["bucket"]),
+                     int(want["surplusBucketRemainingWei"])])
+
     tests = 0
     invariants = 0
     for name in sorted(os.listdir(os.path.join(ROOT, "test"))):

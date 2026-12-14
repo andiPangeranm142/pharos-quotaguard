@@ -14,10 +14,12 @@
 //               the earlier QuotaPolicy, the predecessor and fallback,
 //               paused with a locked balance of 0 by design. The entry
 //               stands on FairShare instead: funded by the organizer
-//               with 45 PROS locked at a 2 gwei cap, 44.999204033 PROS
+//               with 45 PROS locked at a 2 gwei cap, 44.995096516 PROS
 //               remaining locked after sponsor fees in the recorded
-//               proof, unpaused, campaign 2 in epoch 2, and 15 of 15
-//               evidence steps verified. fairshare.html reads it live.
+//               proof, unpaused, campaign 1 enrolled 5 of 100 in epoch
+//               1, campaign 2 in epoch 2, 15 of 15 evidence steps
+//               verified, and a forty-six-step campaign 1 draw by five
+//               disclosed team test wallets. fairshare.html reads it live.
 //   SIMULATION  the same eth_call with a state override that clears
 //               the pause slot (slot 1, pending owner plus the packed
 //               pause flag) inside that single call only. Chain state
@@ -221,8 +223,10 @@
         "to SponsorRegistry with its cap set and paused with a locked balance of " +
         native(vault[0]) + " by design. The entry stands on FairShare, read live on " +
         "fairshare.html: funded by the organizer with 45 PROS locked at a 2 gwei cap, " +
-        "44.999204033 PROS remaining locked after sponsor fees in the recorded proof, " +
-        "unpaused, campaign 2 in epoch 2, and 15 of 15 evidence steps verified. " +
+        "44.995096516 PROS remaining locked after sponsor fees in the recorded proof, " +
+        "unpaused, campaign 1 enrolled 5 of 100 in epoch 1, campaign 2 in epoch 2, " +
+        "15 of 15 evidence steps verified, and a forty-six-step campaign 1 draw by " +
+        "five disclosed team test wallets. " +
         "No sponsored transaction has run through this earlier policy. The LIVE column below " +
         "is the contract saying exactly that; the SIMULATION column clears the pause slot inside " +
         "a single eth_call so the rules behind it can be judged today. Chain state never changes."));

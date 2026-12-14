@@ -35,7 +35,14 @@ That prices the registry cap from the water level (2 gwei and a 41 PROS ask
 by default, `docs/CAP_AND_WATER_LEVEL.md`), sizes a campaign from users and
 actions with the SDK planner, locks local test funds, unpauses, signs a real
 backend voucher off chain, and gets ALLOW plus reason-coded DENYs from the
-contract itself before the full exit cycle, 17 checks, CI on every push. On
+contract itself before the full exit cycle, 17 checks, CI on every push.
+Your own numbers instead of the defaults, each stage timed on your
+machine, 15 checks:
+
+```sh
+TEAM_USERS=40 TEAM_GUARANTEED=10 TEAM_CAP_GWEI=3 \
+  bash scripts/second-team-local.sh
+``` On
 Atlantic the order is the one our own receipts show in
 `deployments/atlantic-2026-12-12.json`: deploy paused with the registry,
 chain, gas cap, and worst-case fee cap as constructor arguments, set the
@@ -53,6 +60,10 @@ balance, so the operator must sum commitments across every campaign and
 every epoch that may run and keep that total inside the lock. FairShare on
 Atlantic was funded with 45 PROS, is unpaused, and ended its fifteen-step
 evidence run at epoch 2 with 44.999204033 PROS locked and Counter at 7.
+Campaign 1 carries its own forty-six-step sponsored draw, five disclosed
+team test wallets, ending locked 44.995096516 PROS, enrolled 5 of 100 in
+epoch 1, Counter 49. A second team redeploying with its own numbers is
+`scripts/second-team-local.sh`, timed stage by stage.
 The rest of this page is the earlier QuotaPolicy in full, because its
 allowlist shape is still the right tool for
 a team that knows its senders, and because a fallback with no stranger path
@@ -298,5 +309,5 @@ checked before the next step.
 | Deploy script lands the exact configuration | Asserted from chain state, every CI run | Your step 4 read-back; this repository's records are `deployments/atlantic-2026-12-12.json` for FairShare and `deployments/atlantic-2026-12-11.json` for this policy |
 | Registry cap set before any lock | Asserted against the mock | Asserted live by `scripts/verify-claims.py` for this deployment |
 | preview() ALLOW and reason-coded DENYs | Your contract, unpaused, after a local lock | Yours after step 6; FairShare is live and funded with its boundaries on chain and in labelled simulation in `scripts/preview-fairshare-live.py`; the predecessor stays paused with 0 locked, its boundaries in `scripts/preview-live.py` |
-| Full exit cycle | Executed: exit, 256 blocks, claim, zero read back | The cycle is proven locally against a mock that enforces the registry rules. It has not been executed against the live FairShare lock, because FairShare is funded with 45 PROS, unpaused, and still standing at 44.999204033 PROS locked after the evidence run; the predecessor QuotaPolicy remains paused with 0 locked |
-| Native 0x53 sponsored receipt | Impossible on Anvil, stated in the output | Complete on Atlantic through FairShare: 15 of 15 evidence steps finished, ending at epoch 2 with Counter at 7, recorded in `live-evidence/` |
+| Full exit cycle | Executed: exit, 256 blocks, claim, zero read back | The cycle is proven locally against a mock that enforces the registry rules. It has not been executed against the live FairShare lock, because FairShare is funded with 45 PROS, unpaused, and still standing at 44.995096516 PROS locked after the evidence run and the campaign 1 draw; the predecessor QuotaPolicy remains paused with 0 locked |
+| Native 0x53 sponsored receipt | Impossible on Anvil, stated in the output | Complete on Atlantic through FairShare: 15 of 15 evidence steps finished, ending at epoch 2 with Counter at 7, recorded in `live-evidence/`, and forty-six campaign 1 steps by five disclosed team test wallets ending enrolled 5 of 100 in epoch 1 with Counter 49, recorded in `evidence/campaign1-draw.json` |

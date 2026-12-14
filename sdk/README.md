@@ -21,6 +21,7 @@ npm --prefix sdk test       # digest vectors, planner, real contract on Anvil
 npm --prefix sdk run example
 npm --prefix sdk run test:fairshare      # 28 FairShare checks, real contract
 npm --prefix sdk run example:fairshare   # a second team, campaign start to finish
+npm --prefix sdk run example:second-team # your own numbers, timed, to ALLOW
 ```
 
 The example is a second team adopting the policy start to finish: a game
@@ -39,7 +40,10 @@ FairSharePolicy is deployed on Atlantic at
 45 PROS locked at a 2 gwei registry cap, two campaigns configured: one
 product-sized by this SDK's own planner (100 users) and one sized so every
 boundary is reachable exactly, and proven through its own sponsor in
-fifteen verified steps. It is the contract this entry stands on; the
+fifteen verified evidence steps and a forty-six-step campaign 1 draw by
+five disclosed team test wallets, locked 44.995096516 PROS, campaign 1
+enrolled 5 of 100 in epoch 1, Counter 49. It is the contract this entry
+stands on; the
 earlier QuotaPolicy below stays as predecessor and fallback, paused with
 0 locked.
 

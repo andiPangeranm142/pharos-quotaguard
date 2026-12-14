@@ -7,7 +7,7 @@ bash docs/host-demo.sh
 That builds a self-contained `demo-dist/` and serves it at
 `http://127.0.0.1:8000`. `bash docs/host-demo.sh --build-only` stops
 after the build, and the folder can be handed to any static host exactly
-as it stands: seven files, no build settings, no environment variables,
+as it stands: eight files, no build settings, no environment variables,
 no server code, no key anywhere near it.
 
 ## What the page is
@@ -30,8 +30,11 @@ reading the deployed FairSharePolicy
 (`0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD`) in one batched read-only
 request, pause flag, vault, both campaigns and commitments, the standing
 of A, B, and C, and the contract's own preview() for a real standing
-voucher, LIVE beside a labelled SIMULATION, and under it a labelled
-slider simulation of the floor and surplus split. Both pages link to each
+voucher, LIVE beside a labelled SIMULATION, a one-click bench under it
+where each button sends one read-only `eth_call` to the deployed
+`preview()` with one named change to that voucher or its context and
+prints the ALLOW or decline reason the bytecode returns, and under that
+a labelled slider simulation of the floor and surplus split. Both pages link to each
 other, and the index page names the earlier QuotaPolicy as predecessor and
 fallback rather than letting two contracts compete for the reader. The build fails
 if either page names a local file the folder does not contain.
@@ -80,7 +83,7 @@ asset. `app/` itself is never modified by the script.
 
 The build was run and checked: exactly one script tag rewritten, zero
 external loading tags in either page, every local file either page
-names present, all seven files served with HTTP 200 from a local static
+names present, all eight files served with HTTP 200 from a local static
 server, and the vendored bundle loads and exposes
 `Contract` and `BrowserProvider` with `ping()` hashing to `0x5c36b186`.
 That exact folder is the public copy at

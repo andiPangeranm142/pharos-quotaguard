@@ -37,8 +37,10 @@ a JSON report, and sends nothing. Signed raw bytes appear only with
 That is FairSharePolicy, the contract this entry stands on. It was funded
 with 45 PROS at a 2 gwei registry cap, is unpaused, and finished its
 fifteen-step evidence run at epoch 2 with 44.999204033 PROS locked and
-Counter at 7 at the end of that run and 8 after the TargetedSponsor
-proof below, so the answer depends on the voucher and the epoch exactly
+Counter at 7 at the end of that run, 8 after the TargetedSponsor proof
+below, and 49 after the forty-six-step campaign 1 draw by five
+disclosed team test wallets, locked 44.995096516 PROS and campaign 1
+enrolled 5 of 100 in epoch 1, so the answer depends on the voucher and the epoch exactly
 as the fifteen evidence receipts show: inside its floor in the current
 epoch it answers ALLOW with the split named, and a revoked or stale
 voucher is refused by name rather than dressed up as a send. The earlier
@@ -153,7 +155,16 @@ fetched receipts, and the honest scope of that contract, per-target
 sponsorship only because selector, value, and `payerData` are ignored by
 it, are in `evidence/targeted-sponsor.json`. Not proven here: an
 admissible Atlantic broadcast from this CLI through FairShare itself,
-whose fifteen receipts came from the scripted evidence runner. Anvil does not
+whose fifteen evidence receipts came from the scripted evidence runner
+and whose forty-six campaign 1 receipts came from
+`signer/campaign1-draw.mjs` beside this CLI. That runner is kept as the
+record of the draw: predictions fsynced before broadcast, hashes
+recorded before sending, key files named by environment variables
+outside the repository, and the five senders disclosed team test
+wallets, not outside users. The TargetedSponsor audit beside the
+allowlist proof, one predicted transaction paying for a guaranteed
+revert at a sender-chosen tip, is
+`evidence/targeted-sponsor-revert.json`. Anvil does not
 implement the Pharos 0x53 type, so the broadcast test asserts the node
 rejection is surfaced exactly and no receipt is claimed. Admission on
 Atlantic also depends on the node-side water level, which no contract

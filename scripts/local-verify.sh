@@ -33,9 +33,11 @@
 # What it does NOT do: no real network, no funds beyond Anvil's
 # well-known local test key, no transaction on Atlantic, no sponsored
 # (type 0x53) transaction. Anvil cannot produce one; the fifteen Atlantic
-# receipts through FairShare as payer are recorded in
-# live-evidence/fairshare-evidence-live.json and checked live by the
-# read-only scripts, not by this offline command.
+# evidence receipts and the forty-six campaign 1 receipts through
+# FairShare as payer are recorded in
+# live-evidence/fairshare-evidence-live.json and
+# evidence/campaign1-draw.json and checked live by the read-only
+# scripts, not by this offline command.
 #
 # Exits non-zero on the first failure. Cleans up Anvil and temp files.
 set -euo pipefail
@@ -243,5 +245,5 @@ grep -q "FairShare quest example passed" "$WORK/sdk-fairshare-example.txt" || { 
 tail -3 "$WORK/sdk-fairshare-example.txt"
 
 echo ""
-echo "Not covered here: a native 0x53 send. Anvil cannot produce one; the fifteen Atlantic receipts through FairShare as payer are in live-evidence/fairshare-evidence-live.json."
+echo "Not covered here: a native 0x53 send. Anvil cannot produce one; the fifteen Atlantic evidence receipts and forty-six campaign 1 receipts through FairShare as payer are in live-evidence/fairshare-evidence-live.json and evidence/campaign1-draw.json."
 echo "LOCAL VERIFY PASSED"
