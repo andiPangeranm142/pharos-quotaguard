@@ -43,7 +43,9 @@ funded with 45 PROS, is unpaused, and finished its fifteen-step evidence
 run at epoch 2 with 44.999204033 PROS locked and Counter at 7, and its
 campaign 1 draw of forty-six steps by five disclosed team test wallets
 ended locked 44.995096516 PROS, enrolled 5 of 100 in epoch 1, Counter
-49; it is read
+49, and one independent outside tester, Maskur, then drew on campaign 1 from a
+wallet of his own, Counter 50, enrolled 6 of 100, locked
+44.994981624 PROS, sender delta exactly 0; it is read
 through its own voucher path, not through this allowlist guard.
 `scripts/local-verify.sh` shows the ALLOW and decline paths end to end on
 a local chain.

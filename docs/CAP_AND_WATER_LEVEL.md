@@ -15,7 +15,7 @@ PROS, unpaused, and finished its fifteen-step evidence run at epoch 2 with
 44.999204033 PROS locked and Counter at 7. Campaign 1 carries its own
 forty-six-step sponsored draw beside it, five disclosed team test
 wallets, ending locked 44.995096516 PROS, campaign 1 enrolled 5 of 100
-in epoch 1, Counter 49.
+in epoch 1, Counter 49. One independent outside tester, Maskur, then drew on campaign 1 from a wallet of his own, Counter 50, enrolled 6 of 100, locked 44.994981624 PROS, sender delta exactly 0 (`evidence/outside-user.json`).
 
 ## The rule, as published
 
@@ -130,7 +130,7 @@ amounts under it, which is what the SDK planner does.
   the lock that landed carries 5. The fifteen-step evidence run then drew
   exactly 795,967,000,000,000 wei of sponsor fees, leaving 44.999204033
   PROS locked, and the campaign 1 draw drew 4,107,517,000,000,000 wei
-  more, leaving 44.995096516 PROS locked. The runner refuses to start below 40.2 PROS, so a lock
+  more, leaving 44.995096516 PROS locked, and the outside tester, Maskur, drew 114,892,000,000,000 wei more, leaving 44.994981624 PROS locked. The runner refuses to start below 40.2 PROS, so a lock
   between 40 and 40.2 would have needed the exact water level from the
   chain team first; 45 keeps that theoretical.
 - **A lock is admission room, not a solvency proof for the floors.**

@@ -12,7 +12,7 @@ their own environment.
 
 **The contract this entry asks to have judged, and it is funded, is
 FairSharePolicy at `0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD`**, deployed and configured on Atlantic, source verified
-on the explorer, funded by the organizer with 45 PROS locked through `lockFor` at a 2 gwei registry cap, unpaused, and proven through its own sponsor in the fifteen-step evidence run below, predictions written before the first transaction and every receipt checked before the next. Final read-back at block 34,504,974: not paused, locked 44.999204033 PROS, evidence campaign in epoch 2 with B enrolled on half a fresh floor, Counter count 7 at the end of that run and 8 after the TargetedSponsor proof below. Campaign 1, the product-sized campaign, carries its own forty-six-step sponsored draw below: locked 44.995096516 PROS, Counter 49, campaign 1 enrolled 5 of 100 in epoch 1, the evidence campaign untouched in epoch 2. The earlier QuotaPolicy at `0x8384f2dCf2FE98a589869c5216DF1AF660b9ac05`
+on the explorer, funded by the organizer with 45 PROS locked through `lockFor` at a 2 gwei registry cap, unpaused, and proven through its own sponsor in the fifteen-step evidence run below, predictions written before the first transaction and every receipt checked before the next. Final read-back at block 34,504,974: not paused, locked 44.999204033 PROS, evidence campaign in epoch 2 with B enrolled on half a fresh floor, Counter count 7 at the end of that run and 8 after the TargetedSponsor proof below. Campaign 1, the product-sized campaign, carries its own forty-six-step sponsored draw below: locked 44.995096516 PROS, Counter 49, campaign 1 enrolled 5 of 100 in epoch 1, the evidence campaign untouched in epoch 2. One independent outside tester, Maskur, then drew on a campaign 1 voucher from a wallet of his own, in the outside tester Maskur section below: locked 44.994981624 PROS, Counter 50, campaign 1 enrolled 6 of 100 in epoch 1, the sender balance unchanged. The earlier QuotaPolicy at `0x8384f2dCf2FE98a589869c5216DF1AF660b9ac05`
 stays deployed and paused as the predecessor and fallback, with its own
 record, rules, and scripted run. One entry, one contract in front, and no
 claim below mixes the two.
@@ -54,7 +54,7 @@ boundary verification, independent reproducibility.
 | Boundaries of FairShare itself, deployed bytecode | `python3 scripts/preview-fairshare-live.py`: 17 asserted checks against the contract at its real address. The live preview agrees with the pause flag, then the twelve sponsored evidence cases in labelled state-override simulation, each asserted field by field to the wei: voucher success, clean control, floor and surplus straddle, the smallest expressible step above the exact remaining surplus declined whole before the exact remainder passes, exhausted decline, the floor nobody else could spend, a genuine voucher to a full campaign, the revert shape, revoked voucher, stale epoch, fresh epoch, plus empty `payerData`, a flipped signature byte, and another sender presenting A's voucher. Simulation, labelled as one in its own output; the same twelve cases then ran on chain through this policy as payer, in the own-sponsor section below. `python3 scripts/preview-live.py` is the same discipline for the earlier policy, 26 checks |
 | Boundaries in the suite, local and labelled local | `forge test`: 71 tests across both policies. FairShare carries 36 unit, boundary, attack, and fuzz tests plus a stateful invariant campaign (64 runs of 48 calls, 3,072 calls, six senders competing for four slots) asserting after every step that an enrolled sender's remaining floor equals the floor minus only that sender's own spend, reservations stay inside the published commitment, and preview equals willPay. Exact edges include the last bucket wei, a floor and surplus straddle, the last enrollment slot, forged, stale, revoked, and malleable-twin vouchers, and hostile payerData that declines instead of reverting. `python3 scripts/check-determinism-fairshare.py` proves no clock or block opcode in the runtime and exactly one ecrecover precompile call in the decision, at a fixed gas allowance |
 | One successful control from B | E4 below: B sponsored, status `0x1`, sender balance delta exactly 0 wei, the sponsor bore the fee. E3 is an extra target control, B paying its own gas to our Counter in a plain type-2 transaction, and is not presented as the required control |
-| Source, this file, evidence files | This repository; `evidence/cases.json` and `evidence/receipts.json`; `deployments/` with every configuration hash and read-back for both policies; `live-evidence/` with both scripted own-sponsor runs, the FairShare deployment record and its five public standing vouchers, the prediction file written before the run, the fifteen verified receipts, the campaign 1 prediction and draw records, the TargetedSponsor revert record, and the dry-run report |
+| Source, this file, evidence files | This repository; `evidence/cases.json` and `evidence/receipts.json`; `deployments/` with every configuration hash and read-back for both policies; `live-evidence/` with both scripted own-sponsor runs, the FairShare deployment record and its five public standing vouchers, the prediction file written before the run, the fifteen verified receipts, the campaign 1 prediction and draw records, the outside tester, Maskur, record, the TargetedSponsor revert record, and the dry-run report |
 | No private keys | None. Testnet accounts are named by address only, the campaign backend signer is named by address only and its key is outside this repository, the signer takes a key only from the caller's environment, and the runners take no key argument at all |
 
 ## Contracts
@@ -220,7 +220,8 @@ carries its own sponsored draw on Atlantic. Five fresh test wallets were
 created for the run and selected to share one surplus bucket, the worst
 case for a late sender, and that selection is stated plainly: they are
 team test wallets, funded with dust by account B so they exist on chain,
-not outside users, and no outside-user claim is made. Predictions for all
+not outside users, and the draw itself makes no outside-tester claim.
+Predictions for all
 forty-six sponsored steps were written before the first transaction
 (`evidence/campaign1-predictions.json`, keccak `0x38cb1d34e039df296198ae6e6dfc59b62eb440a300399c3f3b27966e20b84932`), the
 live preview before each send had to equal the prediction, and every
@@ -237,7 +238,8 @@ the locked balance fell from 44.999204033 to
 44.995096516 PROS by exactly the sponsor fees
 (4,107,517,000,000,000 wei), the Counter rose from
 8 to 49, and campaign 1 stands at epoch 1
-with 5 of 100 slots enrolled. The evidence campaign and its fifteen
+with 5 of 100 slots enrolled at the end of the draw. The evidence
+campaign and its fifteen
 receipts are untouched, still in epoch 2. The runner that produced this
 is `signer/campaign1-draw.mjs`; the machine-readable record is
 `evidence/campaign1-draw.json`.
@@ -298,6 +300,24 @@ is `signer/campaign1-draw.mjs`; the machine-readable record is
 | S44 | CALM | ALLOW | `0x1` | 34,617,432 | 92,135 | 48 | [`0x13edc2c191e49a2f74d4b82c7e132b5fdd2c77a041e024e0233826ba9aed2407`](https://atlantic.pharosscan.xyz/tx/0x13edc2c191e49a2f74d4b82c7e132b5fdd2c77a041e024e0233826ba9aed2407) |
 | S45 | CALM | ALLOW | `0x1` | 34,617,621 | 92,145 | 49 | [`0xdb553c74083879c651fdc62ebf8772915aec4a29d5d9a32f0a662422df80379c`](https://atlantic.pharosscan.xyz/tx/0xdb553c74083879c651fdc62ebf8772915aec4a29d5d9a32f0a662422df80379c) |
 | S46 | CALM | SURPLUS_BUCKET_EMPTY | `0x0` | 34,617,689 | 76,417 | 49 | [`0xac68d08417bb9fbbebeea40b09d04f9d7e8543d1e804112d0d5523d368526aa0`](https://atlantic.pharosscan.xyz/tx/0xac68d08417bb9fbbebeea40b09d04f9d7e8543d1e804112d0d5523d368526aa0) |
+
+## One independent outside tester, Maskur, on campaign 1
+
+Maskur is an independent outside tester and a friend of the author, not a team member, not a team wallet, and not one of the pack accounts. He claimed faucet PHRS into a wallet of his own, received a campaign 1 budget voucher issued by the campaign backend for that exact address, ran the dry run from the signer in this repository, and broadcast the sponsored transaction from his own machine with his own key. The key never reached the team. This is one independent outside tester and one transaction. It is not adoption, traction, or a user base, and no larger claim is made. The sender is `0xe5Dd42253b92956032c0899eD0B8D8112B03eA7b`, enrolled as the
+sixth campaign 1 sender in epoch 1 under voucher 201. The
+deployed `preview()` answered ALLOW with the floor split named before the
+broadcast. The transaction landed at block 35,032,410, status `0x1`,
+type `0x53`, 114,892 gas at the 1 gwei base fee, sponsor fee
+114,892,000,000,000 wei: [`0x19e6f47c0b00d710ad9b027724fe40907e019c327e8d40cce25313b11b65644d`](https://atlantic.pharosscan.xyz/tx/0x19e6f47c0b00d710ad9b027724fe40907e019c327e8d40cce25313b11b65644d). The chain recorded
+`SenderEnrolled` taking campaign 1 from 5 to 6 of 100 enrolled,
+`BudgetReserved` reserving the full 300,000,000,000,000 wei upfront cost
+from that sender's own floor with no surplus spent, and `Pinged` taking
+the Counter from 49 to 50. The sender balance stayed at 0.04 PHRS, delta
+exactly 0 wei, and the locked balance fell from 44.995096516 to
+44.994981624 PROS by exactly the sponsor fee. The machine-readable record
+is `evidence/outside-user.json`, and `python3 scripts/verify-claims.py` refetches
+the receipt and asserts the sender, payer, and standing state against
+Atlantic.
 
 ## Official sponsor audit: TargetedSponsor pays for reverts it never inspected
 
@@ -382,7 +402,7 @@ team can actually fund.
 
 ## Known limits, said plainly
 
-- No outside user has drawn on either campaign. The evidence campaign receipts are the pack accounts, and the campaign 1 draw is five fresh team test wallets, disclosed as such in the section above and in its prediction file. Adoption and organic use are not claimed.
+- Outside use is exactly one independent tester, Maskur, and one transaction, in the outside tester, Maskur, section above. The evidence campaign receipts are the pack accounts, and the campaign 1 draw is five fresh team test wallets, disclosed as such in its section and prediction file. Adoption, traction, and a user base are not claimed.
 - The guarantee covers enrolled senders. Floor slots are first-come among
   voucher holders, and the backend controls issuance, so it can reserve
   slots by never issuing beyond the campaign's sender bound. One voucher
@@ -396,7 +416,7 @@ team can actually fund.
   deployment one signer serves both campaigns, so a leaked key reaches
   both. It cannot resize a campaign, pause the contract, or move locked
   funds directly. The two commitments total 0.2145 PROS per epoch against
-  44.995096516 PROS locked, so draining the lock at full commitment every
+  44.994981624 PROS locked, so draining the lock at full commitment every
   epoch would take about 210 epochs, every advance and reservation visible
   on chain. That is a detection window, not a hard total cap. The owner is
   fully custodial over organizer funds: exit and sweep are owner-only, and

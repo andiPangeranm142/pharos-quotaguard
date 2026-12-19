@@ -335,6 +335,8 @@ def main():
             int(draw["sponsorFeesWei"]))
     c.check("Counter count reached 49 through the campaign 1 draw",
             count >= 49, True)
+    c.check("Counter count reached 50 through the outside tester Maskur",
+            count >= 50, True)
     c.check("FairShare locked only fell from the campaign 1 read-back",
             locked <= int(draw["final"]["lockedWei"]), True)
     hashes = [draw["funding"][label]["hash"]
@@ -373,8 +375,9 @@ def main():
     c1 = words_of(view(rpc, FAIRSHARE, "campaigns(uint256)", word(1)))
     c1n = [int(w, 16) for w in c1]
     print(f"      campaign 1 live state: epoch {c1n[2]}, enrolled {c1n[8]} "
-          f"of {c1n[7]} (draw read-back: epoch 1, enrolled 5)")
-    if c1n[2] == 1 and c1n[8] == 5:
+          f"of {c1n[7]} (draw read-back: epoch 1, enrolled 5; "
+          "outside tester Maskur read-back: enrolled 6)")
+    if c1n[2] == 1 and c1n[8] in (5, 6):
         for label in ("G1", "G2", "G3", "G4", "CALM"):
             address = draw_pred["senders"][label]["address"]
             u = ints(view(rpc, FAIRSHARE, "usageOf(uint256,address)",
@@ -387,6 +390,41 @@ def main():
                      int(want["surplusSpentWei"]),
                      int(want["transactions"]), int(want["bucket"]),
                      int(want["surplusBucketRemainingWei"])])
+
+    # --- One independent outside tester, Maskur, on campaign 1 ----------------------
+    outside = json.load(open(os.path.join(
+        ROOT, "evidence", "outside-user.json")))
+    orc = rpc.call("eth_getTransactionReceipt", [outside["receipt"]["hash"]])
+    c.check("outside tester Maskur receipt refetched exact",
+            [orc["status"], orc["type"], as_int(orc["blockNumber"]),
+             as_int(orc["gasUsed"]), (orc.get("payer") or "").lower(),
+             (orc.get("from") or "").lower(), (orc.get("to") or "").lower()],
+            ["0x1", "0x53", outside["receipt"]["block"],
+             outside["receipt"]["gasUsed"], FAIRSHARE.lower(),
+             outside["sender"].lower(), COUNTER.lower()])
+    c.check("outside tester Maskur locked delta is exactly the sponsor fee",
+            int(outside["before"]["lockedWei"])
+            - int(outside["after"]["lockedWei"]),
+            int(outside["receipt"]["sponsorFeeWei"]))
+    c.check("outside tester Maskur delta zero and enrollment rose by one",
+            [outside["after"]["senderDeltaWei"],
+             outside["after"]["campaign1Enrolled"]
+             - outside["before"]["campaign1Enrolled"],
+             outside["after"]["counterCount"]
+             - outside["before"]["counterCount"]],
+            ["0", 1, 1])
+    c.check("FairShare locked only fell from the outside read-back",
+            locked <= int(outside["after"]["lockedWei"]), True)
+    if c1n[2] == 1 and c1n[8] == 6:
+        u = ints(view(rpc, FAIRSHARE, "usageOf(uint256,address)",
+                      word(1) + addr_word(outside["sender"])))
+        want = outside["after"]["usage"]
+        c.check("outside tester Maskur usage exact, floor only",
+                u,
+                [want["epoch"], 1, int(want["floorSpentWei"]),
+                 int(want["floorRemainingWei"]),
+                 int(want["surplusSpentWei"]), want["transactions"],
+                 want["bucket"], 0])
 
     tests = 0
     invariants = 0

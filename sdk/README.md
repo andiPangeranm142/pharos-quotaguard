@@ -41,8 +41,9 @@ FairSharePolicy is deployed on Atlantic at
 product-sized by this SDK's own planner (100 users) and one sized so every
 boundary is reachable exactly, and proven through its own sponsor in
 fifteen verified evidence steps and a forty-six-step campaign 1 draw by
-five disclosed team test wallets, locked 44.995096516 PROS, campaign 1
-enrolled 5 of 100 in epoch 1, Counter 49. It is the contract this entry
+five disclosed team test wallets and one independent outside tester, Maskur, on
+campaign 1 from a wallet of his own, locked 44.994981624 PROS,
+campaign 1 enrolled 6 of 100 in epoch 1, Counter 50. It is the contract this entry
 stands on; the
 earlier QuotaPolicy below stays as predecessor and fallback, paused with
 0 locked.

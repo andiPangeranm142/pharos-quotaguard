@@ -15,11 +15,12 @@
 //      answers PAUSED here and the page shows exactly that. No
 //      sponsored transaction has run through this earlier policy. The
 //      entry itself stands on FairShare: funded by the organizer with
-//      45 PROS locked at a 2 gwei cap, 44.995096516 PROS remaining
+//      45 PROS locked at a 2 gwei cap, 44.994981624 PROS remaining
 //      locked after sponsor fees in the recorded proof, unpaused,
-//      campaign 1 enrolled 5 of 100 in epoch 1, campaign 2 in epoch 2,
-//      15 of 15 evidence steps verified, and a forty-six-step campaign
-//      1 draw by five disclosed team test wallets.
+//      campaign 1 enrolled 6 of 100 in epoch 1, campaign 2 in epoch 2,
+//      15 of 15 evidence steps verified, a forty-six-step campaign
+//      1 draw by five disclosed team test wallets, and one genuine
+//      outside tester Maskur on campaign 1 from a wallet of his own.
 //      fairshare.html reads that contract live.
 (function () {
   "use strict";
@@ -149,7 +150,7 @@
         sendBtn.disabled = true;
         setStatus("Connected. Contract preview: DENY (" + ethers.decodeBytes32String(decision.result[1]) + "). " +
           (paused
-            ? "This earlier QuotaPolicy stays paused with a locked balance of 0 by design; it is the predecessor and fallback, and the state above is read live from it. The funded entry is FairShare on fairshare.html: 45 PROS locked at a 2 gwei cap, 44.995096516 PROS remaining locked after sponsor fees in the recorded proof, unpaused, campaign 1 enrolled 5 of 100 in epoch 1, campaign 2 in epoch 2, 15 of 15 evidence steps verified, and a forty-six-step campaign 1 draw by five disclosed team test wallets."
+            ? "This earlier QuotaPolicy stays paused with a locked balance of 0 by design; it is the predecessor and fallback, and the state above is read live from it. The funded entry is FairShare on fairshare.html: 45 PROS locked at a 2 gwei cap, 44.994981624 PROS remaining locked after sponsor fees in the recorded proof, unpaused, campaign 1 enrolled 6 of 100 in epoch 1, campaign 2 in epoch 2, 15 of 15 evidence steps verified, a forty-six-step campaign 1 draw by five disclosed team test wallets, and one independent outside tester, Maskur, on campaign 1 from a wallet of his own."
             : "No sponsored ping can be built for this account right now."));
       }
     } catch (err) {

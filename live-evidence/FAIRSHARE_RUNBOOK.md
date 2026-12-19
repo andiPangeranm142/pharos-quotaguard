@@ -20,7 +20,7 @@ transaction in `evidence/campaign1-predictions.json`, receipts checked
 step by step in `evidence/campaign1-draw.json`, runner
 `signer/campaign1-draw.mjs`, ending locked 44.995096516 PROS, campaign
 1 enrolled 5 of 100 in epoch 1, Counter 49, this evidence campaign
-untouched in epoch 2. This file remains the runbook
+untouched in epoch 2. One independent outside tester, Maskur, then drew on campaign 1 from a wallet of his own, Counter 50, enrolled 6 of 100, locked 44.994981624 PROS, sender delta exactly 0 (`evidence/outside-user.json`). This file remains the runbook
 the run followed, and the recovery list below is the one that stood behind
 it. Passages written as gates for that run, such as the paused start, the
 epoch 1 start, and the lock floor, describe the starting point the runner
@@ -386,7 +386,8 @@ those to one step with everything saved. The receipts are in
   finished through FairShare as payer, ending unpaused at epoch 2 with
   44.999204033 PROS locked and Counter at 7, and the forty-six campaign
   1 steps finished through the same payer ending locked 44.995096516
-  PROS with Counter at 49. A different fee, cap, or
+  PROS with Counter at 49, and one independent outside tester, Maskur, then drew on
+  campaign 1 ending locked 44.994981624 PROS with Counter at 50. A different fee, cap, or
   lock size is a different admission question and needs its own reading.
 - A sender delta of exactly zero assumes nobody else touches these wallets
   or the Counter mid-run. Keep the run exclusive; an unrelated transfer

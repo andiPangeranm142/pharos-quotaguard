@@ -62,7 +62,7 @@ Atlantic was funded with 45 PROS, is unpaused, and ended its fifteen-step
 evidence run at epoch 2 with 44.999204033 PROS locked and Counter at 7.
 Campaign 1 carries its own forty-six-step sponsored draw, five disclosed
 team test wallets, ending locked 44.995096516 PROS, enrolled 5 of 100 in
-epoch 1, Counter 49. A second team redeploying with its own numbers is
+epoch 1, Counter 49. One independent outside tester, Maskur, then drew on campaign 1 from a wallet of his own, Counter 50, enrolled 6 of 100, locked 44.994981624 PROS, sender delta exactly 0 (`evidence/outside-user.json`). A second team redeploying with its own numbers is
 `scripts/second-team-local.sh`, timed stage by stage.
 The rest of this page is the earlier QuotaPolicy in full, because its
 allowlist shape is still the right tool for

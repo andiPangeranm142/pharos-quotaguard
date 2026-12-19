@@ -39,8 +39,9 @@ with 45 PROS at a 2 gwei registry cap, is unpaused, and finished its
 fifteen-step evidence run at epoch 2 with 44.999204033 PROS locked and
 Counter at 7 at the end of that run, 8 after the TargetedSponsor proof
 below, and 49 after the forty-six-step campaign 1 draw by five
-disclosed team test wallets, locked 44.995096516 PROS and campaign 1
-enrolled 5 of 100 in epoch 1, so the answer depends on the voucher and the epoch exactly
+disclosed team test wallets, and 50 after one independent outside tester, Maskur,
+drew on campaign 1 from a wallet of his own through this signer path,
+locked 44.994981624 PROS and campaign 1 enrolled 6 of 100 in epoch 1, so the answer depends on the voucher and the epoch exactly
 as the fifteen evidence receipts show: inside its floor in the current
 epoch it answers ALLOW with the split named, and a revoked or stale
 voucher is refused by name rather than dressed up as a send. The earlier
@@ -161,7 +162,8 @@ and whose forty-six campaign 1 receipts came from
 record of the draw: predictions fsynced before broadcast, hashes
 recorded before sending, key files named by environment variables
 outside the repository, and the five senders disclosed team test
-wallets, not outside users. The TargetedSponsor audit beside the
+wallets, not outside users; the one outside tester, Maskur, beside that draw is
+`evidence/outside-user.json`. The TargetedSponsor audit beside the
 allowlist proof, one predicted transaction paying for a guaranteed
 revert at a sender-chosen tip, is
 `evidence/targeted-sponsor-revert.json`. Anvil does not

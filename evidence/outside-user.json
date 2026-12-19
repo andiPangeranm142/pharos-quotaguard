@@ -1,0 +1,83 @@
+{
+  "after": {
+    "campaign1Enrolled": 6,
+    "counterCount": 50,
+    "lockedWei": "44994981624000000000",
+    "senderBalanceWei": "40000000000000000",
+    "senderDeltaWei": "0",
+    "senderNonce": 1,
+    "usage": {
+      "bucket": 9,
+      "enrolled": true,
+      "epoch": 1,
+      "floorRemainingWei": "1200000000000000",
+      "floorSpentWei": "300000000000000",
+      "surplusSpentWei": "0",
+      "transactions": 1
+    }
+  },
+  "before": {
+    "campaign1Enrolled": 5,
+    "counterCount": 49,
+    "lockedWei": "44995096516000000000",
+    "senderBalanceWei": "40000000000000000",
+    "senderNonce": 0
+  },
+  "campaignId": 1,
+  "checks": {
+    "counterRoseByOne": true,
+    "enrolledRoseByOne": true,
+    "lockedDeltaEqualsSponsorFee": true,
+    "reservationEntirelyFromFloor": true,
+    "senderDeltaZero": true
+  },
+  "date": "2026-12-19",
+  "epoch": 1,
+  "events": {
+    "BudgetReserved": {
+      "campaignId": 1,
+      "epoch": 1,
+      "fromFloorWei": "300000000000000",
+      "fromSurplusWei": "0",
+      "selector": "0x5c36b186",
+      "sender": "0xe5Dd42253b92956032c0899eD0B8D8112B03eA7b",
+      "target": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+      "transactions": 1,
+      "upfrontCostWei": "300000000000000"
+    },
+    "Pinged": {
+      "count": 50,
+      "sender": "0xe5Dd42253b92956032c0899eD0B8D8112B03eA7b"
+    },
+    "SenderEnrolled": {
+      "campaignId": 1,
+      "enrolled": 6,
+      "epoch": 1,
+      "sender": "0xe5Dd42253b92956032c0899eD0B8D8112B03eA7b"
+    }
+  },
+  "honestScope": "Maskur is an independent outside tester and a friend of the author, not a team member, not a team wallet, and not one of the pack accounts. He claimed faucet PHRS into a wallet of his own, received a campaign 1 budget voucher issued by the campaign backend for that exact address, ran the dry run from the signer in this repository, and broadcast the sponsored transaction from his own machine with his own key. The key never reached the team. This is one independent outside tester and one transaction. It is not adoption, traction, or a user base, and no larger claim is made.",
+  "payer": "0xFB7f96866Fc73392a7F720Bb42783Cdb91ACDBaD",
+  "previewBeforeBroadcast": "ALLOW, floor split named by the deployed preview()",
+  "receipt": {
+    "block": 35032410,
+    "effectiveGasPriceWei": "1000000000",
+    "from": "0xe5Dd42253b92956032c0899eD0B8D8112B03eA7b",
+    "gasLimit": 250000,
+    "gasUsed": 114892,
+    "hash": "0x19e6f47c0b00d710ad9b027724fe40907e019c327e8d40cce25313b11b65644d",
+    "maxFeePerGasWei": "1200000000",
+    "nonce": 0,
+    "sponsorFeeWei": "114892000000000",
+    "status": "0x1",
+    "to": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+    "type": "0x53",
+    "valueWei": "0"
+  },
+  "selector": "0x5c36b186",
+  "sender": "0xe5Dd42253b92956032c0899eD0B8D8112B03eA7b",
+  "target": "0x3744bbab9ca9c3aa6d365468f3b9e6e64901ba5d",
+  "title": "One independent outside tester (Maskur) draws on a campaign 1 voucher",
+  "voucherId": 201,
+  "tester": "Maskur, an independent outside tester and a friend of the author, not a team member"
+}

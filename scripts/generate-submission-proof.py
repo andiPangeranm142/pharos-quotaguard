@@ -365,7 +365,8 @@ carries its own sponsored draw on Atlantic. Five fresh test wallets were
 created for the run and selected to share one surplus bucket, the worst
 case for a late sender, and that selection is stated plainly: they are
 team test wallets, funded with dust by account B so they exist on chain,
-not outside users, and no outside-user claim is made. Predictions for all
+not outside users, and the draw itself makes no outside-tester claim.
+Predictions for all
 forty-six sponsored steps were written before the first transaction
 (`{args.campaign1_predictions}`, keccak `{ev['predictionsKeccak']}`), the
 live preview before each send had to equal the prediction, and every
@@ -382,7 +383,8 @@ the locked balance fell from {pros(base['lockedWei'])} to
 {pros(final['lockedWei'])} PROS by exactly the sponsor fees
 ({int(ev['sponsorFeesWei']):,} wei), the Counter rose from
 {base['counter']} to {final['counter']}, and campaign 1 stands at epoch 1
-with 5 of 100 slots enrolled. The evidence campaign and its fifteen
+with 5 of 100 slots enrolled at the end of the draw. The evidence
+campaign and its fifteen
 receipts are untouched, still in epoch 2. The runner that produced this
 is `signer/campaign1-draw.mjs`; the machine-readable record is
 `{args.campaign1_json}`.
@@ -397,6 +399,45 @@ is `signer/campaign1-draw.mjs`; the machine-readable record is
 
 """
 
+
+
+def outside_section(args):
+    path = Path(args.outside_json)
+    if not path.is_absolute():
+        path = ROOT / path
+    if not path.exists():
+        return ""
+    data = json.loads(path.read_text())
+    r, before, after = data["receipt"], data["before"], data["after"]
+    if (r["hash"] != "0x19e6f47c0b00d710ad9b027724fe40907e019c327e8d40cce25313b11b65644d"
+            or r["status"] != "0x1" or r["type"] != "0x53"
+            or r["from"] != data["sender"] or r["block"] != 35032410
+            or before["counterCount"] != 49 or after["counterCount"] != 50
+            or before["campaign1Enrolled"] != 5 or after["campaign1Enrolled"] != 6
+            or after["senderDeltaWei"] != "0"
+            or int(before["lockedWei"]) - int(after["lockedWei"])
+            != int(r["sponsorFeeWei"])
+            or not all(data["checks"].values())):
+        raise SystemExit("outside tester evidence disagrees with its claim; refusing")
+    return f"""## One independent outside tester, Maskur, on campaign 1
+
+{data["honestScope"]} The sender is `{data["sender"]}`, enrolled as the
+sixth campaign 1 sender in epoch 1 under voucher {data["voucherId"]}. The
+deployed `preview()` answered ALLOW with the floor split named before the
+broadcast. The transaction landed at block {r["block"]:,}, status `0x1`,
+type `0x53`, {r["gasUsed"]:,} gas at the 1 gwei base fee, sponsor fee
+{int(r["sponsorFeeWei"]):,} wei: {tx_link(r["hash"])}. The chain recorded
+`SenderEnrolled` taking campaign 1 from 5 to 6 of 100 enrolled,
+`BudgetReserved` reserving the full 300,000,000,000,000 wei upfront cost
+from that sender's own floor with no surplus spent, and `Pinged` taking
+the Counter from 49 to 50. The sender balance stayed at 0.04 PHRS, delta
+exactly 0 wei, and the locked balance fell from 44.995096516 to
+44.994981624 PROS by exactly the sponsor fee. The machine-readable record
+is `{args.outside_json}`, and `python3 scripts/verify-claims.py` refetches
+the receipt and asserts the sender, payer, and standing state against
+Atlantic.
+
+"""
 
 def sponsor_audit_section(args):
     path = Path(args.revert_json)
@@ -479,6 +520,8 @@ def main():
                         default="evidence/campaign1-predictions.json")
     parser.add_argument("--campaign1-json",
                         default="evidence/campaign1-draw.json")
+    parser.add_argument("--outside-json",
+                        default="evidence/outside-user.json")
     parser.add_argument("--revert-json",
                         default="evidence/targeted-sponsor-revert.json")
     parser.add_argument("--out", default=str(ROOT / "SUBMISSION_PROOF.md"))
@@ -515,7 +558,11 @@ def main():
             "campaign, carries its own forty-six-step sponsored draw "
             "below: locked 44.995096516 PROS, Counter 49, campaign 1 "
             "enrolled 5 of 100 in epoch 1, the evidence campaign "
-            "untouched in epoch 2.")
+            "untouched in epoch 2. One independent outside tester, Maskur, then drew "
+            "on a campaign 1 voucher from a wallet of his own, in the "
+            "outside tester Maskur section below: locked 44.994981624 PROS, "
+            "Counter 50, campaign 1 enrolled 6 of 100 in epoch 1, the "
+            "sender balance unchanged.")
         boundary_tail = (
             "Simulation, labelled as one in its own output; the same twelve "
             "cases then ran on chain through this policy as payer, in the "
@@ -524,7 +571,8 @@ def main():
             "the FairShare deployment record and its five public standing "
             "vouchers, the prediction file written before the run, the "
             "fifteen verified receipts, the campaign 1 prediction and "
-            "draw records, the TargetedSponsor revert record, and the "
+            "draw records, the outside tester, Maskur, record, the "
+            "TargetedSponsor revert record, and the "
             "dry-run report")
         signer_tail = (
             "Dry by default: it reads the chain, asks the contract's own "
@@ -535,11 +583,12 @@ def main():
             "ALLOW, a revoked or stale one is refused by name, and the tool "
             "refuses to dress a decline up as a send.")
         limits_first = (
-            "- No outside user has drawn on either campaign. The evidence "
-            "campaign receipts are the pack accounts, and the campaign 1 "
-            "draw is five fresh team test wallets, disclosed as such in "
-            "the section above and in its prediction file. Adoption and "
-            "organic use are not claimed.")
+            "- Outside use is exactly one independent tester, Maskur, and one transaction, in "
+            "the outside tester, Maskur, section above. The evidence campaign "
+            "receipts are the pack accounts, and the campaign 1 draw is "
+            "five fresh team test wallets, disclosed as such in its "
+            "section and prediction file. Adoption, traction, and a user "
+            "base are not claimed.")
         frame_tail = (
             "the node's own 0x53 frame gas for a signature-checking "
             "`willPay` is now measured in the receipts below, 56,303 to "
@@ -714,7 +763,7 @@ node scripts/verify-evidence.mjs --manifest evidence/cases.json --out /tmp/quota
 ```
 
 {live_section(args, record)}
-{targeted_section(args)}{campaign1_section(args)}{sponsor_audit_section(args)}## Reproduce it with fresh accounts
+{targeted_section(args)}{campaign1_section(args)}{outside_section(args)}{sponsor_audit_section(args)}## Reproduce it with fresh accounts
 
 ```sh
 bash scripts/local-verify.sh                 # offline half, one command
@@ -765,7 +814,7 @@ team can actually fund.
   deployment one signer serves both campaigns, so a leaked key reaches
   both. It cannot resize a campaign, pause the contract, or move locked
   funds directly. The two commitments total 0.2145 PROS per epoch against
-  44.995096516 PROS locked, so draining the lock at full commitment every
+  44.994981624 PROS locked, so draining the lock at full commitment every
   epoch would take about 210 epochs, every advance and reservation visible
   on chain. That is a detection window, not a hard total cap. The owner is
   fully custodial over organizer funds: exit and sweep are owner-only, and

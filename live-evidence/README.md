@@ -11,7 +11,7 @@ forty-six-step draw beside it, five disclosed team test wallets,
 predictions in `evidence/campaign1-predictions.json`, receipts in
 `evidence/campaign1-draw.json`, runner in `signer/campaign1-draw.mjs`,
 ending locked 44.995096516 PROS, enrolled 5 of 100 in epoch 1, Counter
-49. Start there.
+49. One independent outside tester, Maskur, then drew on campaign 1 from a wallet of his own, Counter 50, enrolled 6 of 100, locked 44.994981624 PROS, sender delta exactly 0 (`evidence/outside-user.json`). Start there.
 
 This file is the earlier QuotaPolicy's runbook, kept whole because the
 fallback is a real path: one ordered run that proves that contract through
